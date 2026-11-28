@@ -391,7 +391,7 @@ export function generateName() {
  * @returns {void}
  */
 export function statusMsg(msg) {
-  elem('statusBar').innerHTML = htmlEntities(msg)
+  elem('statusBar').textContent = msg
 }
 
 let alertTimeout = null
@@ -408,13 +408,12 @@ export function setAlertDuration(duration) {
 }
 
 /**
- * show alert messages at the bottom of the window
- * @param {string} msg
- * @param {string} [status] type of msg - info, warn, error
+ * Style and reveal the alert banner for a status level.
+ * @param {string} status type of msg - info, warn, error
  * @param {boolean} [dontFade] if true, don't fade the message in and out
- * @returns {void}
+ * @returns {HTMLElement|null} The alert element, or null if status is unknown.
  */
-export function alertMsg(msg, status, dontFade = false) {
+function prepareAlert(status, dontFade = false) {
   const errMsgElement = elem('errMsg')
   switch (status) {
     case 'info':
@@ -431,9 +430,8 @@ export function alertMsg(msg, status, dontFade = false) {
       break
     default:
       console.log('Unknown status in alertMsg: ' + status)
-      return
+      return null
   }
-  errMsgElement.innerHTML = msg
   if (alertDuration !== null) {
     clearTimeout(alertTimeout)
     errMsgElement.classList.remove('fadeInAndOut')
@@ -442,7 +440,7 @@ export function alertMsg(msg, status, dontFade = false) {
       alertTimeout = setTimeout(() => {
         errMsgElement.style.opacity = 0
       }, alertDuration)
-      return
+      return errMsgElement
     }
     errMsgElement.style.opacity = dontFade ? 1 : 0
   }
@@ -454,20 +452,31 @@ export function alertMsg(msg, status, dontFade = false) {
     })
     errMsgElement.classList.add('fadeInAndOut')
   }
+  return errMsgElement
 }
 
 /**
- * replace special characters with their HTML entity codes
- * @param {string} str
- * @returns {string} Escaped text.
+ * Show an alert as plain text (safe for collaborator-controlled strings).
+ * @param {string} msg
+ * @param {string} [status] type of msg - info, warn, error
+ * @param {boolean} [dontFade] if true, don't fade the message in and out
+ * @returns {void}
  */
-function htmlEntities(str) {
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&quot;')
+export function alertMsg(msg, status, dontFade = false) {
+  const errMsgElement = prepareAlert(status, dontFade)
+  if (errMsgElement) errMsgElement.textContent = msg
+}
+
+/**
+ * Show an alert with trusted markup only. Do not pass collaborator-controlled text here.
+ * @param {string} html Trusted HTML for the alert body.
+ * @param {string} [status] type of msg - info, warn, error
+ * @param {boolean} [dontFade] if true, don't fade the message in and out
+ * @returns {void}
+ */
+export function alertHtmlMsg(html, status, dontFade = false) {
+  const errMsgElement = prepareAlert(status, dontFade)
+  if (errMsgElement) errMsgElement.innerHTML = html
 }
 
 /**
