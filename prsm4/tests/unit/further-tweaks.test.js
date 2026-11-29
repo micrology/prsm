@@ -250,6 +250,176 @@ test('history does not record an undo whose captured changes cancel out', () => 
   store.doc.destroy()
 })
 
+test('history skips full snapshots for notes, moves, and history-only updates', () => {
+  const store = new MapStore()
+  for (let i = 0; i < 40; i++) store.addNode({ label: `N${i}`, x: i, y: 0 })
+  const id = [...store.nodes.keys()][0]
+  let toFileCount = 0
+  const originalToFile = store.toFile.bind(store)
+  store.toFile = (...args) => {
+    toFileCount++
+    return originalToFile(...args)
+  }
+  const history = new History({ store, room: 'hist-perf', withUI: false })
+  let snapshotCount = 0
+  const originalSnapshot = history.snapshotFile.bind(history)
+  history.snapshotFile = () => {
+    snapshotCount++
+    return originalSnapshot()
+  }
+  let advanceCount = 0
+  const originalAdvance = history.advanceBefore.bind(history)
+  history.advanceBefore = (tr) => {
+    advanceCount++
+    return originalAdvance(tr)
+  }
+  const baselineToFile = toFileCount
+  const baselineAdvance = advanceCount
+  for (let i = 0; i < 25; i++) {
+    store.update('nodes', id, { note: { ops: [{ insert: `note ${i}\n` }] } })
+  }
+  store.moveNodes({ [id]: { x: 99, y: 99 } })
+  assert.equal(toFileCount, baselineToFile)
+  assert.equal(snapshotCount, 0)
+  assert.equal(advanceCount, baselineAdvance + 26)
+  const actions = []
+  history.log = (action, state) => actions.push({ action, state })
+  store.update('nodes', id, { label: 'Renamed' })
+  assert.equal(actions.length, 1)
+  assert.equal(actions[0].action, "edited factor 'Renamed'")
+  assert.equal(snapshotCount, 1)
+  assert.equal(toFileCount, baselineToFile)
+  const advancesAfterEdit = advanceCount
+  store.doc.transact(() => {
+    store.history.push([{ time: Date.now(), user: 'tester', action: 'manual history entry' }])
+  })
+  assert.equal(advanceCount, advancesAfterEdit)
+  assert.equal(snapshotCount, 1)
+  store.doc.destroy()
+})
+
+test('history keeps remote baselines for the next local rollback snapshot', () => {
+  const store = new MapStore()
+  const id = store.addNode({ label: 'Local', x: 0, y: 0 })
+  const history = new History({ store, room: 'remote-hist', withUI: false })
+  const events = []
+  history.log = (action, state) => events.push({ action, state })
+  store.transact(() => {
+    const rec = store.nodes.get(id)
+    store.nodes.set(id, { ...rec, label: 'From collaborator', note: { ops: [{ insert: 'hi\n' }] } })
+  }, 'remote')
+  assert.equal(events.length, 0)
+  store.update('nodes', id, { label: 'Mine' })
+  assert.equal(events.length, 1)
+  assert.equal(events[0].action, "edited factor 'Mine'")
+  const snap = events[0].state.nodes.find((node) => node.id === id)
+  assert.equal(snap.label, 'From collaborator')
+  assert.deepEqual(snap.note, { ops: [{ insert: 'hi\n' }] })
+  store.doc.destroy()
+})
+
+test('history registers rollback snapshots before publishing log entries', async () => {
+  const store = new MapStore()
+  const history = new History({ store, room: 'snap-order', withUI: false })
+  const storage = new Map()
+  history.key = (time) => `snap-order${time}`
+  const localForage = await import('localforage')
+  const originalSet = localForage.default.setItem
+  const originalGet = localForage.default.getItem
+  const originalRemove = localForage.default.removeItem
+  localForage.default.setItem = async (key, value) => {
+    storage.set(key, value)
+  }
+  localForage.default.getItem = async (key) => storage.get(key) ?? null
+  localForage.default.removeItem = async (key) => {
+    storage.delete(key)
+  }
+  try {
+    let sawSnapshotOnPublish = false
+    store.history.observe(() => {
+      const rec = store.history.toArray().at(-1)
+      if (rec && history.rollbacks.has(rec.time)) sawSnapshotOnPublish = true
+    })
+    store.addNode({ label: 'One', x: 0, y: 0 })
+    assert.equal(sawSnapshotOnPublish, true)
+    assert.equal(history.rollbacks.size, 1)
+    const time = [...history.rollbacks.keys()][0]
+    assert.equal(await history.loadSnapshot(time), history.rollbacks.get(time))
+  } finally {
+    localForage.default.setItem = originalSet
+    localForage.default.getItem = originalGet
+    localForage.default.removeItem = originalRemove
+  }
+  store.doc.destroy()
+})
+
+test('rolling back stores a snapshot so the rollback can itself be rolled back', async () => {
+  const store = new MapStore()
+  const a = store.addNode({ label: 'Keep', x: 0, y: 0 })
+  const history = new History({ store, room: 'undo-rb', withUI: false })
+  const storage = new Map()
+  const localForage = await import('localforage')
+  const originalSet = localForage.default.setItem
+  const originalGet = localForage.default.getItem
+  const originalRemove = localForage.default.removeItem
+  localForage.default.setItem = async (key, value) => {
+    storage.set(key, value)
+  }
+  localForage.default.getItem = async (key) => storage.get(key) ?? null
+  localForage.default.removeItem = async (key) => {
+    storage.delete(key)
+  }
+  const originalConfirm = globalThis.confirm
+  const originalDocument = globalThis.document
+  const originalWindow = globalThis.window
+  globalThis.confirm = () => true
+  // alertMsg touches the DOM; keep rollback unit-testable in Node.
+  const fakeEl = () => ({
+    style: {},
+    classList: {
+      add() {},
+      remove() {},
+      contains() {
+        return false
+      },
+    },
+    textContent: '',
+    append() {},
+    addEventListener() {},
+  })
+  globalThis.document = {
+    body: fakeEl(),
+    getElementById: () => fakeEl(),
+  }
+  globalThis.window = {
+    ...originalWindow,
+    getComputedStyle: () => ({ getPropertyValue: () => '#000' }),
+  }
+  try {
+    const removed = store.addNode({ label: 'Remove me', x: 10, y: 0 })
+    assert.equal(store.nodes.size, 2)
+    const addTime = store.history.toArray().at(-1).time
+    assert.equal(history.rollbacks.has(addTime), true)
+    await history.rollback(addTime)
+    assert.equal(store.nodes.has(removed), false)
+    assert.equal(store.nodes.has(a), true)
+    const rollbackRec = store.history.toArray().at(-1)
+    assert.match(rollbackRec.action, /rolled back the map/)
+    assert.equal(history.rollbacks.has(rollbackRec.time), true)
+    await history.rollback(rollbackRec.time)
+    assert.equal(store.nodes.has(removed), true)
+    assert.equal(store.nodes.get(removed).label, 'Remove me')
+  } finally {
+    globalThis.confirm = originalConfirm
+    globalThis.document = originalDocument
+    globalThis.window = originalWindow
+    localForage.default.setItem = originalSet
+    localForage.default.getItem = originalGet
+    localForage.default.removeItem = originalRemove
+  }
+  store.doc.destroy()
+})
+
 test('clusters use normal created and modified stamps', () => {
   const store = new MapStore()
   store.userName = 'User'

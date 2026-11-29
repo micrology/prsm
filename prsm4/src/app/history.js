@@ -106,6 +106,21 @@ function styleAction(style) {
 }
 
 /**
+ * Whether a transaction changed map content (not only the shared history log).
+ * @param {import('yjs').Transaction} tr
+ * @param {import('../graph/store.js').MapStore} store
+ * @returns {boolean}
+ */
+function touchesMap(tr, store) {
+  return (
+    tr.changed.has(store.nodes) ||
+    tr.changed.has(store.edges) ||
+    tr.changed.has(store.styles) ||
+    tr.changed.has(store.meta)
+  )
+}
+
+/**
  * The log of what each user did, shown in the history window, with rollback to the map as it was
  * before an action. The log is shared; the snapshots for rollback are kept in this browser, so a user can
  * roll back only their own actions.
@@ -121,7 +136,9 @@ export class History {
   constructor({ store, room, withUI = true }) {
     this.store = store
     this.room = room
-    this.before = this.capture()
+    /** @type {Map<number, string>} compressed rollback snapshots by action time */
+    this.rollbacks = new Map()
+    this.reset()
     store.doc.on('afterTransaction', (tr) => this.onTransaction(tr))
     if (!withUI) return
     this.window = elem('history-window')
@@ -136,24 +153,68 @@ export class History {
   }
 
   /**
-   * Capture the map and records for comparison and rollback.
-   * @returns {object} Current file and records keyed by ID.
+   * Reset comparison state from the live store (after load or rollback).
+   * @returns {void}
    */
-  capture() {
+  reset() {
     const { store } = this
+    this.beforeNodes = new Map(store.nodes.entries())
+    this.beforeEdges = new Map(store.edges.entries())
+    this.beforeMeta = Object.fromEntries(store.meta.entries())
+    this.beforeStyles = Object.fromEntries(store.styles.entries())
+  }
+
+  /**
+   * Build a plain file snapshot from the pre-transaction comparison state.
+   * @returns {object} v2 file object suitable for rollback storage
+   */
+  snapshotFile() {
     return {
-      file: store.toFile(),
-      nodes: new Map(store.nodes.entries()),
-      edges: new Map(store.edges.entries()),
+      format: 'prsm',
+      schemaVersion: this.beforeMeta.schemaVersion ?? 2,
+      saved: new Date().toISOString(),
+      meta: structuredClone(this.beforeMeta),
+      styles: structuredClone(this.beforeStyles),
+      nodes: [...this.beforeNodes.entries()].map(([id, rec]) => ({ id, ...structuredClone(rec) })),
+      edges: [...this.beforeEdges.entries()].map(([id, rec]) => ({ id, ...structuredClone(rec) })),
     }
   }
 
   /**
-   * Reset the comparison snapshot after loading a map.
+   * Advance comparison state to match the store after a map-affecting transaction.
+   * @param {import('yjs').Transaction} tr
    * @returns {void}
    */
-  reset() {
-    this.before = this.capture()
+  advanceBefore(tr) {
+    if (tr.origin === 'load') {
+      this.reset()
+      return
+    }
+    const { store } = this
+    for (const kind of ['nodes', 'edges']) {
+      const ids = tr.changed.get(store[kind])
+      if (!ids) continue
+      const before = kind === 'nodes' ? this.beforeNodes : this.beforeEdges
+      for (const id of ids) {
+        const rec = store[kind].get(id)
+        if (rec) before.set(id, rec)
+        else before.delete(id)
+      }
+    }
+    const styles = tr.changed.get(store.styles)
+    if (styles) {
+      for (const id of styles) {
+        if (store.styles.has(id)) this.beforeStyles[id] = store.styles.get(id)
+        else delete this.beforeStyles[id]
+      }
+    }
+    const meta = tr.changed.get(store.meta)
+    if (meta) {
+      for (const key of meta) {
+        if (store.meta.has(key)) this.beforeMeta[key] = store.meta.get(key)
+        else delete this.beforeMeta[key]
+      }
+    }
   }
 
   /**
@@ -162,9 +223,14 @@ export class History {
    * @returns {void}
    */
   onTransaction(tr) {
+    if (!touchesMap(tr, this.store)) return
+    if (tr.origin === 'load') {
+      this.reset()
+      return
+    }
     if (tr.origin === LOCAL && tr.meta.has('stylePreview')) {
       if (this.styleEdit?.id === tr.meta.get('stylePreview')) this.styleEdit.changed = true
-      this.before = this.capture()
+      this.advanceBefore(tr)
       return
     }
     let text = tr.origin === LOCAL ? this.describe(tr) : null
@@ -172,9 +238,8 @@ export class History {
     if (tr.origin === undoManager && undoManager.currStackItem) {
       text = undoManager.undoing ? 'undid the last change' : 'redid the last change'
     }
-    const before = this.before
-    this.before = this.capture()
-    if (text) this.log(text, before.file)
+    if (text) this.log(text, this.snapshotFile())
+    this.advanceBefore(tr)
   }
 
   /**
@@ -205,17 +270,18 @@ export class History {
         : `found no clusters according to ${name}`
     }
     const parts = []
+    const beforeMaps = { nodes: this.beforeNodes, edges: this.beforeEdges }
     for (const kind of ['nodes', 'edges']) {
       const ids = tr.changed.get(store[kind])
       if (ids) {
         parts.push(
           ...describeRecords(
             kind,
-            this.before[kind],
+            beforeMaps[kind],
             store[kind],
             ids,
             store.nodes,
-            this.before.nodes
+            this.beforeNodes
           )
         )
       }
@@ -223,14 +289,14 @@ export class History {
     const styles = tr.changed.get(store.styles)
     if (styles) {
       for (const id of styles) {
-        const style = store.styles.get(id) ?? this.before.file.styles[id]
+        const style = store.styles.get(id) ?? this.beforeStyles[id]
         parts.push(styleAction(style))
       }
     }
     const meta = tr.changed.get(store.meta)
     if (meta?.has('title')) parts.push('renamed the map')
     if (meta?.has('settings')) {
-      const old = this.before.file.meta.settings ?? {}
+      const old = this.beforeMeta.settings ?? {}
       const settings = store.meta.get('settings') ?? {}
       const keys = new Set([...Object.keys(old), ...Object.keys(settings)])
       for (const key of keys) {
@@ -264,8 +330,8 @@ export class History {
     if (!save || !edit?.changed) return
     const current = this.store.styles.get(edit.id)
     if (!current) return
-    const before = this.store.toFile()
-    before.styles[edit.id] = edit.style
+    const before = this.snapshotFile()
+    before.styles[edit.id] = structuredClone(edit.style)
     this.log(styleAction(current), before)
   }
 
@@ -277,9 +343,12 @@ export class History {
    */
   async log(action, state) {
     const time = Date.now()
+    // Register the snapshot before publishing history so render can show the rollback control
+    // immediately (localForage writes finish after the history observe/render runs).
+    if (state) this.rollbacks.set(time, compressToUTF16(JSON.stringify(state)))
     this.store.history.push([{ time, user: this.store.userName, action }])
     if (!state) return
-    await localForage.setItem(this.key(time), compressToUTF16(JSON.stringify(state)))
+    await localForage.setItem(this.key(time), this.rollbacks.get(time))
     this.prune()
   }
 
@@ -299,8 +368,21 @@ export class History {
   prune() {
     const recs = this.store.history.toArray()
     for (const rec of recs.slice(0, Math.max(0, recs.length - MAX_ROLLBACKS))) {
+      this.rollbacks.delete(rec.time)
       localForage.removeItem(this.key(rec.time))
     }
+  }
+
+  /**
+   * Load a compressed rollback snapshot from memory or local storage.
+   * @param {number} time Action timestamp.
+   * @returns {Promise<string|null>} Compressed file JSON, or null if missing.
+   */
+  async loadSnapshot(time) {
+    if (this.rollbacks.has(time)) return this.rollbacks.get(time)
+    const stored = await localForage.getItem(this.key(time))
+    if (stored) this.rollbacks.set(time, stored)
+    return stored
   }
 
   /**
@@ -357,10 +439,24 @@ export class History {
     action.textContent = `${rec.user} ${rec.action}`
     const rollback = document.createElement('div')
     rollback.className = 'history-rollback'
-    localForage
-      .getItem(this.key(rec.time))
-      .then((state) => state && this.addRollback(rollback, rec))
+    this.attachRollback(rollback, rec)
     return [time, action, rollback]
+  }
+
+  /**
+   * Show a rollback control once a snapshot is known to exist for this entry.
+   * @param {HTMLElement} cell Rollback cell.
+   * @param {{time:number,user:string,action:string}} rec History record.
+   * @returns {void}
+   */
+  attachRollback(cell, rec) {
+    const show = () => this.addRollback(cell, rec)
+    // Cells are not connected until replaceChildren finishes; defer so isConnected passes.
+    if (this.rollbacks.has(rec.time)) {
+      queueMicrotask(show)
+      return
+    }
+    this.loadSnapshot(rec.time).then((state) => state && show())
   }
 
   /**
@@ -370,7 +466,7 @@ export class History {
    * @returns {void}
    */
   addRollback(cell, rec) {
-    if (!cell.isConnected) return
+    if (!cell.isConnected || cell.childElementCount) return
     const wrapper = elem('history-log-wrapper')
     const atBottom = wrapper.scrollHeight - wrapper.clientHeight - wrapper.scrollTop <= 24
     const tip = document.createElement('div')
@@ -387,13 +483,16 @@ export class History {
    * @returns {Promise<void>} Resolves after rollback completes or is cancelled.
    */
   async rollback(time) {
-    const state = await localForage.getItem(this.key(time))
+    const state = await this.loadSnapshot(time)
     if (!state) return
     if (!confirm(`Roll back the map to what it was before ${timeAndDate(time)}?`)) return
+    // Keep the pre-rollback map so the rollback log entry can itself be rolled back.
+    const beforeRollback = this.snapshotFile()
     this.store.loadFile(JSON.parse(decompressFromUTF16(state)))
+    this.rollbacks.delete(time)
     localForage.removeItem(this.key(time))
     this.reset()
-    this.log(`rolled back the map to what it was before ${timeAndDate(time, true)}`)
+    this.log(`rolled back the map to what it was before ${timeAndDate(time, true)}`, beforeRollback)
     alertMsg('The map has been rolled back', 'info')
   }
 
