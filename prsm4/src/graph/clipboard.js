@@ -211,7 +211,7 @@ function editingText(event) {
 export function bindClipboard(cy, store, notify, readOnly) {
   document.addEventListener('copy', (event) => {
     if (editingText(event) || !event.clipboardData) return
-    const selected = cy.elements(':selected')
+    const selected = cy.elements(':selected').not('.region')
     if (selected.empty()) return
     try {
       const data = copySelection(store, selected)

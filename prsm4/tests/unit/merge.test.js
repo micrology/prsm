@@ -59,3 +59,16 @@ test('incompatible attributes and ambiguous matching leave the map unchanged', (
   assert.equal(store.edges.size, 0)
   store.doc.destroy()
 })
+
+test('merge skips source drawings and avoids existing drawing IDs', () => {
+  const store = new MapStore()
+  store.regions.set('a', { kind: 'rect', x: 0, y: 0 })
+  const file = source()
+  file.regions = [{ id: 'decoration', kind: 'rect', x: 0, y: 0 }]
+  const result = mergeMap(store, file)
+  assert.match(result.warnings.join(' '), /background was not merged/)
+  assert.equal(store.regions.has('decoration'), false)
+  assert.equal(store.nodes.has('a'), false)
+  assert.ok([...store.nodes.values()].some((node) => node.label === 'New name'))
+  store.doc.destroy()
+})

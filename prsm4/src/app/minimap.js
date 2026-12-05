@@ -63,7 +63,10 @@ export class Minimap {
    * @returns {void}
    */
   draw() {
-    const nodes = this.cy.nodes().filter((node) => node.visible())
+    const nodes = this.cy
+      .nodes()
+      .not('.region')
+      .filter((node) => node.visible())
     if (nodes.empty()) {
       this.button.classList.remove('show')
       return

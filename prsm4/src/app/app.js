@@ -15,6 +15,7 @@ import { WebsocketProvider } from 'y-websocket'
 import { createDefaultMap } from '../graph/defaults.js'
 import { MapStore } from '../graph/store.js'
 import { bindGraph } from '../graph/binding.js'
+import { bindRegions } from '../graph/regions-binding.js'
 import { Editor } from '../graph/editing.js'
 import { bindClipboard } from '../graph/clipboard.js'
 import {
@@ -33,6 +34,7 @@ import { StyleEditor } from '../graph/styleeditor.js'
 import { Palette } from './palette.js'
 import { SidePanel, createColorPicker } from './sidepanel.js'
 import { NetworkSettings } from './netsettings.js'
+import { DrawingMode } from './drawing-mode.js'
 import '../graph/editors.css'
 import { useColorPicker } from '../graph/colorwell.js'
 import { Collaboration } from './collab.js'
@@ -50,6 +52,7 @@ import { bindSelectionStatus } from './selection-status.js'
 import { Overview } from './overview.js'
 import { Magnifier } from './magnifier.js'
 import { readMapFile, writeMapFile } from './map-file.js'
+import { readLegacyRoom, roomHasData } from './legacy-room.js'
 import { mergeMap, readMergeRoom } from './merge.js'
 import { readCSV, readSpreadsheet, writeSpreadsheet } from './spreadsheet.js'
 import { readGraphXml, writeGraphXml } from './graph-xml.js'
@@ -86,10 +89,11 @@ class App {
       this.cy,
       this.store,
       alertMsg,
-      () => !this.ready || Boolean(this.store.meta.get('viewOnly'))
+      () => !this.ready || Boolean(this.store.meta.get('viewOnly')) || Boolean(this.drawing?.active)
     )
     this.magnifier = new Magnifier(this.cy)
-    this.provider = new WebsocketProvider(serverUrl(url), docName(this.room), this.store.doc)
+    this.server = serverUrl(url)
+    this.provider = new WebsocketProvider(this.server, docName(this.room), this.store.doc)
     this.user = loadUser(this.provider.awareness.clientID)
     this.provider.awareness.setLocalState({ user: this.user })
     this.store.userName = this.user.name
@@ -121,7 +125,8 @@ class App {
        * Check whether the current map is unavailable for editing.
        * @returns {boolean} Whether editing is disabled.
        */
-      isReadOnly: () => !this.ready || Boolean(this.store.meta.get('viewOnly')),
+      isReadOnly: () =>
+        !this.ready || Boolean(this.store.meta.get('viewOnly')) || Boolean(this.drawing?.active),
     })
     this.toolbar = new Toolbar({
       store: this.store,
@@ -135,6 +140,13 @@ class App {
     })
     bindZoomControl(this.cy)
     this.createSidePanel()
+    this.drawing = new DrawingMode({
+      cy: this.cy,
+      store: this.store,
+      editor: this.editor,
+      binding: this.regionBinding,
+      readOnly: () => !this.ready || Boolean(this.store.meta.get('viewOnly')),
+    })
     this.analysis = new Analysis({ store: this.store, cy: this.cy })
     this.legend = new Legend({ store: this.store, palette: this.palette })
     if (features.ai) {
@@ -220,6 +232,7 @@ class App {
       maxZoom: 8,
     })
     bindGraph(cy, this.store)
+    this.regionBinding = bindRegions(cy, this.store, (message) => alertMsg(message, 'error'))
     return cy
   }
 
@@ -294,10 +307,33 @@ class App {
       () => elem('loading').classList.add('show'),
       LOADING_DELAY_MS
     )
-    this.provider.once('sync', () => {
+    this.provider.once('sync', async () => {
       clearTimeout(this.noServerTimer)
+      try {
+        if (this.store.styles.size === 0) {
+          if (roomHasData(this.store)) throw new Error('The PRSM 4 room contains an incomplete map')
+          const legacy = await readLegacyRoom(this.server, this.room)
+          if (this.store.styles.size === 0) {
+            if (roomHasData(this.store)) {
+              throw new Error('The PRSM 4 room contains an incomplete map')
+            }
+            if (legacy) {
+              throw new Error('Automatic migration of this legacy room is not yet available')
+            }
+            this.initialiseNewMap()
+          }
+        }
+      } catch (error) {
+        clearTimeout(this.loadingDelayTimer)
+        elem('loading').classList.remove('show')
+        alertMsg(
+          `Could not initialise this room: ${error.message}. Reload to retry.`,
+          'error',
+          true
+        )
+        return
+      }
       clearTimeout(this.loadingDelayTimer)
-      if (this.store.styles.size === 0) this.initialiseNewMap()
       this.rooms.start()
       this.ready = true
       this.applyViewOnly()
@@ -310,7 +346,11 @@ class App {
       fitMap(this.cy)
       this.store.undoManager.clear()
       this.history.reset()
-      statusMsg(`Connected to room ${this.room}`)
+      const migrationWarnings = this.store.meta.get('legacyMigrationWarnings') ?? []
+      const freehand = migrationWarnings.filter((warning) => /^Ignored \d+ freehand/.test(warning))
+      const warnings = migrationWarnings.filter((warning) => !/^Ignored \d+ freehand/.test(warning))
+      statusMsg(freehand.length ? freehand.join('; ') : `Connected to room ${this.room}`)
+      if (warnings.length) alertMsg(warnings.join('; '), 'warn', true)
       if (!this.store.meta.get('viewOnly')) this.tutorial.startIfNeeded()
     })
   }
@@ -321,6 +361,7 @@ class App {
    */
   applyViewOnly() {
     const viewOnly = Boolean(this.store.meta.get('viewOnly'))
+    if (viewOnly) this.drawing.setActive(false)
     document.body.classList.toggle('view-only', viewOnly)
     this.cy.autoungrabify(viewOnly)
     elem('maptitle').contentEditable = String(!viewOnly)
@@ -471,7 +512,7 @@ class App {
     try {
       statusMsg('Preparing high-resolution image...')
       const background = getComputedStyle(elem('net-pane')).backgroundColor
-      const blob = await exportImage(this.cy, background)
+      const blob = await exportImage(this.cy, background, this.store)
       const title = (this.store.meta.get('title') || 'Untitled map').replace(/[\\/:*?"<>|]/g, '_')
       saveAs(blob, `${title}.png`)
       statusMsg('Image exported at 8192 × 8192 pixels')
@@ -632,7 +673,7 @@ class App {
    */
   async openMap({ file, warnings }) {
     if (
-      (this.store.nodes.size || this.store.edges.size) &&
+      (this.store.nodes.size || this.store.edges.size || this.store.regions.size) &&
       !confirm(
         'Opening this file will replace the current map for everyone in this room. Continue?'
       )
@@ -647,6 +688,8 @@ class App {
     this.history.reset()
     fitMap(this.cy)
     const message = `Opened a map of ${file.nodes.length} factors and ${file.edges.length} links`
+    const drawingInfo = warnings.filter((warning) => /^Ignored \d+ freehand/.test(warning))
+    if (drawingInfo.length) statusMsg(drawingInfo.join('; '))
     alertMsg(
       warnings.length ? `${message}. ${warnings.join('; ')}` : message,
       warnings.length ? 'warn' : 'info',

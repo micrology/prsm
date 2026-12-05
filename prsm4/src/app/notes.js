@@ -223,7 +223,7 @@ export class NotesPanel {
    * @returns {void}
    */
   refresh() {
-    const selected = this.cy.elements(':selected').filter((e) => !e.hasClass('meta'))
+    const selected = this.cy.elements(':selected').not('.meta, .region')
     if (!this.enabled || selected.length !== 1) return this.hide()
     const ele = selected[0]
     const kind = ele.isNode() ? 'nodes' : 'edges'

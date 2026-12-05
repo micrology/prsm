@@ -65,6 +65,7 @@ export async function readMergeRoom(url) {
       styles: doc.getMap('styles').toJSON(),
       nodes: [...doc.getMap('nodes').entries()].map(([id, rec]) => ({ id, ...rec })),
       edges: [...doc.getMap('edges').entries()].map(([id, rec]) => ({ id, ...rec })),
+      regions: [...doc.getMap('regions').entries()].map(([id, rec]) => ({ id, ...rec })),
     }
   } finally {
     provider.destroy()
@@ -88,7 +89,7 @@ export function mergeMap(store, file) {
       )
     }
   }
-  const ids = new Set([...store.nodes.keys(), ...store.edges.keys()])
+  const ids = new Set([...store.nodes.keys(), ...store.edges.keys(), ...store.regions.keys()])
   /**
    * Reserve an unused ID for an imported record.
    * @returns {string} New identifier.
@@ -216,7 +217,7 @@ export function mergeMap(store, file) {
   if (styleDifferences) warnings.push(`${styleDifferences} existing styles were retained`)
   if (labelDifferences) warnings.push(`${labelDifferences} existing link labels were retained`)
   if (skippedEdges) warnings.push(`${skippedEdges} links with unavailable endpoints were omitted`)
-  if (file.meta.legacyBackground || file.meta.legacyUnderlay) {
+  if (file.regions?.length || file.meta.legacyBackground || file.meta.legacyUnderlay) {
     warnings.push('The source background was not merged')
   }
   store.undoManager.stopCapturing()

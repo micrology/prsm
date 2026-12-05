@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import cytoscape from 'cytoscape'
 import { MapStore } from '../../src/graph/store.js'
 import { bindGraph } from '../../src/graph/binding.js'
+import { bindRegions } from '../../src/graph/regions-binding.js'
 import { clusterBy } from '../../src/graph/cluster.js'
 
 globalThis.window = {}
@@ -31,6 +32,24 @@ test('analysis sizes range from 25 to 125, with equal metrics at 75', () => {
   store.setSetting('sizing', 'Equal')
   Analysis.prototype.size.call(analysis)
   assert.equal(cy.getElementById(a).numericStyle('width'), 100)
+  unbind()
+  cy.destroy()
+  store.doc.destroy()
+})
+
+test('factor sizing and clustering do not change drawing regions', () => {
+  const store = new MapStore()
+  store.addNode({ x: 0, y: 0 })
+  const region = store.addRegion({ kind: 'rect', x: 20, y: 20, width: 40, height: 30 })
+  const cy = cytoscape({ headless: true, styleEnabled: true })
+  const unbind = bindGraph(cy, store)
+  const drawing = bindRegions(cy, store, (message) => assert.fail(message))
+  store.setSetting('sizing', 'Equal')
+  Analysis.prototype.size.call({ store, cy })
+  assert.equal(cy.getElementById(region).numericStyle('width'), 40)
+  clusterBy(store, 'style')
+  assert.equal(cy.getElementById(region).numericStyle('width'), 40)
+  drawing.destroy()
   unbind()
   cy.destroy()
   store.doc.destroy()

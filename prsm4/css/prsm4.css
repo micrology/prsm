@@ -21,6 +21,170 @@
 #net-pane {
   background-color: var(--map-background, #fff);
 }
+#net-pane.drawing-mode {
+  background-image:
+    linear-gradient(#80808025 1px, transparent 1px),
+    linear-gradient(90deg, #80808025 1px, transparent 1px);
+  background-size: 25px 25px;
+}
+#net-pane.drawing-creating {
+  cursor: crosshair;
+}
+.drawing-guides {
+  pointer-events: none;
+}
+.drawing-guide-x,
+.drawing-guide-y {
+  position: fixed;
+  z-index: 20;
+  pointer-events: none;
+}
+.drawing-guide-x {
+  top: 0;
+  bottom: 0;
+  left: var(--guide-x);
+  border-left: 1px dotted red;
+}
+.drawing-guide-y {
+  left: 0;
+  right: 0;
+  top: var(--guide-y);
+  border-top: 1px dotted red;
+}
+.drawing-resize {
+  pointer-events: none;
+}
+.drawing-resize[hidden] {
+  display: none;
+}
+.drawing-resize-handle {
+  position: fixed;
+  left: var(--resize-x);
+  top: var(--resize-y);
+  z-index: 25;
+  width: 24px;
+  height: 24px;
+  min-inline-size: 24px;
+  min-block-size: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  transform: translate(-50%, -50%);
+  touch-action: none;
+  pointer-events: auto;
+}
+.drawing-resize-handle::after {
+  content: '';
+  display: block;
+  width: 8px;
+  height: 8px;
+  margin: auto;
+  background: white;
+  border: 1px solid #24649b;
+}
+.drawing-resize-n,
+.drawing-resize-s {
+  cursor: ns-resize;
+}
+.drawing-resize-e,
+.drawing-resize-w {
+  cursor: ew-resize;
+}
+.drawing-resize-nw,
+.drawing-resize-se {
+  cursor: nwse-resize;
+}
+.drawing-resize-ne,
+.drawing-resize-sw {
+  cursor: nesw-resize;
+}
+.drawing-text-editor {
+  border: 1px solid #888;
+  border-radius: 4px;
+}
+.drawing-text-editor textarea {
+  min-width: 220px;
+  min-height: 80px;
+}
+.drawing-toolbox {
+  position: fixed;
+  left: var(--drawing-x, 12px);
+  top: var(--drawing-y, 120px);
+  z-index: 110;
+  padding: 4px;
+  background: white;
+  border: 1px solid #888;
+  border-radius: 4px;
+  box-shadow: 0 2px 6px #0003;
+  max-height: calc(100dvh - 16px);
+  overflow: auto;
+}
+.drawing-toolbox[hidden] {
+  display: none;
+}
+.drawing-toolbox [role='group'] {
+  display: flex;
+  flex-direction: column;
+}
+.drawing-toolbox button {
+  min-width: 32px;
+  min-height: 28px;
+  text-align: left;
+}
+.drawing-toolbox button[aria-pressed='true'] {
+  background: #d3e6fb;
+  outline: 2px solid #24649b;
+}
+.drawing-toolbox [role='separator'] {
+  display: block;
+  border-top: 1px solid #888;
+  margin-block: 4px;
+}
+.drawing-handle {
+  width: 100%;
+  cursor: grab;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.drawing-handle.dragging {
+  cursor: grabbing;
+}
+.drawing-options {
+  max-width: 180px;
+  font-size: 12px;
+}
+.drawing-options > label,
+.drawing-colour-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 5px;
+}
+.drawing-options input[type='number'] {
+  width: 65px;
+}
+.drawing-colour-row {
+  justify-content: space-between;
+}
+.drawing-order-menu {
+  position: fixed;
+  left: var(--menu-x);
+  top: var(--menu-y);
+  z-index: 120;
+  padding: 4px;
+  background: white;
+  border: 1px solid #888;
+}
+.drawing-order-menu[hidden] {
+  display: none;
+}
+.drawing-order-menu button {
+  display: block;
+  min-width: 130px;
+  min-height: 28px;
+  text-align: left;
+}
 .maptitle:empty::before {
   content: 'Untitled';
   color: rgb(211, 211, 211);

@@ -41,7 +41,9 @@ export class NetworkSettings {
       store.setSetting('background', color)
     )
     // dragging a factor on to the grid
-    cy.on('dragfree', 'node', (evt) => this.snapDragged(evt.target))
+    cy.on('dragfree', 'node', (evt) => {
+      if (!evt.target.hasClass('region')) this.snapDragged(evt.target)
+    })
     store.doc.on('afterTransaction', (tr) => tr.changed.has(store.meta) && this.showSettings())
     this.showSettings()
   }
@@ -78,7 +80,7 @@ export class NetworkSettings {
    */
   setSnap(on) {
     this.store.setSetting('snapToGrid', on)
-    if (on) this.store.moveNodes(this.snapped(this.cy.nodes().not(':parent')))
+    if (on) this.store.moveNodes(this.snapped(this.cy.nodes().not(':parent, .region')))
   }
 
   /**
@@ -105,7 +107,7 @@ export class NetworkSettings {
    */
   snapDragged(node) {
     if (!this.store.meta.get('settings')?.snapToGrid) return
-    const moved = node.selected() ? this.cy.nodes(':selected') : node
+    const moved = node.selected() ? this.cy.nodes(':selected').not('.region') : node
     const positions = this.snapped(moved.not(':parent'))
     for (const [id, pos] of Object.entries(positions)) this.cy.getElementById(id).position(pos)
   }

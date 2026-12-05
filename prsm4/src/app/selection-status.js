@@ -36,7 +36,7 @@ function joinNames(names) {
  * @returns {string} Selection message.
  */
 export function selectionMessage(selected) {
-  const nodes = selected.nodes().filter((node) => !node.hasClass('meta'))
+  const nodes = selected.nodes().not('.region, .meta')
   const edges = selected.edges().filter((edge) => !edge.hasClass('meta'))
   const parts = []
   if (nodes.length > 5) parts.push(`${nodes.length} factors`)

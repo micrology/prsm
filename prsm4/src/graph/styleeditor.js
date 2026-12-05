@@ -494,7 +494,7 @@ export class StyleEditor {
    */
   selectionSection() {
     const { cy } = this.view
-    const nodes = cy.nodes(':selected').filter('[!cluster]')
+    const nodes = cy.nodes(':selected').not('.region').filter('[!cluster]')
     const edges = cy.edges(':selected').not('.meta')
     const s = el('div', { className: 'selection' })
     if (!nodes.length && !edges.length) {

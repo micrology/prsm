@@ -34,7 +34,7 @@ export const LAYOUTS = {
  * @returns {cytoscape.NodeCollection} the factors that are on show (not hidden, not inside a closed cluster)
  */
 function visibleFactors(cy) {
-  return cy.nodes().not('.hidden, .clusterHidden, :parent')
+  return cy.nodes().not('.hidden, .clusterHidden, .region, :parent')
 }
 
 /**
@@ -86,7 +86,7 @@ function fanLevels(cy, direction) {
  * @returns {Object<string,{x:number,y:number}>} new positions
  */
 function fanLayout(cy) {
-  const selected = cy.nodes(':selected')
+  const selected = cy.nodes(':selected').not('.region')
   if (selected.empty()) throw new Error('At least one Factor needs to be selected')
   const direction =
     selected.outgoers('node').length > selected.incomers('node').length ? 'to' : 'from'

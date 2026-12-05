@@ -131,6 +131,7 @@ export class Badges {
     ctx.font = '12px Oxygen, sans-serif'
     const showNotes = this.settings.showNotes ?? true
     cy.nodes()
+      .not('.region')
       .filter((n) => n.visible() && !n.isParent())
       .forEach((n) => this.drawNodeBadges(ctx, n, showNotes))
     if (showNotes) {
@@ -208,6 +209,7 @@ export class Badges {
     if (!this.settings.voting) return
     const hit = this.cy
       .nodes()
+      .not('.region')
       .filter((n) => n.visible() && !n.isParent() && !isCluster(n))
       .filter((n) => this.isInThumbRow(thumbBounds(n), pos))
     if (hit.empty()) return

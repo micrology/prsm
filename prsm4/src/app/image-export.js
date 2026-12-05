@@ -11,6 +11,7 @@ Exports high-resolution images of maps.
 ********************************************************************************************/
 
 import cytoscape from 'cytoscape'
+import { regionStyle } from '../graph/region-element.js'
 
 export const IMAGE_SIZE = 8192
 const VIEW_SIZE = 512
@@ -23,7 +24,7 @@ const MAX_ZOOM = 5
  * @returns {{zoom: number, pan: {x: number, y: number}}} export viewport
  */
 export function imageViewport(cy) {
-  const selected = cy.nodes(':selected:visible')
+  const selected = cy.nodes(':selected:visible').not('.region')
   const elements = selected.nonempty() ? selected : cy.elements(':visible')
   if (elements.empty()) throw new Error('There are no visible factors or links to export')
   const bounds = elements.boundingBox()
@@ -45,9 +46,10 @@ export function imageViewport(cy) {
  * Render the current graph to an 8192 by 8192 PNG without changing the map.
  * @param {cytoscape.Core} cy graph to export
  * @param {string} background CSS background colour
+ * @param {import('../graph/store.js').MapStore} store Shared map data.
  * @returns {Promise<Blob>} rendered PNG
  */
-export async function exportImage(cy, background) {
+export async function exportImage(cy, background, store) {
   await document.fonts.load('14px Oxygen')
   const viewport = imageViewport(cy)
   const container = document.createElement('div')
@@ -59,6 +61,7 @@ export async function exportImage(cy, background) {
       container,
       elements: cy
         .elements()
+        .filter((element) => !element.hasClass('region') || store.regions.has(element.id()))
         .jsons()
         .map((element) => ({ ...element, selected: false })),
       style: cy.style().json(),
@@ -70,11 +73,15 @@ export async function exportImage(cy, background) {
     graph.batch(() => {
       cy.elements().forEach((element) => {
         const copy = graph.getElementById(element.id())
+        if (copy.empty()) return
         const style = Object.fromEntries(
           Object.entries(element.style()).filter(([name]) => !/[A-Z]/.test(name))
         )
         style['min-zoomed-font-size'] = 0
         if (element.selected()) style['underlay-opacity'] = 0
+        if (element.hasClass('region')) {
+          Object.assign(style, regionStyle(store.regions.get(element.id())))
+        }
         copy.style(style)
       })
     })

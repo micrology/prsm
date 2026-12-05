@@ -67,7 +67,10 @@ export class Analysis {
       this.roots = []
       return this.filter()
     }
-    const nodes = this.cy.nodes(':selected').filter((n) => !n.data('cluster'))
+    const nodes = this.cy
+      .nodes(':selected')
+      .not('.region')
+      .filter((n) => !n.data('cluster'))
     const minimum = values.paths === 'All' ? 1 : 2
     if (nodes.length < minimum) {
       alertMsg(
@@ -93,7 +96,7 @@ export class Analysis {
   filter() {
     const { cy } = this
     const { radius, stream, paths } = this.values()
-    const candidates = cy.elements().not('.meta, .hidden, .clusterHidden')
+    const candidates = cy.elements().not('.meta, .hidden, .clusterHidden, .region')
     const availableNodes = candidates.nodes()
     const availableEdges = candidates
       .edges()
@@ -208,7 +211,10 @@ export class Analysis {
    */
   size() {
     const mode = this.store.meta.get('settings')?.sizing ?? 'Off'
-    const nodes = this.cy.nodes().filter((n) => !n.data('cluster'))
+    const nodes = this.cy
+      .nodes()
+      .not('.region')
+      .filter((n) => !n.data('cluster'))
     const stats = METRICS[mode]
       ? computeStats(this.store, { centrality: mode === 'Centrality' })
       : null

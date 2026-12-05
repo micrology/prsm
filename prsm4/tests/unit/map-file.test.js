@@ -18,7 +18,11 @@ test('native defaults preserve the original new-map appearance and are independe
 const sample = () => ({
   format: 'prsm',
   schemaVersion: 2,
-  meta: { title: 'Example', settings: { curve: 'Straight' }, legacyBackground: { objects: [1] } },
+  meta: {
+    title: 'Example',
+    settings: { curve: 'Straight' },
+    legacyBackground: { drawing: { type: 'rect', width: 10, height: 20 } },
+  },
   styles: { group0: { kind: 'node', name: 'Factor', css: {} } },
   nodes: [
     { id: 'a', label: 'First', x: 10, y: 20, style: 'group0', note: { ops: [{ insert: 'Hi' }] } },
@@ -28,15 +32,17 @@ const sample = () => ({
   history: [{ time: 123, user: 'Tester', action: 'made a map' }],
 })
 
-test('native map, history, and retained legacy background survive a compressed round trip', () => {
+test('native map and history survive a round trip and its legacy background is converted once', () => {
   const source = new MapStore()
   source.loadFile(sample(), { replaceHistory: true })
   const { file, warnings } = readMapFile(writeMapFile(source))
-  assert.match(warnings.join(' '), /preserved but is not yet displayed/)
+  assert.deepEqual(warnings, [])
   assert.deepEqual(file.nodes, sample().nodes)
   assert.deepEqual(file.edges, sample().edges)
   assert.deepEqual(file.history, sample().history)
   assert.deepEqual(file.meta.legacyBackground, sample().meta.legacyBackground)
+  assert.equal(file.regions[0].kind, 'rect')
+  assert.equal(file.meta.legacyBackgroundConverted, true)
   const restored = new MapStore()
   restored.loadFile(file, { replaceHistory: true })
   assert.deepEqual(restored.history.toArray(), sample().history)
@@ -44,12 +50,12 @@ test('native map, history, and retained legacy background survive a compressed r
   restored.doc.destroy()
 })
 
-test('legacy files are converted and retain undisplayed backgrounds and history', () => {
+test('legacy files are converted and retain original backgrounds and history', () => {
   const legacy = {
     mapTitle: 'Old map',
     nodes: [{ id: 1, label: 'A', x: 10, y: 20 }],
     edges: [],
-    background: { objects: [{ type: 'rect' }] },
+    background: { objects: [{ type: 'rect', width: 10, height: 10 }, { type: 'path' }] },
     underlay: [{ x: 1, y: 2 }],
     history: [{ time: 12, user: 'Tester', action: 'created a map' }],
   }
@@ -58,7 +64,25 @@ test('legacy files are converted and retain undisplayed backgrounds and history'
   assert.deepEqual(file.meta.legacyBackground, legacy.background)
   assert.deepEqual(file.meta.legacyUnderlay, legacy.underlay)
   assert.deepEqual(file.history, legacy.history)
-  assert.match(warnings.join(' '), /preserved but is not yet displayed/)
+  assert.equal(file.regions[0].kind, 'rect')
+  assert.match(warnings.join(' '), /Ignored 1 freehand/)
+  assert.match(warnings.join(' '), /underlay.*not supported/)
+})
+
+test('deleted converted drawings are not recreated from the retained background', () => {
+  const { file } = readMapFile(JSON.stringify(sample()))
+  file.regions = []
+  const reopened = readMapFile(JSON.stringify(file))
+  assert.deepEqual(reopened.file.regions, [])
+  assert.deepEqual(reopened.file.meta.legacyBackground, sample().meta.legacyBackground)
+})
+
+test('legacy drawing IDs are remapped if they collide with graph IDs', () => {
+  const file = sample()
+  file.meta.legacyBackground = { a: { type: 'rect', width: 10, height: 20 } }
+  const result = readMapFile(JSON.stringify(file))
+  assert.notEqual(result.file.regions[0].id, 'a')
+  assert.equal(result.file.nodes[0].id, 'a')
 })
 
 test('replacing a link with a factor of the same ID keeps the new factor visible', () => {

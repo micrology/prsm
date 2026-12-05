@@ -312,10 +312,16 @@ The stack watches PRSM 4 source files and serves `dist4/` and the PRSM 4
 manual on the same origin. If Help is unavailable, build it with
 `npm ci --prefix doc/help4` followed by `npm --prefix prsm4 run build:help:local`.
 
-The local websocket server runs on **1235** and stores rooms in `dbDir4/`,
-separate from the legacy server's `dbDir/`. Consequently, maps saved in
-one local database are not automatically available in the other. The
-development HTTP, websocket and API servers are accessible only on localhost.
+The PRSM 4 websocket server in `prsm4/ws-server/` runs on **1235** and stores
+rooms in `dbDir4/`, separate from the legacy server's `dbDir/`. It automatically
+converts legacy rooms found in its own database before clients join; the
+legacy room is retained. Maps in a separate legacy database are not
+automatically available. To use that database, stop any other server using it
+first and set `PRSM4_DB_DIR` to its path. LevelDB cannot safely be opened by
+two server processes at once. Without `YPERSISTENCE`, non-empty rooms remain
+in server memory after clients leave, increasing memory use, but are lost when
+the server stops.
+The development HTTP, websocket and API servers are accessible only on localhost.
 The stack starts its own API on **3002** and forwards AI help and note-generation
 requests through the app's HTTP server. The API requires AWS credentials with access to the
 Secrets Manager configuration and the Bedrock configuration described above;

@@ -45,12 +45,14 @@ export function isCluster(node) {
  */
 function collapsedMap(cy) {
   const hiddenIn = new Map()
-  cy.nodes().forEach((n) => {
-    const cid = n.data('inCluster')
-    if (!cid) return
-    const c = cy.getElementById(cid)
-    if (c.nonempty() && c.data('cluster').collapsed) hiddenIn.set(n.id(), cid)
-  })
+  cy.nodes()
+    .not('.region')
+    .forEach((n) => {
+      const cid = n.data('inCluster')
+      if (!cid) return
+      const c = cy.getElementById(cid)
+      if (c.nonempty() && c.data('cluster').collapsed) hiddenIn.set(n.id(), cid)
+    })
   return hiddenIn
 }
 
@@ -61,19 +63,21 @@ function collapsedMap(cy) {
  * @returns {void}
  */
 function placeMembers(cy, hiddenIn) {
-  cy.nodes().forEach((n) => {
-    const cid = n.data('inCluster')
-    const collapsed = hiddenIn.has(n.id())
-    n.toggleClass('clusterHidden', collapsed)
-    if (collapsed) n.unselect()
-    if (isCluster(n)) {
-      const c = n.data('cluster').collapsed
-      n.toggleClass('collapsed', c)
-      n.toggleClass('expanded', !c)
-    }
-    const parent = !collapsed && cid && cy.getElementById(cid).nonempty() ? cid : null
-    if ((n.data('parent') ?? null) !== parent) n.move({ parent })
-  })
+  cy.nodes()
+    .not('.region')
+    .forEach((n) => {
+      const cid = n.data('inCluster')
+      const collapsed = hiddenIn.has(n.id())
+      n.toggleClass('clusterHidden', collapsed)
+      if (collapsed) n.unselect()
+      if (isCluster(n)) {
+        const c = n.data('cluster').collapsed
+        n.toggleClass('collapsed', c)
+        n.toggleClass('expanded', !c)
+      }
+      const parent = !collapsed && cid && cy.getElementById(cid).nonempty() ? cid : null
+      if ((n.data('parent') ?? null) !== parent) n.move({ parent })
+    })
 }
 
 /**

@@ -83,6 +83,7 @@ export class Search {
     if (!text) return
     const matches = this.cy
       .nodes()
+      .not('.region')
       .filter((n) => !n.isParent() && (n.data('label') ?? '').toLowerCase().includes(text))
     if (matches.empty()) return
     const list = document.createElement('ul')

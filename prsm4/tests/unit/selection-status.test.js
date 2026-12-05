@@ -42,3 +42,12 @@ test('selection counts replace names only above the requested thresholds', () =>
   assert.equal(selectionMessage(cy.elements()), '6 factors and 3 links selected')
   cy.destroy()
 })
+
+test('drawing objects are not reported as factors', () => {
+  const cy = cytoscape({
+    headless: true,
+    elements: [{ data: { id: 'drawing', label: 'Drawing' }, classes: 'region' }],
+  })
+  assert.equal(selectionMessage(cy.elements()), '')
+  cy.destroy()
+})

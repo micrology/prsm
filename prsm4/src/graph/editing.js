@@ -91,12 +91,15 @@ export class Editor {
     cy.container().addEventListener('pointermove', this.moveGhost)
     cy.container().addEventListener('pointerleave', this.hideGhost)
     this.handles = this.createEdgeHandles()
-    cy.on('dragfree', 'node', (evt) => this.queueMove(evt.target))
+    cy.on('dragfree', 'node', (evt) => {
+      if (!evt.target.hasClass('region')) this.queueMove(evt.target)
+    })
     cy.on('tap', (evt) => this.onTap(evt))
     cy.on('dbltap', 'node, edge', (evt) => this.onDoubleTap(evt.target))
     cy.on('cxttap', 'node', (evt) => {
       if (this.options.isReadOnly?.()) return
       const node = evt.target
+      if (node.hasClass('region')) return
       const cluster = node.data('cluster')
       const id = cluster ? node.id() : node.data('inCluster')
       if (id) setCollapsed(store, id, cluster ? cluster.collapsed === false : true)
@@ -126,7 +129,7 @@ export class Editor {
       if (!evt.originalEvent?.altKey || this.mode !== 'select' || this.options.isReadOnly?.()) {
         return
       }
-      if (evt.target.data('cluster')) return
+      if (evt.target.data('cluster') || evt.target.hasClass('region')) return
       this.setMode('addLink')
       this.handles.start(evt.target)
     })
@@ -202,7 +205,7 @@ export class Editor {
    */
   queueMove(node) {
     const first = this.pendingMoves.size === 0
-    const moved = node.selected() ? this.cy.nodes(':selected') : node
+    const moved = node.selected() ? this.cy.nodes(':selected').not('.region') : node
     moved.union(moved.descendants()).forEach((n) => this.pendingMoves.add(n.id()))
     if (first) queueMicrotask(() => this.flushMoves())
   }
@@ -308,7 +311,7 @@ export class Editor {
    */
   onDoubleTap(ele) {
     if (this.options.isReadOnly?.()) return
-    if (ele.hasClass('meta')) return
+    if (ele.hasClass('meta') || ele.hasClass('region')) return
     const cluster = ele.data('cluster')
     if (!cluster) this.elementEditor.open(ele)
   }
@@ -424,7 +427,7 @@ export class Editor {
    * @returns {void}
    */
   deleteSelection() {
-    const sel = this.cy.elements(':selected')
+    const sel = this.cy.elements(':selected').not('.region')
     if (sel.empty()) return
     this.store.remove(
       sel.nodes().map((n) => n.id()),

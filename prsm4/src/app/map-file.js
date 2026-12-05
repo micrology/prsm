@@ -13,6 +13,8 @@ Reads and writes native PRSM map files.
 import lzString from 'lz-string'
 import { legacyToV2, normaliseLegacy, parseMapText } from '../graph/legacy.js'
 import { normalizeMapShapes } from '../graph/shapes.js'
+import { validateRegions } from '../graph/regions-model.js'
+import { legacyDrawingToRegions } from '../graph/legacy-drawing.js'
 
 /**
  * Check whether a value is a non-array object.
@@ -64,6 +66,7 @@ function validateFile(file) {
     }
     edgeIds.add(edge.id)
   }
+  validateRegions(file.regions === undefined ? [] : file.regions, [...ids, ...edgeIds])
   for (const style of Object.values(file.styles)) {
     if (!isObject(style) || !['node', 'edge'].includes(style.kind) || !isObject(style.css)) {
       throw new Error('Invalid map style')
@@ -81,6 +84,57 @@ function validateFile(file) {
       ))
   ) {
     throw new Error('Invalid map history')
+  }
+}
+
+/**
+ * Give converted drawings ids that do not collide with factors or links.
+ * @param {object} file Native file.
+ * @param {Array<object>} regions Converted drawing records.
+ * @returns {Array<object>} Records with consistent unique ids.
+ */
+function uniqueRegionIds(file, regions) {
+  const used = new Set([...file.nodes, ...file.edges].map((record) => record.id))
+  const renamed = new Map()
+  for (const rec of regions) {
+    let id = rec.id
+    let suffix = 0
+    while (used.has(id)) id = `${rec.id}:drawing:${++suffix}`
+    used.add(id)
+    renamed.set(rec.id, id)
+  }
+  return regions.map((rec) => ({
+    ...rec,
+    id: renamed.get(rec.id),
+    ...(rec.kind === 'group' ? { memberIds: rec.memberIds.map((id) => renamed.get(id)) } : {}),
+  }))
+}
+
+/**
+ * Convert a retained legacy background once while keeping it for recovery.
+ * @param {object} file Validated native file.
+ * @param {string[]} warnings Import warnings.
+ * @returns {void}
+ */
+function convertBackground(file, warnings) {
+  const background = file.meta.legacyBackground
+  if (background && !file.meta.legacyBackgroundConverted) {
+    if (!file.regions?.length) {
+      let converted
+      try {
+        converted = legacyDrawingToRegions(background)
+      } catch (error) {
+        if (!(error instanceof SyntaxError)) throw error
+        warnings.push('The retained legacy background is invalid and could not be converted')
+        return
+      }
+      file.regions = uniqueRegionIds(file, converted.regions)
+      warnings.push(...converted.warnings)
+    }
+    file.meta.legacyBackgroundConverted = true
+  }
+  if (file.meta.legacyUnderlay?.length) {
+    warnings.push('The legacy V1 underlay is retained but is not supported')
   }
 }
 
@@ -112,12 +166,14 @@ export function readMapFile(text) {
     throw new Error('Unsupported PRSM file format or schema version')
   }
   validateFile(file)
-  if (isObject(file.background) && Object.keys(file.background).length) {
+  if (file.background && (typeof file.background === 'string' || isObject(file.background))) {
     file.meta.legacyBackground ??= file.background
   }
-  if (file.meta.legacyBackground || file.meta.legacyUnderlay) {
-    warnings.push('The legacy background is preserved but is not yet displayed')
-  }
+  convertBackground(file, warnings)
+  validateRegions(
+    file.regions ?? [],
+    [...file.nodes, ...file.edges].map((record) => record.id)
+  )
   return { file: normalizeMapShapes(file), warnings }
 }
 

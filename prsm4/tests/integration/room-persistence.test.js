@@ -37,7 +37,7 @@ test('a room without disk persistence survives all clients leaving', async () =>
   const port = await unusedPort()
   const env = { ...process.env, HOST: '127.0.0.1', PORT: String(port), VERBOSE: '1' }
   delete env.YPERSISTENCE
-  const server = spawn(process.execPath, ['ws-server/src/server.js'], { env })
+  const server = spawn(process.execPath, ['prsm4/ws-server/src/server.js'], { env })
   let output = ''
   server.stdout.on('data', (data) => {
     output += data

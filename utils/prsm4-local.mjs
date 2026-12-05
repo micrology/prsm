@@ -360,7 +360,7 @@ async function supervise() {
     await Promise.all([
       launch(
         'websocket',
-        ['ws-server/src/server.js'],
+        ['prsm4/ws-server/src/server.js'],
         {
           ...process.env,
           HOST: 'localhost',

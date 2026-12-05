@@ -81,7 +81,14 @@
                 data-step="1"
                 data-position="below"
               ></div>
-              <button type="button" class="rooms-menu-caret" id="rooms-menu-caret" aria-label="Recent maps and projects" aria-expanded="false" aria-controls="rooms-menu">
+              <button
+                type="button"
+                class="rooms-menu-caret"
+                id="rooms-menu-caret"
+                aria-label="Recent maps and projects"
+                aria-expanded="false"
+                aria-controls="rooms-menu"
+              >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   width="16"
@@ -101,11 +108,19 @@
                   <details id="projectsTrigger">
                     <summary class="rm-item"><b>Projects</b></summary>
                     <div id="project-list-items"></div>
-                    <button type="button" class="rm-item room-action" id="newProjectTrigger">New project</button>
+                    <button type="button" class="rm-item room-action" id="newProjectTrigger">
+                      New project
+                    </button>
                   </details>
-                  <button type="button" class="rm-item room-action" id="newMapTrigger">New map</button>
-                  <button type="button" class="rm-item room-action" id="saveListToFileTrigger">Save list to file</button>
-                  <button type="button" class="rm-item room-action" id="loadListFromFileTrigger">Load list from file</button>
+                  <button type="button" class="rm-item room-action" id="newMapTrigger">
+                    New map
+                  </button>
+                  <button type="button" class="rm-item room-action" id="saveListToFileTrigger">
+                    Save list to file
+                  </button>
+                  <button type="button" class="rm-item room-action" id="loadListFromFileTrigger">
+                    Load list from file
+                  </button>
                   <input type="file" id="mapListInput" accept=".prsml,application/json" hidden />
                   <div id="map-list-items"></div>
                 </div>
@@ -538,6 +553,7 @@
         </div>
         <div
           id="net-pane"
+          tabindex="0"
           data-tutorial="
 					<h1>Welcome to PRSM</h1>
 					<div id='intro-logo'></div>
@@ -551,6 +567,76 @@
           data-step="0"
           data-position="splash"
         ></div>
+        <div id="drawing-toolbox" class="drawing-toolbox" hidden>
+          <button
+            type="button"
+            id="drawing-handle"
+            class="drawing-handle"
+            aria-label="Move drawing toolbox. Drag, use arrow keys, or click and then click a destination."
+            title="Drag, use arrow keys, or click and then click a destination"
+          >
+            ⋮⋮
+          </button>
+          <div
+            role="toolbar"
+            aria-label="Drawing tools"
+            aria-orientation="vertical"
+            aria-controls="net-pane"
+            focusgroup="toolbar wrap block"
+            id="drawing-toolbar"
+          >
+            <div role="group" aria-label="Create drawing objects">
+              <button type="button" data-drawing-tool="line" aria-pressed="false">Line</button>
+              <button type="button" data-drawing-tool="rect" aria-pressed="false">Rectangle</button>
+              <button type="button" data-drawing-tool="ellipse" aria-pressed="false">
+                Ellipse
+              </button>
+              <button type="button" data-drawing-tool="text" aria-pressed="false">Text</button>
+              <button type="button" data-drawing-action="image">Image</button>
+            </div>
+            <span role="separator"></span>
+            <div role="group" aria-label="Edit drawing objects">
+              <button type="button" data-drawing-action="group">Group / ungroup</button>
+              <button type="button" data-drawing-action="delete">Delete</button>
+              <button type="button" data-drawing-action="undo">Undo</button>
+              <button type="button" data-drawing-action="redo">Redo</button>
+            </div>
+          </div>
+          <details class="drawing-options">
+            <summary>Options</summary>
+            <label for="drawing-width">Border width</label>
+            <input id="drawing-width" type="number" min="0" max="50" step="1" value="2" />
+            <label for="drawing-font-size">Text size</label>
+            <input id="drawing-font-size" type="number" min="0.01" step="any" value="32" />
+            <label>
+              <input id="drawing-dashed" type="checkbox" />
+              Dashed line
+            </label>
+            <label>
+              <input id="drawing-axis" type="checkbox" />
+              Horizontal / vertical
+            </label>
+            <label>
+              <input id="drawing-rounded" type="checkbox" />
+              Rounded corners
+            </label>
+            <div class="drawing-colour-row">
+              <span>Stroke / text</span>
+              <span id="drawing-stroke"></span>
+            </div>
+            <div class="drawing-colour-row">
+              <span>Fill</span>
+              <span id="drawing-fill"></span>
+            </div>
+            <small>White fill is transparent.</small>
+          </details>
+          <input id="drawing-image" type="file" accept="image/png,image/jpeg,image/gif" hidden />
+          <div id="drawing-move-status" class="visually-hidden" aria-live="polite"></div>
+        </div>
+        <div id="drawing-order-menu" class="drawing-order-menu" hidden>
+          <button type="button" data-order="back">Send to back</button>
+          <button type="button" data-order="front">Bring to front</button>
+        </div>
         <div id="no-server">
           <p>
             <img src="../icons/PRSMlogo200.png" width="100" alt="PRSM Logo" />
@@ -631,7 +717,14 @@
                 <button class="ql-clean"></button>
               </span>
               <span class="ql-formats">
-                <button type="button" class="sparkle" id="sparklesSideNote" aria-label="Generate map overview with AI" title="Use AI" hidden>
+                <button
+                  type="button"
+                  class="sparkle"
+                  id="sparklesSideNote"
+                  aria-label="Generate map overview with AI"
+                  title="Use AI"
+                  hidden
+                >
                   <svg
                     aria-hidden="true"
                     xmlns="http://www.w3.org/2000/svg"
@@ -649,7 +742,14 @@
             </div>
             <div id="drawer-editor"></div>
           </div>
-          <button type="button" class="tooltip" id="drawer-handle" aria-label="Open or close the map overview" aria-expanded="false" aria-controls="drawer">
+          <button
+            type="button"
+            class="tooltip"
+            id="drawer-handle"
+            aria-label="Open or close the map overview"
+            aria-expanded="false"
+            aria-controls="drawer"
+          >
             <svg xmlns="http://www.w3.org/2000/svg" height="16" width="4" viewBox="0 0 128 512">
               <path
                 d="M64 360a56 56 0 1 0 0 112 56 56 0 1 0 0-112zm0-160a56 56 0 1 0 0 112 56 56 0 1 0 0-112zM120 96A56 56 0 1 0 8 96a56 56 0 1 0 112 0z"
@@ -775,7 +875,7 @@
                 </div>
               </div>
               <div class="panelRow">
-                <div>Switch to drawing layer</div>
+                <label for="drawing">Switch to drawing layer</label>
                 <label class="switch" for="drawing">
                   <input type="checkbox" id="drawing" />
                   <span class="slider rounded"></span>
@@ -930,7 +1030,13 @@
               <span class="tooltiptext">Unpin factor</span>
             </span>
           </div>
-          <button type="button" id="sparklesNode" class="tooltip interactiveButton sparkle" aria-label="Generate factor notes with AI" hidden>
+          <button
+            type="button"
+            id="sparklesNode"
+            class="tooltip interactiveButton sparkle"
+            aria-label="Generate factor notes with AI"
+            hidden
+          >
             <svg
               aria-hidden="true"
               xmlns="http://www.w3.org/2000/svg"
@@ -945,7 +1051,12 @@
             </svg>
             <span class="tooltiptext">Use AI</span>
           </button>
-          <button type="button" id="newNodeWindow" class="tooltip interactiveButton note-window-button" aria-label="Open factor notes in a new window">
+          <button
+            type="button"
+            id="newNodeWindow"
+            class="tooltip interactiveButton note-window-button"
+            aria-label="Open factor notes in a new window"
+          >
             <svg
               xmlns="http://www.w3.org/2000/svg"
               width="16"
@@ -981,7 +1092,13 @@
           <div>
             <span class="edgeLabel" id="edgeLabel"></span>
           </div>
-          <button type="button" id="sparklesEdge" class="tooltip interactiveButton sparkle" aria-label="Generate link notes with AI" hidden>
+          <button
+            type="button"
+            id="sparklesEdge"
+            class="tooltip interactiveButton sparkle"
+            aria-label="Generate link notes with AI"
+            hidden
+          >
             <svg
               aria-hidden="true"
               xmlns="http://www.w3.org/2000/svg"
@@ -996,7 +1113,12 @@
             </svg>
             <span class="tooltiptext">Use AI</span>
           </button>
-          <button type="button" id="newEdgeWindow" class="tooltip interactiveButton note-window-button" aria-label="Open link notes in a new window">
+          <button
+            type="button"
+            id="newEdgeWindow"
+            class="tooltip interactiveButton note-window-button"
+            aria-label="Open link notes in a new window"
+          >
             <svg
               xmlns="http://www.w3.org/2000/svg"
               width="16"
@@ -1230,7 +1352,10 @@
               <div class="small">
                 (users will be able to see the map, but will not be able to modify it)
                 <br />
-                <label><input type="checkbox" id="addCopyButton" /> Allow an editable copy</label>
+                <label>
+                  <input type="checkbox" id="addCopyButton" />
+                  Allow an editable copy
+                </label>
               </div>
             </div>
             <button class="modal-button view-button" type="button" id="view-button">
@@ -1323,10 +1448,7 @@
       <div id="ai-assistant-container" class="ai-assistant-container">
         <!-- AI Assistant launcher -->
         <div id="ai-assistant-launcher">
-          <div
-            class="tooltip"
-            id="help-button"
-          >
+          <div class="tooltip" id="help-button">
             <button
               id="toggle-ai-assistant-btn"
               class="ai-assistant-fab-btn"

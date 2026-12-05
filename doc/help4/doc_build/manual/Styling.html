@@ -5,12 +5,12 @@
 <title>Styling the map - PRSM 4</title>
 <script>{;const saved = localStorage.getItem('rspress-theme-appearance');const preferDark = window.matchMedia('(prefers-color-scheme: dark)').matches;const defaultTheme = 'auto';const theme = saved === 'light' || saved === 'dark' || saved === 'auto' ? saved : defaultTheme;const isDark = theme === 'auto' ? preferDark : theme === 'dark';document.documentElement.classList.toggle('dark', isDark);document.documentElement.classList.toggle('rp-dark', isDark);document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';}</script>
 <link href="/doc/help4/doc_build/static/css/styles.39f1a5e8b9.css" rel="stylesheet">
-<link rel="preload" href="/doc/help4/doc_build/static/js/async/route-d7b61925cd6e.13f8aaf743.js" as="script">
+<link rel="preload" href="/doc/help4/doc_build/static/js/async/route-d7b61925cd6e.84a9f852a5.js" as="script">
 <script defer src="/doc/help4/doc_build/static/js/styles.085c74d0da.js"></script>
 <script defer src="/doc/help4/doc_build/static/js/lib-react.d62004038e.js"></script>
 <script defer src="/doc/help4/doc_build/static/js/lib-router.d66d75828d.js"></script>
-<script defer src="/doc/help4/doc_build/static/js/b.9ae4a2350f.js"></script>
-<script defer src="/doc/help4/doc_build/static/js/index.8224ba339f.js"></script>
+<script defer src="/doc/help4/doc_build/static/js/b.20cbedc2eb.js"></script>
+<script defer src="/doc/help4/doc_build/static/js/index.8a4cdbb0f4.js"></script>
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="generator" content="Rspress v2.0.23">
 <link rel="icon" href="/doc/help4/doc_build/favicon.ico">
@@ -43,7 +43,7 @@ This page has not yet been fully revised for PRSM 4 and may describe the legacy 
 <p><img src="/doc/help4/doc_build/images/Legend.png" alt="Legend"/></p>
 <p>The legend can be moved by dragging the top of the Legend pane.</p>
 <h2 class="rp-toc-include" id="links-tab"><a href="#links-tab" class="rp-header-anchor rp-link" aria-hidden="true">#</a>Links tab</h2>
-<p>The Links tab is very similar to the Factors tab, except that it relates to the links.  There are 9 link styles and each of these can be changed by double clicking the link style. There are options to change the colour of the link, whether it has an arrow at the end, whether it is solid, dashed or dotted, and to add a  link label.</p>
+<p>The Links tab is very similar to the Factors tab, except that it relates to the links. Double click a link style to change its colour, arrows, line pattern or link type. The link type can follow the network setting or be set for that style. Double click an individual link to choose its own link type or return it to the style setting. An individual link choice takes precedence over its style, which in turn takes precedence over the network setting. Dragging a link gives it an individual curve; choosing &quot;Use link style&quot; removes that curve and restores inheritance.</p>
 <img src="/doc/help4/doc_build/images/LinksPanel.png" alt="Links Panel" style="width:250px"/>
 <h2 class="rp-toc-include" id="network-tab"><a href="#network-tab" class="rp-header-anchor rp-link" aria-hidden="true">#</a>Network tab</h2>
 <p>The Network tab enables you to change many aspects of the network visualisation and what is shown in the window.</p>
@@ -53,7 +53,7 @@ This page has not yet been fully revised for PRSM 4 and may describe the legacy 
 <ul>
 <li><strong>Auto Layout</strong> Choose which layout algorithm (see <a href="#layout" class="rp-link">below</a>) to apply.  The algorithm will then adjust the positions of the factors and links and, once complete, the selection will revert to &#x27;Off&#x27;, leaving the factors where the algorithm has placed them.</li>
 <li><strong>Snap to grid</strong>  When ON, factors shift to be at the intersection of invisible grid lines.  This makes it much easier to line up factors neatly.</li>
-<li><strong>Link</strong> Links can either be drawn using a curved line or a straight line.  This control swaps between the two.</li>
+<li><strong>Link</strong> Choose the default link type: Curved, Straight, Round segments or Round taxi. This applies to existing and new links unless their style or individual settings override it.</li>
 <li><strong>Switch to drawing layer</strong> Puts the network pane into drawing mode, so that background shapes, images and text can be added.  See <a href="/doc/help4/doc_build/manual/Drawing.html#drawing-mode" class="rp-link">Drawing Mode</a> for more details.</li>
 <li><strong>Background</strong> This changes the colour of the background of the network pane.  Click on the colour well to display possible colours.  The default is white, but a black background can also be effective.</li>
 <li><strong>Show legend</strong> If the factor and link styles are given names (other than &#x27;Sample&#x27;), the styles and their names will be shown in a panel at the left bottom of the network pane headed &#x27;Legend&#x27;, when this switch is ON.  See the description of the <a href="#factors-tab" class="rp-link">Factors tab</a>.</li>

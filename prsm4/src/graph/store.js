@@ -16,6 +16,7 @@ written here; the Cytoscape graph is only ever updated from this store (see bind
 apart from node positions while a node is being dragged.
 **************************************************************************************** */
 import * as Y from 'yjs'
+import { regionBounds, validateRegions } from './regions-model.js'
 
 export const LOCAL = 'local'
 const LOAD = 'load'
@@ -43,10 +44,11 @@ export class MapStore {
     this.meta = doc.getMap('meta')
     this.nodes = doc.getMap('nodes')
     this.edges = doc.getMap('edges')
+    this.regions = doc.getMap('regions')
     this.styles = doc.getMap('styles')
     this.history = doc.getArray('history')
     this.userName = ''
-    this.undoManager = new Y.UndoManager([this.nodes, this.edges, this.styles], {
+    this.undoManager = new Y.UndoManager([this.nodes, this.edges, this.styles, this.regions], {
       trackedOrigins: new Set([LOCAL]),
       captureTimeout: 400,
     })
@@ -70,14 +72,19 @@ export class MapStore {
    * @returns {void}
    */
   loadFile(file, { replaceHistory = false } = {}) {
+    validateRegions(
+      file.regions === undefined ? [] : file.regions,
+      [...file.nodes, ...file.edges].map((rec) => rec.id)
+    )
     this.transact(() => {
-      for (const m of [this.nodes, this.edges, this.styles]) m.clear()
+      for (const m of [this.nodes, this.edges, this.styles, this.regions]) m.clear()
       this.meta.clear()
       for (const [k, v] of Object.entries(file.meta)) this.meta.set(k, v)
       this.meta.set('schemaVersion', SCHEMA_VERSION)
       for (const [id, st] of Object.entries(file.styles)) this.styles.set(id, st)
       for (const { id, ...rec } of file.nodes) this.nodes.set(id, rec)
       for (const { id, ...rec } of file.edges) this.edges.set(id, rec)
+      for (const { id, ...rec } of file.regions ?? []) this.regions.set(id, rec)
       if (replaceHistory) {
         this.history.delete(0, this.history.length)
         if (file.history?.length) this.history.push(file.history)
@@ -99,6 +106,7 @@ export class MapStore {
       styles: Object.fromEntries(this.styles.entries()),
       nodes: toRecords(this.nodes),
       edges: toRecords(this.edges),
+      regions: toRecords(this.regions),
     }
   }
 
@@ -120,6 +128,212 @@ export class MapStore {
     const now = this.stamp()
     this.transact(() => this.nodes.set(id, { created: now, modified: now, ...rec }))
     return id
+  }
+
+  /**
+   * Add a drawing object to the shared map.
+   * @param {object} rec Region record without id.
+   * @returns {string} New region id.
+   */
+  addRegion(rec) {
+    const id = crypto.randomUUID()
+    const now = this.stamp()
+    this.undoManager.stopCapturing()
+    this.transact(() => this.regions.set(id, { created: now, modified: now, ...rec }))
+    this.undoManager.stopCapturing()
+    return id
+  }
+
+  /**
+   * Update a drawing object.
+   * @param {string} id Region id.
+   * @param {object} patch Fields to change.
+   * @returns {void}
+   */
+  updateRegion(id, patch) {
+    this.undoManager.stopCapturing()
+    this.update('regions', id, patch)
+    this.undoManager.stopCapturing()
+  }
+
+  /**
+   * Move drawing objects and the members of any selected groups.
+   * @param {Object<string,{x:number,y:number}>} positions Desired centres by region id.
+   * @returns {void}
+   */
+  moveRegions(positions) {
+    const shifts = new Map()
+    for (const [id, pos] of Object.entries(positions)) {
+      const rec = this.regions.get(id)
+      if (!rec) continue
+      const shift = { x: pos.x - rec.x, y: pos.y - rec.y }
+      shifts.set(id, shift)
+    }
+    for (const [id, shift] of [...shifts]) {
+      const rec = this.regions.get(id)
+      if (rec.kind === 'group') for (const member of rec.memberIds) shifts.set(member, shift)
+    }
+    this.transact(() => {
+      for (const [id, shift] of shifts) {
+        const rec = this.regions.get(id)
+        if (!rec) continue
+        const patch = { x: rec.x + shift.x, y: rec.y + shift.y, modified: this.stamp() }
+        if (rec.kind === 'line') {
+          Object.assign(patch, {
+            x1: rec.x1 + shift.x,
+            y1: rec.y1 + shift.y,
+            x2: rec.x2 + shift.x,
+            y2: rec.y2 + shift.y,
+          })
+        }
+        this.regions.set(id, { ...rec, ...patch })
+      }
+      for (const [id, rec] of this.regions) {
+        if (rec.kind !== 'group' || !rec.memberIds.some((member) => shifts.has(member))) continue
+        const members = rec.memberIds.map((member) => this.regions.get(member)).filter(Boolean)
+        if (members.length) this.regions.set(id, { ...rec, ...regionBounds(members) })
+      }
+    })
+  }
+
+  /**
+   * Apply a completed drawing resize in one undoable transaction.
+   * @param {Object<string,object>} patches Geometry changes by region id.
+   * @returns {void}
+   */
+  resizeRegions(patches) {
+    for (const id of Object.keys(patches)) {
+      if (!this.regions.has(id)) throw new Error('Drawing object no longer exists')
+    }
+    this.undoManager.stopCapturing()
+    this.transact(() => {
+      const modified = this.stamp()
+      for (const [id, patch] of Object.entries(patches)) {
+        this.regions.set(id, { ...this.regions.get(id), ...patch, modified })
+      }
+    })
+    this.undoManager.stopCapturing()
+  }
+
+  /**
+   * Delete regions; deleting a group also deletes its members.
+   * @param {Array<string>} ids Selected region ids.
+   * @returns {void}
+   */
+  removeRegions(ids) {
+    const gone = new Set(ids)
+    for (const id of ids) {
+      const rec = this.regions.get(id)
+      if (rec?.kind === 'group') rec.memberIds.forEach((member) => gone.add(member))
+    }
+    this.undoManager.stopCapturing()
+    this.transact(() => {
+      for (const [id, rec] of this.regions) {
+        if (rec.kind !== 'group' || gone.has(id)) continue
+        const memberIds = rec.memberIds.filter((member) => !gone.has(member))
+        if (memberIds.length === rec.memberIds.length) continue
+        if (memberIds.length < 2) this.regions.delete(id)
+        else {
+          this.regions.set(id, {
+            ...rec,
+            memberIds,
+            ...regionBounds(memberIds.map((member) => this.regions.get(member)).filter(Boolean)),
+          })
+        }
+      }
+      for (const id of gone) this.regions.delete(id)
+    })
+    this.undoManager.stopCapturing()
+  }
+
+  /**
+   * Group ungrouped drawing objects in one transaction.
+   * @param {Array<string>} ids Region ids.
+   * @param {Object<string,{width:number,height:number}>} [measured] Dimensions for text without stored bounds.
+   * @returns {string} New group id.
+   */
+  groupRegions(ids, measured = {}) {
+    const members = [...new Set(ids)]
+    const grouped = new Set(
+      [...this.regions.values()].flatMap((rec) => (rec.kind === 'group' ? rec.memberIds : []))
+    )
+    if (
+      members.length < 2 ||
+      members.some(
+        (id) => !this.regions.has(id) || grouped.has(id) || this.regions.get(id).kind === 'group'
+      )
+    ) {
+      throw new Error('Select at least two ungrouped drawing objects')
+    }
+    const records = members.map((id) => {
+      const rec = this.regions.get(id)
+      const size = measured[id]
+      if (rec.kind !== 'text' || !size || (rec.width != null && rec.height != null)) return rec
+      return { ...rec, width: rec.width ?? size.width, height: rec.height ?? size.height }
+    })
+    const id = crypto.randomUUID()
+    const now = this.stamp()
+    this.undoManager.stopCapturing()
+    this.transact(() => {
+      members.forEach((member, index) => {
+        if (records[index] !== this.regions.get(member)) this.regions.set(member, records[index])
+      })
+      this.regions.set(id, {
+        created: now,
+        modified: now,
+        kind: 'group',
+        memberIds: members,
+        ...regionBounds(records),
+        rotation: 0,
+        zIndex: Math.max(...records.map((rec) => rec.zIndex ?? 0)),
+      })
+    })
+    this.undoManager.stopCapturing()
+    return id
+  }
+
+  /**
+   * Remove a group without deleting its members.
+   * @param {string} id Group id.
+   * @returns {void}
+   */
+  ungroupRegion(id) {
+    if (this.regions.get(id)?.kind !== 'group') throw new Error('Select a drawing group')
+    this.undoManager.stopCapturing()
+    this.transact(() => this.regions.delete(id))
+    this.undoManager.stopCapturing()
+  }
+
+  /**
+   * Move a drawing object to the front or back of the drawing layer.
+   * @param {string} id Region id.
+   * @param {'front'|'back'} direction Desired stacking position.
+   * @returns {void}
+   */
+  setRegionZOrder(id, direction) {
+    if (!['front', 'back'].includes(direction)) throw new Error('Invalid drawing order')
+    const region = this.regions.get(id)
+    if (!region) throw new Error('Drawing object not found')
+    const members = region.kind === 'group' ? [...region.memberIds] : [id]
+    members.sort((a, b) => (this.regions.get(a).zIndex ?? 0) - (this.regions.get(b).zIndex ?? 0))
+    const values = [...this.regions.values()].map((rec) => rec.zIndex ?? 0)
+    const start =
+      direction === 'front' ? Math.max(...values) + 1 : Math.min(...values) - members.length
+    this.undoManager.stopCapturing()
+    this.transact(() => {
+      members.forEach((member, index) => {
+        const rec = this.regions.get(member)
+        this.regions.set(member, { ...rec, zIndex: start + index, modified: this.stamp() })
+      })
+      if (region.kind === 'group') {
+        this.regions.set(id, {
+          ...region,
+          zIndex: start + members.length - 1,
+          modified: this.stamp(),
+        })
+      }
+    })
+    this.undoManager.stopCapturing()
   }
 
   /**
@@ -152,7 +366,7 @@ export class MapStore {
 
   /**
    * Change some properties of a node or edge
-   * @param {'nodes'|'edges'} kind
+   * @param {'nodes'|'edges'|'regions'} kind
    * @param {string} id
    * @param {object} patch properties to set (undefined values delete the property)
    * @returns {void}

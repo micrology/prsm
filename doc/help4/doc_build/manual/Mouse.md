@@ -14,7 +14,7 @@ You can use the following mouse actions (or finger or pencil gestures on a table
 - a _**double-click**_ on a factor or link opens an editing dialog so that you can edit its label, change colors and border widths etc. (see [Formatting factors and links](/doc/help4/doc_build/manual/GettingStarted.md#formatting-factors-and-links)).
 - a _**click**_ on the background de-selects all factors and links.
 - _**dragging**_ the background moves the whole map. Dragging a factor moves it.  Dragging a link will make it more or less rounded.
-- a _**double-click**_ on the background zooms the whole map in or out so that it neatly fits the window.  Any selected factors or links are de-selected.
+- a _**double-click**_ on the background centres the whole map and zooms out if needed to fit the window. Small maps are not enlarged beyond their normal size. Any selected factors or links are de-selected.
 - holding down the _**shift**_ key and dragging shows a selection rectangle - when you release the mouse, all factors in the rectangle are selected.
 - holding down the _**control**_ key and moving the mouse shows a loupe (a magnifying glass) to see small details of the map.
 - holding down the _**option**_ or _**ALT**_ key and clicking on the background is a shortcut for adding a new factor
