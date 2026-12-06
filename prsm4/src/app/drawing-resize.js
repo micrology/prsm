@@ -64,7 +64,6 @@ export class DrawingResize {
         'aria-description',
         'Use arrow keys, or activate and click a destination.'
       )
-      button.title = `Resize from ${name}: drag, use arrow keys, or click then click a destination`
       this.overlay.append(button)
     }
     this.cy.container().parentElement.append(this.overlay)
@@ -90,7 +89,6 @@ export class DrawingResize {
         clientY: rect.top + rect.height / 2,
       })
       this.awaiting = true
-      statusMsg('Click where you want the resize handle, or press Escape')
     })
     document.addEventListener('pointerdown', (event) => this.place(event), true)
   }
@@ -207,7 +205,6 @@ export class DrawingResize {
     if (this.moved) this.commit()
     else {
       this.awaiting = true
-      statusMsg('Click where you want the resize handle, or press Escape')
     }
   }
 

@@ -19,27 +19,28 @@
 
 ## 0. Locked product decisions
 
-| # | Decision | Value |
-| --- | --- | --- |
-| D1 | Target codebase | **prsm4 only** (`prsm4/`) |
-| D2 | Rendering engine | **Cytoscape.js** already used by PRSM 4 — background shapes are Cytoscape elements driven from shared store data. **No Fabric.** |
-| D3 | Freehand | **Out of scope.** Do not implement Pencil or Marker tools. |
-| D4 | Legacy freehand on import | Skip Fabric `path` / `Path` objects; show an **info** status-line message (see §9). |
-| D5 | V1 underlay upgrade | **Do not** port `upgradeFromV1` / eraser simulation from `js/background.js`. Maps are assumed already on Fabric/v2 drawing data. |
-| D6 | Member-bound regions (auto-fit factors) | **Not in this release.** Data model must **reserve** fields so they can be added later without breaking files. |
-| D7 | Undo / redo | **One shared stack** with factor/link/style edits (`Y.UndoManager` on the store). Drawing must not use a separate undo system. |
-| D8 | Geometry fidelity on conversion | **Best-effort** visual match. Small position/size differences vs Fabric are acceptable. |
-| D9 | Required tools / behaviours (first ship) | Line, Rectangle (incl. rounded), Circle/ellipse, Text, Image, permanent Group/Ungroup, temporary multi-select transform, alignment snap guides, z-order context menu, copy/paste of drawing objects, arrow-key nudge |
-| D10 | Spec location | This file: `prsm4/docs/drawing-layer-spec.md` |
-| D11 | Merge | Do not merge drawing regions; warn the user when they are skipped. |
-| D12 | File schema version | Keep `schemaVersion` at **2**. |
-| D13 | Drawing-mode fill | Use **50%** fill opacity in drawing mode, controlled by one constant. |
-| D14 | Empty text | Delete a text object if its text is empty when editing is committed. |
-| D15 | Nested legacy groups | Flatten nested groups into a single level during conversion, with a warning. |
-| D16 | Original legacy data | Retain the original legacy background for recovery, including skipped freehand; do not rely on it for display after conversion. |
-| D17 | Rotation | Defer rotation controls and display of imported rotation. Preserve imported angles and warn when rotation is not displayed. |
-| D18 | Lines | SVG inside Cytoscape nodes is approved **for lines only**; it does not authorize rotation controls or a separate live drawing canvas. |
-| D19 | Legacy online rooms | Automatically migrate the entire legacy map with the same room ID on first PRSM 4 open, using a PRSM 4-specific WebSocket server copy with safe migration. Leave the legacy server and room unchanged. |
+| #   | Decision                                 | Value                                                                                                                                                                                                                                                                                                                                                |
+| --- | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D1  | Target codebase                          | **prsm4 only** (`prsm4/`)                                                                                                                                                                                                                                                                                                                            |
+| D2  | Rendering engine                         | **Cytoscape.js** already used by PRSM 4 — background shapes are Cytoscape elements driven from shared store data. **No Fabric.**                                                                                                                                                                                                                     |
+| D3  | Freehand                                 | **Out of scope.** Do not implement Pencil or Marker tools.                                                                                                                                                                                                                                                                                           |
+| D4  | Legacy freehand on import                | Skip Fabric `path` / `Path` objects; show an **info** status-line message (see §9).                                                                                                                                                                                                                                                                  |
+| D5  | V1 underlay upgrade                      | **Do not** port `upgradeFromV1` / eraser simulation from `js/background.js`. Maps are assumed already on Fabric/v2 drawing data.                                                                                                                                                                                                                     |
+| D6  | Member-bound regions (auto-fit factors)  | **Not in this release.** Data model must **reserve** fields so they can be added later without breaking files.                                                                                                                                                                                                                                       |
+| D7  | Undo / redo                              | **One shared stack** with factor/link/style edits (`Y.UndoManager` on the store). Drawing must not use a separate undo system.                                                                                                                                                                                                                       |
+| D8  | Geometry fidelity on conversion          | **Best-effort** visual match. Small position/size differences vs Fabric are acceptable.                                                                                                                                                                                                                                                              |
+| D9  | Required tools / behaviours (first ship) | Line, Rectangle (incl. rounded), Circle/ellipse, Text, Image, permanent Group/Ungroup, temporary multi-select transform, alignment snap guides, z-order context menu, copy/paste of drawing objects, arrow-key nudge                                                                                                                                 |
+| D10 | Spec location                            | This file: `prsm4/docs/drawing-layer-spec.md`                                                                                                                                                                                                                                                                                                        |
+| D11 | Merge                                    | Do not merge drawing regions; warn the user when they are skipped.                                                                                                                                                                                                                                                                                   |
+| D12 | File schema version                      | Keep `schemaVersion` at **2**.                                                                                                                                                                                                                                                                                                                       |
+| D13 | Drawing-mode fill                        | Use **70%** fill opacity in drawing mode, controlled by one constant.                                                                                                                                                                                                                                                                                |
+| D14 | Empty text                               | Delete a text object if its text is empty when editing is committed.                                                                                                                                                                                                                                                                                 |
+| D15 | Nested legacy groups                     | Flatten nested groups into a single level during conversion, with a warning.                                                                                                                                                                                                                                                                         |
+| D16 | Original legacy data                     | Retain the original legacy background for recovery, including skipped freehand; do not rely on it for display after conversion.                                                                                                                                                                                                                      |
+| D17 | Rotation                                 | Defer rotation controls and display of imported rotation. Preserve imported angles and warn when rotation is not displayed.                                                                                                                                                                                                                          |
+| D18 | Lines                                    | SVG inside Cytoscape nodes is approved **for lines only**; it does not authorize rotation controls or a separate live drawing canvas.                                                                                                                                                                                                                |
+| D19 | Legacy online rooms                      | Automatically migrate the entire legacy map with the same room ID on first PRSM 4 open, using a PRSM 4-specific WebSocket server copy with safe migration. Leave the legacy server and room unchanged.                                                                                                                                               |
+| D20 | Toolbox options                          | Use legacy-style icon buttons with tooltips and a contextual options panel for line, rectangle, ellipse and text. Show it for the active creation tool or one selected region, but not for multiple selections or action buttons. Options affect new objects or immediately update the selected object. Ellipse options include a circle constraint. |
 
 ---
 
@@ -61,22 +62,22 @@ Do **not** implement:
 4. Fabric.js dependency or a second canvas engine for the live editor.
 5. Co-editing the same room with the legacy (vis-network + Fabric) client.
 6. Perfect pixel parity with Fabric transforms (best-effort only).
-7. Changing map **background colour** semantics (that remains `meta.settings.background` / Network panel colour). Drawing objects sit *on* that colour.
+7. Changing map **background colour** semantics (that remains `meta.settings.background` / Network panel colour). Drawing objects sit _on_ that colour.
 8. Rotation controls or display of rotated imported drawing objects in this release (D17).
 
 ---
 
 ## 3. Glossary
 
-| Term | Meaning |
-| --- | --- |
-| **Factor** | Ordinary map node (system factor). Stored in `nodes`. |
-| **Link** | Ordinary map edge. Stored in `edges`. |
-| **Region** | One background drawing object (or permanent group). Stored in `regions`. Rendered as a Cytoscape node with class `region`. |
-| **Drawing mode** | UI mode when Network panel control “Switch to drawing layer” (`#drawing`) is ON. |
-| **Map mode** | Drawing switch OFF. Factors/links editable as today; regions visible but not editable (see §6). |
+| Term                  | Meaning                                                                                                                                                |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Factor**            | Ordinary map node (system factor). Stored in `nodes`.                                                                                                  |
+| **Link**              | Ordinary map edge. Stored in `edges`.                                                                                                                  |
+| **Region**            | One background drawing object (or permanent group). Stored in `regions`. Rendered as a Cytoscape node with class `region`.                             |
+| **Drawing mode**      | UI mode when Network panel control “Switch to drawing layer” (`#drawing`) is ON.                                                                       |
+| **Map mode**          | Drawing switch OFF. Factors/links editable as today; regions visible but not editable (see §6).                                                        |
 | **Legacy background** | Fabric-era drawing payload: object map keyed by id (file field `background`, Yjs map `drawing`, or `meta.legacyBackground` already stashed by PRSM 4). |
-| **Status line** | Existing PRSM status message UI (`statusMsg` pattern in the app). |
+| **Status line**       | Existing PRSM status message UI (`statusMsg` pattern in the app).                                                                                      |
 
 ---
 
@@ -84,7 +85,7 @@ Do **not** implement:
 
 ### 4.1 Data flow (same as the rest of PRSM 4)
 
-``` text
+```text
 User gesture / file load
         │
         ▼
@@ -105,15 +106,15 @@ Rules:
 
 ### 4.2 Suggested modules (names may vary; responsibilities must not)
 
-| Module | Responsibility |
-| --- | --- |
-| `prsm4/src/graph/regions-model.js` (or similar) | Pure helpers: validate region records, defaults, z-order helpers, group membership invariants |
-| `prsm4/src/graph/legacy-drawing.js` | Pure: `legacyDrawingToRegions(legacyBackground) → { regions, warnings }` |
-| `prsm4/src/graph/store.js` | Extend `MapStore`: `regions` Y.Map; CRUD; include in `toFile` / `loadFile`; UndoManager |
-| `prsm4/src/graph/binding.js` (or `regions-binding.js`) | Sync `regions` ↔ Cytoscape nodes |
-| `prsm4/src/app/drawing-mode.js` | Mode toggle, toolbox, tools, selection chrome, guides, context menu, keyboard |
-| `prsm4/src/app/map-file.js` | On read: convert legacy → regions; on write: persist `regions` (not only `legacyBackground`) |
-| Unit tests under `prsm4/tests/` | Conversion + model invariants (no browser required for pure functions) |
+| Module                                                 | Responsibility                                                                                |
+| ------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| `prsm4/src/graph/regions-model.js` (or similar)        | Pure helpers: validate region records, defaults, z-order helpers, group membership invariants |
+| `prsm4/src/graph/legacy-drawing.js`                    | Pure: `legacyDrawingToRegions(legacyBackground) → { regions, warnings }`                      |
+| `prsm4/src/graph/store.js`                             | Extend `MapStore`: `regions` Y.Map; CRUD; include in `toFile` / `loadFile`; UndoManager       |
+| `prsm4/src/graph/binding.js` (or `regions-binding.js`) | Sync `regions` ↔ Cytoscape nodes                                                              |
+| `prsm4/src/app/drawing-mode.js`                        | Mode toggle, toolbox, tools, selection chrome, guides, context menu, keyboard                 |
+| `prsm4/src/app/map-file.js`                            | On read: convert legacy → regions; on write: persist `regions` (not only `legacyBackground`)  |
+| Unit tests under `prsm4/tests/`                        | Conversion + model invariants (no browser required for pure functions)                        |
 
 Follow existing PRSM 4 style: small functions, JSDoc on non-anonymous functions, no frameworks, CSS classes not inline styles where practical.
 
@@ -151,12 +152,12 @@ Native file (`MapStore.toFile()`):
   "format": "prsm",
   "schemaVersion": 2,
   "saved": "...",
-  "meta": { },
-  "styles": { },
-  "nodes": [ ],
-  "edges": [ ],
-  "regions": [ { "id": "...", "...": "..." } ],
-  "history": [ ]
+  "meta": {},
+  "styles": {},
+  "nodes": [],
+  "edges": [],
+  "regions": [{ "id": "...", "...": "..." }],
+  "history": []
 }
 ```
 
@@ -294,7 +295,7 @@ Invariants:
 3. Deleting a group **ungroups** (members remain) **or** deletes members — **choose ungroup-on-delete-of-group-node only when deleting the group object via “ungroup”; Delete key on a selected group deletes the group and its members** (legacy deleted group members’ visibility). Match legacy: deleting a selected group removes the group and treats members as deleted too. Implement explicitly and test.
 4. Rendering: either Cytoscape compound node (`parent` = group id on members) **or** flat nodes with joint transform. Prefer **compound parent** if it does not break map mode picking; if compound interactions conflict with clustering compounds, use flat + joint transform. Clustering already uses compound parents for clusters — **verify no id/class clash**. Region groups must not use `cluster` fields.
 
-### 5.4 What is *not* stored
+### 5.4 What is _not_ stored
 
 - Temporary multi-selection
 - Toolbox position
@@ -322,7 +323,7 @@ On enter:
    - Factor drag (ungrabify factors) **or** ignore factor grabs
    - Factor label edit / element dialog from background double-click as factor action — double-click background should **fit** map (legacy drawing canvas dblclick called `fit()`; PRSM 4 already fits on background dblclick — keep fit, do not create factors)
 5. Enable region selection, drawing tools, region drag and resize.
-6. While drawing mode is on, use **50%** fill opacity so factors remain visible underneath for positioning (D13). Stroke remains visible.
+6. While drawing mode is on, use **70%** fill opacity so factors remain visible underneath for positioning (D13). Stroke remains visible.
 
 ### 6.2 Exiting drawing mode
 
@@ -334,10 +335,10 @@ On enter:
 
 ### 6.3 Hit-testing / pointer ownership
 
-| Mode | Background empty click | Click on region | Click on factor |
-| --- | --- | --- | --- |
-| Map | existing behaviour (e.g. clear selection / add factor if tool active) | Prefer **pass through or ignore region** for selection of factors; regions not editable | factor selection as now |
-| Drawing | pan (if no tool) or start tool; clear selection | select/transform region | **do not** edit factors; optionally ignore factor hits so drawing is easy on top of dense maps |
+| Mode    | Background empty click                                                | Click on region                                                                         | Click on factor                                                                                |
+| ------- | --------------------------------------------------------------------- | --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Map     | existing behaviour (e.g. clear selection / add factor if tool active) | Prefer **pass through or ignore region** for selection of factors; regions not editable | factor selection as now                                                                        |
+| Drawing | pan (if no tool) or start tool; clear selection                       | select/transform region                                                                 | **do not** edit factors; optionally ignore factor hits so drawing is easy on top of dense maps |
 
 **Required:** In drawing mode, user can pan by dragging empty background when no drawing tool is active (legacy). Zoom slider and wheel zoom remain available. Network/map pan/zoom must stay **one shared viewport** (regions use same Cytoscape zoom/pan as factors — this is a major simplification vs Fabric’s parallel viewport).
 
@@ -353,17 +354,17 @@ Toolbox: vertical tool strip, **draggable by a handle** so it can move (legacy).
 
 ### 7.1 Tool list (top → bottom)
 
-| Tool | id (suggested) | Notes |
-| --- | --- | --- |
-| Line | `line` | Options: width, colour, dashed, axis-locked (horiz/vert) |
-| Rectangle | `rect` | Options: border width, border colour, fill, rounded checkbox |
-| Circle / ellipse | `ellipse` | Options: border width, border colour, fill. Draw by click-drag (legacy circle radius from drag distance) |
-| Text | `text` | Options: font size, colour. Click places text; edit inline or small editor; default content `"Text"` |
-| Image | `image` | Immediate file picker; accept `image/png,image/jpeg,image/gif,image/*` |
-| Group | `group` | Toggle group/ungroup for current selection |
-| Delete | `bin` | Deletes selection |
-| Undo | `undotool` | Calls store/app undo (shared) |
-| Redo | `redotool` | Calls store/app redo (shared) |
+| Tool             | id (suggested) | Notes                                                                                                                         |
+| ---------------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Line             | `line`         | Options: width, colour, dashed, axis-locked (horiz/vert)                                                                      |
+| Rectangle        | `rect`         | Options: border width, border colour, fill, rounded checkbox                                                                  |
+| Circle / ellipse | `ellipse`      | Options: border width, border colour, fill, circle. Draw by click-drag; the circle option constrains both dimensions equally. |
+| Text             | `text`         | Options: font size, colour. Click places text; edit inline or small editor; default content `"Text"`                          |
+| Image            | `image`        | Immediate file picker; accept `image/png,image/jpeg,image/gif,image/*`                                                        |
+| Group            | `group`        | Toggle group/ungroup for current selection                                                                                    |
+| Delete           | `bin`          | Deletes selection                                                                                                             |
+| Undo             | `undotool`     | Calls store/app undo (shared)                                                                                                 |
+| Redo             | `redotool`     | Calls store/app redo (shared)                                                                                                 |
 
 **Removed:** Pencil, Marker.
 
@@ -372,7 +373,7 @@ Second click on the same active creation tool deselects it (legacy).
 ### 7.2 Creation gestures
 
 - **Line / rect / ellipse:** pointer down → drag → pointer up. Zero-size creation discards the object.
-- **Text:** pointer down places object and enters edit; commit on blur / click outside; delete empty text (D14).
+- **Text:** click centres an unselected editor on the placement point with its text selected; commit on blur / click outside and select the finished object; delete empty text (D14).
 - **Image:** after file chosen, place centred on current viewport centre in model coords; initial max dimension ~300 model px on the longer side (legacy). Select after insert.
 
 All creations: single `MapStore` transaction (one undo step), with `created`/`modified` stamps.
@@ -399,8 +400,8 @@ All creations: single `MapStore` transaction (one undo step), with `created`/`mo
 While moving a selection in drawing mode:
 
 1. Compare relevant edges/centres of the moving bbox to other **regions** (not necessarily factors).
-2. When within a small threshold (legacy ~4 px *screen* with guides), snap and show **red dotted** horizontal/vertical guide lines.
-3. Guides are ephemeral overlay (canvas/DOM/cy overlays); not saved.
+2. When within a small threshold (legacy ~4 px _screen_ with guides), snap and show red guides: dashed for centre-to-centre alignment and dotted otherwise.
+3. Each guide spans the moving and matching object, extending 5 screen pixels beyond their furthest edges. Guides are ephemeral overlays; not saved.
 
 ### 7.6 Permanent group / ungroup
 
@@ -428,7 +429,7 @@ While moving a selection in drawing mode:
 
 ### 7.10 Options dialogs
 
-Small floating options panel near the tool (legacy). Colour wells must use the **same colour picker** PRSM 4 already uses (`colorwell` / iro), not a one-off.
+Small floating options panel next to the active tool or the button corresponding to a single selected object (D20). Hide it when the object is deselected or multiple objects are selected. Colour wells must use the **same colour picker** PRSM 4 already uses (`colorwell` / iro), not a one-off.
 
 Changing options on an existing selection updates the region record (undoable).
 
@@ -481,16 +482,16 @@ Keys:
 
 Types to convert:
 
-| Legacy `type` (any casing) | Region `kind` |
-| --- | --- |
-| `rect`, `Rect` | `rect` |
-| `circle`, `Circle` | `ellipse` |
-| `line`, `Line` | `line` |
-| `text`, `Text`, `i-text`, `IText`, `textbox`, `Textbox` | `text` |
-| `image`, `Image` | `image` (from `imageObj` / src fields) |
-| `group`, `Group` | `group` |
-| `path`, `Path` | **SKIP** (freehand) |
-| `ungroup` | ignore as object type |
+| Legacy `type` (any casing)                              | Region `kind`                          |
+| ------------------------------------------------------- | -------------------------------------- |
+| `rect`, `Rect`                                          | `rect`                                 |
+| `circle`, `Circle`                                      | `ellipse`                              |
+| `line`, `Line`                                          | `line`                                 |
+| `text`, `Text`, `i-text`, `IText`, `textbox`, `Textbox` | `text`                                 |
+| `image`, `Image`                                        | `image` (from `imageObj` / src fields) |
+| `group`, `Group`                                        | `group`                                |
+| `path`, `Path`                                          | **SKIP** (freehand)                    |
+| `ungroup`                                               | ignore as object type                  |
 
 Also skip objects with `visible: false` (legacy soft-delete) — do not create regions for them.
 
@@ -515,7 +516,7 @@ Conversion rules:
 When one or more `path` objects are skipped:
 
 - Add a warnings string and show **info** on the status line, e.g.  
-  `Ignored N freehand drawing stroke(s) from the legacy background`  
+  `Ignored N freehand drawing stroke(s) from the legacy background`
 - Do not use a modal for this.
 
 ### 9.5 Coordinates vs network
@@ -679,20 +680,20 @@ The feature is done when:
 
 ## 16. Resolved implementation questions
 
-The six questions originally listed here are resolved by D11–D16 in §0. Rotation, line rendering and legacy online-room migration were subsequently clarified in D17–D19. Ask the human about any new unresolved product decisions rather than silently choosing surprising behaviour.
+The six questions originally listed here are resolved by D11–D16 in §0. Rotation, line rendering, legacy online-room migration and toolbox options were subsequently clarified in D17–D20. Ask the human about any new unresolved product decisions rather than silently choosing surprising behaviour.
 
 ---
 
 ## 17. Quick reference — legacy code map (read only)
 
-| Concern | Legacy location |
-| --- | --- |
-| Canvas / toolbox / tools | `js/background.js` |
-| Remote sync via Yjs | `yDrawingMap` in `js/prsm.js`; `updateFromRemote` / `saveChange` in `background.js` |
-| File load background | `js/files.js` `loadPRSMfile` |
-| V1 upgrade (do not port) | `upgradeFromV1`, `eraser`, `intersect` in `background.js` |
-| PRSM 4 file conversion | `prsm4/src/app/map-file.js` |
-| Design intent | `doc/cytoscape-data-model.md` §7, decision 7 |
+| Concern                  | Legacy location                                                                     |
+| ------------------------ | ----------------------------------------------------------------------------------- |
+| Canvas / toolbox / tools | `js/background.js`                                                                  |
+| Remote sync via Yjs      | `yDrawingMap` in `js/prsm.js`; `updateFromRemote` / `saveChange` in `background.js` |
+| File load background     | `js/files.js` `loadPRSMfile`                                                        |
+| V1 upgrade (do not port) | `upgradeFromV1`, `eraser`, `intersect` in `background.js`                           |
+| PRSM 4 file conversion   | `prsm4/src/app/map-file.js`                                                         |
+| Design intent            | `doc/cytoscape-data-model.md` §7, decision 7                                        |
 
 ---
 

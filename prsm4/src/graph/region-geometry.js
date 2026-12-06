@@ -26,6 +26,11 @@ export function regionFromDrag(kind, start, end, options, zIndex) {
     if (Math.abs(dx) >= Math.abs(dy)) dy = 0
     else dx = 0
   }
+  if (kind === 'ellipse' && options.circle && (dx || dy)) {
+    const size = Math.max(Math.abs(dx), Math.abs(dy))
+    dx = (Math.sign(dx) || 1) * size
+    dy = (Math.sign(dy) || 1) * size
+  }
 
   if (kind === 'line' ? !dx && !dy : !dx || !dy) return null
   const width = Math.abs(dx)
@@ -39,7 +44,7 @@ export function regionFromDrag(kind, start, end, options, zIndex) {
     rotation: 0,
     zIndex,
     stroke: options.stroke,
-    strokeWidth: options.strokeWidth,
+    strokeWidth: kind === 'line' ? Math.max(1, options.strokeWidth) : options.strokeWidth,
   }
   if (kind === 'line') {
     return {
@@ -60,14 +65,49 @@ export function regionFromDrag(kind, start, end, options, zIndex) {
 }
 
 /**
+ * Rotate a line to the nearest axis without changing its centre or length.
+ * @param {object} rec Line record.
+ * @returns {object} Updated line geometry.
+ */
+export function alignLineToAxis(rec) {
+  const dx = rec.x2 - rec.x1
+  const dy = rec.y2 - rec.y1
+  const length = Math.hypot(dx, dy)
+  const x = (rec.x1 + rec.x2) / 2
+  const y = (rec.y1 + rec.y2) / 2
+  const horizontal = Math.abs(dx) >= Math.abs(dy)
+  const halfX = horizontal ? (Math.sign(dx) * length) / 2 : 0
+  const halfY = horizontal ? 0 : (Math.sign(dy) * length) / 2
+  return {
+    x,
+    y,
+    x1: x - halfX,
+    x2: x + halfX,
+    y1: y - halfY,
+    y2: y + halfY,
+    width: Math.abs(halfX * 2),
+    height: Math.abs(halfY * 2),
+  }
+}
+
+/**
  * Find the closest edge or centre alignment on each axis.
  * @param {object} moving Bounds of the moving selection.
  * @param {object[]} targets Bounds of other objects.
  * @param {number} threshold Maximum distance in model units.
- * @returns {{x:number,y:number,guideX:number|null,guideY:number|null}} Snap offsets and guides.
+ * @returns {object} Snap offsets, guide coordinates and their matching target bounds.
  */
 export function regionSnap(moving, targets, threshold) {
-  const result = { x: 0, y: 0, guideX: null, guideY: null }
+  const result = {
+    x: 0,
+    y: 0,
+    guideX: null,
+    guideY: null,
+    targetX: null,
+    targetY: null,
+    centerX: false,
+    centerY: false,
+  }
   for (const axis of ['x', 'y']) {
     const values = (bounds) => [
       bounds[`${axis}1`],
@@ -76,13 +116,15 @@ export function regionSnap(moving, targets, threshold) {
     ]
     let best = threshold
     for (const target of targets) {
-      for (const from of values(moving)) {
-        for (const to of values(target)) {
+      for (const [fromIndex, from] of values(moving).entries()) {
+        for (const [toIndex, to] of values(target).entries()) {
           const delta = to - from
           if (Math.abs(delta) > best) continue
           best = Math.abs(delta)
           result[axis] = delta
           result[axis === 'x' ? 'guideX' : 'guideY'] = to
+          result[axis === 'x' ? 'targetX' : 'targetY'] = target
+          result[axis === 'x' ? 'centerX' : 'centerY'] = fromIndex === 1 && toIndex === 1
         }
       }
     }

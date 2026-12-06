@@ -10,7 +10,7 @@ Controls the background drawing layer.
 ********************************************************************************************/
 import { elem, statusMsg } from '../shared/utils.js'
 import { regionElement } from '../graph/region-element.js'
-import { regionFromDrag } from '../graph/region-geometry.js'
+import { alignLineToAxis, regionFromDrag } from '../graph/region-geometry.js'
 import { regionFill } from '../graph/regions-model.js'
 import { colorWell } from '../graph/colorwell.js'
 import { copyRegions, isDrawingClipboard, pasteRegions } from '../graph/regions-clipboard.js'
@@ -24,6 +24,7 @@ const INITIAL_OPTIONS = {
   rounded: false,
   strokeDashed: false,
   axisLocked: false,
+  circle: false,
   fontSize: 32,
 }
 
@@ -77,9 +78,10 @@ export class DrawingMode {
       if (this.active && !event.target.hasClass('region')) event.target.style('events', 'no')
     })
     this.cy.on('tapstart', (event) => this.beginGesture(event))
+    this.cy.on('tap', (event) => this.placeText(event))
     this.cy.on('tapdrag', (event) => this.previewGesture(event))
     this.cy.on('tapend', (event) => this.finishGesture(event))
-    this.cy.on('select', 'node.region', () => this.showSelectedOptions())
+    this.cy.on('select unselect remove', 'node.region', () => this.showSelectedOptions())
     this.store.regions.observe((event) => {
       if (this.selectedIds().some((id) => event.keysChanged.has(id))) this.showSelectedOptions()
     })
@@ -146,7 +148,6 @@ export class DrawingMode {
       this.resize.cancel()
       this.placingToolbox = false
       this.cancelCreation()
-      this.box.querySelector('details').open = false
       this.closeText?.()
     }
     elem('drawing').checked = value
@@ -161,9 +162,14 @@ export class DrawingMode {
     if (value) graph.style('events', 'no')
     else graph.removeStyle('events')
     this.binding.setDrawingMode(value)
-    elem('addNode').disabled = value
-    elem('addLink').disabled = value
-    elem('deleteNode').disabled = value
+    for (const id of ['addNode', 'addLink', 'deleteNode']) {
+      const button = elem(id)
+      button.disabled = value || this.readOnly()
+      button.classList.toggle(
+        'disabled',
+        button.disabled || (id === 'deleteNode' && this.cy.elements(':selected').empty())
+      )
+    }
     if (value) this.clampToolbox()
     this.resize.schedule()
   }
@@ -177,9 +183,8 @@ export class DrawingMode {
     this.resize.cancel()
     this.cancelCreation()
     this.tool = this.tool === tool ? '' : tool
-    this.toolbar.querySelectorAll('[data-drawing-tool]').forEach((button) => {
-      button.setAttribute('aria-pressed', String(button.dataset.drawingTool === this.tool))
-    })
+    if (this.tool) this.cy.elements(':selected').unselect()
+    this.showSelectedOptions()
     this.binding.setPicking(!this.tool)
     this.cy.container().classList.toggle('drawing-creating', Boolean(this.tool))
     this.resize.schedule()
@@ -201,7 +206,11 @@ export class DrawingMode {
    */
   action(action) {
     const ids = this.selectedIds()
-    if (action === 'image') return elem('drawing-image').click()
+    if (action === 'image') {
+      this.setTool('')
+      this.cy.elements(':selected').unselect()
+      return elem('drawing-image').click()
+    }
     if (action === 'undo') return this.store.undo()
     if (action === 'redo') return this.store.redo()
     if (action === 'delete') return this.store.removeRegions(ids)
@@ -234,25 +243,28 @@ export class DrawingMode {
   beginGesture(event) {
     if (this.active) this.cy.container().focus({ preventScroll: true })
     if (!this.active || this.readOnly() || !this.tool || event.target !== this.cy) return
-    if (this.tool === 'text') {
-      const record = {
-        kind: 'text',
-        x: event.position.x,
-        y: event.position.y,
-        text: 'Text',
-        fontSize: this.options.fontSize,
-        fontFamily: 'Oxygen',
-        fill: this.options.stroke,
-        rotation: 0,
-        zIndex: this.nextZIndex(),
-      }
-      this.setTool('')
-      this.editText(null, record)
-      return
-    }
+    if (this.tool === 'text') return
     this.start = { ...event.position }
     this.previousPanning = this.cy.userPanningEnabled()
     this.cy.userPanningEnabled(false)
+  }
+
+  /** Open a new text editor after the placement click has completed. @param {object} event Cytoscape event. */
+  placeText(event) {
+    if (!this.active || this.readOnly() || this.tool !== 'text' || event.target !== this.cy) return
+    const record = {
+      kind: 'text',
+      x: event.position.x,
+      y: event.position.y,
+      text: 'Text',
+      fontSize: this.options.fontSize,
+      fontFamily: 'Oxygen',
+      fill: this.options.stroke,
+      rotation: 0,
+      zIndex: this.nextZIndex(),
+    }
+    this.setTool('')
+    this.editText(null, record)
   }
 
   /** Preview a dragged shape. @param {object} event Cytoscape event. */
@@ -314,58 +326,134 @@ export class DrawingMode {
       ['drawing-dashed', 'strokeDashed'],
       ['drawing-axis', 'axisLocked'],
       ['drawing-rounded', 'rounded'],
+      ['drawing-circle', 'circle'],
     ]) {
-      elem(id).addEventListener('change', (event) => {
+      const input = elem(id)
+      const update = (event) => {
         const input = event.target
         if (input.type === 'number' && !input.checkValidity()) {
-          statusMsg('Enter a valid drawing option')
+          if (event.type === 'change') {
+            statusMsg(
+              key === 'fontSize'
+                ? 'Enter a whole font size of at least 5'
+                : 'Enter a valid drawing option'
+            )
+          }
           return
         }
-
         this.setOption(key, input.type === 'checkbox' ? input.checked : Number(input.value))
-      })
+      }
+      input.addEventListener(input.type === 'number' ? 'input' : 'change', update)
+      if (input.type === 'number') input.addEventListener('change', update)
     }
     for (const [id, key] of [
       ['drawing-stroke', 'stroke'],
       ['drawing-fill', 'fill'],
     ]) {
-      elem(id).append(
-        colorWell(this.options[key], { onCommit: (color) => this.setOption(key, color) })
-      )
+      const well = colorWell(this.options[key], {
+        onInput: (color) => this.setOption(key, color),
+        onCommit: (color) => this.setOption(key, color),
+      })
+      well.setAttribute('aria-labelledby', `${id}-label`)
+      if (well.tagName !== 'INPUT') {
+        well.setAttribute('role', 'button')
+        well.tabIndex = 0
+        well.addEventListener('keydown', (event) => {
+          if (!['Enter', ' '].includes(event.key)) return
+          event.preventDefault()
+          well.click()
+        })
+      }
+      elem(id).append(well)
     }
+    this.toolbar.addEventListener('scroll', () => this.positionOptions())
   }
 
-  /** Show the selected object's options without changing it. */
+  /** Show options for the active tool or a single selected object. */
   showSelectedOptions() {
     const ids = this.selectedIds()
-    if (ids.length !== 1) return
-    const rec = this.store.regions.get(ids[0])
-    if (!rec) return
+    const rec = ids.length === 1 ? this.store.regions.get(ids[0]) : null
+    const kind = this.active ? this.tool || rec?.kind : ''
+    const button = this.toolbar.querySelector(`[data-drawing-tool="${kind || ''}"]`)
+    const panel = elem('drawing-options')
+    this.toolbar.querySelectorAll('[data-drawing-tool]').forEach((item) => {
+      item.setAttribute('aria-pressed', String(item === button))
+    })
+    panel.hidden = !button
+    if (!button) return
+    panel.setAttribute('aria-label', `${button.getAttribute('aria-label')} options`)
+    panel.querySelectorAll('[data-kinds]').forEach((row) => {
+      row.hidden = !row.dataset.kinds.split(' ').includes(kind)
+    })
+    elem('drawing-width-label').textContent = kind === 'line' ? 'Line width' : 'Border width'
+    const width = elem('drawing-width')
+    width.min = kind === 'line' ? '1' : '0'
+    if (this.tool === 'line' && this.options.strokeWidth < 1) {
+      this.options.strokeWidth = 1
+      width.value = 1
+    }
+    elem('drawing-stroke-label').textContent =
+      kind === 'rect' || kind === 'ellipse' ? 'Border colour' : 'Colour'
+    if (rec && !this.tool) this.loadSelectedOptions(rec)
+    this.positionOptions()
+  }
+
+  /** Load a selected object's options into the controls. @param {object} rec Region record. */
+  loadSelectedOptions(rec) {
     const fields = [
-      ['drawing-width', 'strokeWidth'],
-      ['drawing-font-size', 'fontSize'],
-      ['drawing-dashed', 'strokeDashed'],
-      ['drawing-axis', 'axisLocked'],
+      ['drawing-width', 'strokeWidth', 1],
+      ['drawing-font-size', 'fontSize', 32],
+      ['drawing-dashed', 'strokeDashed', false],
+      ['drawing-axis', 'axisLocked', false],
     ]
-    for (const [id, key] of fields) {
-      if (rec[key] === undefined) continue
-      this.options[key] = rec[key]
+    for (const [id, key, fallback] of fields) {
+      const current = rec[key] ?? fallback
+      const value = key === 'fontSize' ? Math.max(5, Math.round(current)) : current
+      this.options[key] = value
       const input = elem(id)
-      if (input.type === 'checkbox') input.checked = rec[key]
-      else input.value = rec[key]
+      if (input.type === 'checkbox') input.checked = value
+      else input.value = value
     }
     if (rec.kind === 'rect') {
       this.options.rounded = Boolean(rec.cornerRadius)
       elem('drawing-rounded').checked = this.options.rounded
     }
+    if (rec.kind === 'ellipse') {
+      this.options.circle = rec.width === rec.height
+      elem('drawing-circle').checked = this.options.circle
+    }
     for (const [id, key, value] of [
-      ['drawing-stroke', 'stroke', rec.kind === 'text' ? rec.fill : rec.stroke],
-      ['drawing-fill', 'fill', rec.kind === 'text' ? null : rec.fill],
+      [
+        'drawing-stroke',
+        'stroke',
+        rec.kind === 'text'
+          ? (rec.fill ?? '#000000')
+          : (rec.stroke ?? (rec.kind === 'line' ? '#000000' : 'rgba(0,0,0,0)')),
+      ],
+      ['drawing-fill', 'fill', rec.kind === 'text' ? null : (rec.fill ?? 'rgba(0,0,0,0)')],
     ]) {
       if (!value) continue
-      this.options[key] = value
-      elem(id).firstElementChild.style.backgroundColor = value
+      const color = key === 'fill' && /^rgba\(0,\s*0,\s*0,\s*0\)$/.test(value) ? '#ffffff' : value
+      this.options[key] = color
+      const well = elem(id).firstElementChild
+      if (well.tagName === 'INPUT') well.value = color
+      else well.style.backgroundColor = color
     }
+  }
+
+  /** Keep the contextual panel next to its button and inside the viewport. */
+  positionOptions() {
+    const panel = elem('drawing-options')
+    const button = this.toolbar.querySelector('[data-drawing-tool][aria-pressed="true"]')
+    if (panel.hidden || !button) return
+    const bounds = button.getBoundingClientRect()
+    const right = bounds.right + 8
+    const x = right + panel.offsetWidth <= innerWidth ? right : bounds.left - panel.offsetWidth - 8
+    panel.style.setProperty('--options-x', `${Math.max(0, x)}px`)
+    panel.style.setProperty(
+      '--options-y',
+      `${Math.max(0, Math.min(bounds.top, innerHeight - panel.offsetHeight))}px`
+    )
   }
 
   /**
@@ -379,6 +467,7 @@ export class DrawingMode {
     const ids = this.selectedIds()
     if (ids.length !== 1 || this.readOnly()) return
     const rec = this.store.regions.get(ids[0])
+    if (!rec) return
     let patch
     if (key === 'stroke' && rec.kind === 'text') patch = { fill: value }
     else if (key === 'fill' && ['rect', 'ellipse'].includes(rec.kind)) {
@@ -390,11 +479,16 @@ export class DrawingMode {
     ) {
       patch = { [key]: value }
     } else if (['strokeDashed', 'axisLocked'].includes(key) && rec.kind === 'line') {
-      patch = { [key]: value }
+      patch = { [key]: value, ...(key === 'axisLocked' && value ? alignLineToAxis(rec) : {}) }
+    } else if (key === 'circle' && rec.kind === 'ellipse' && value) {
+      const size = Math.max(rec.width, rec.height)
+      patch = { width: size, height: size }
     } else if (key === 'fontSize' && rec.kind === 'text') {
       patch = { fontSize: value, width: undefined, height: undefined }
     }
-    if (patch) this.store.updateRegion(ids[0], patch)
+    if (patch && Object.entries(patch).some(([field, next]) => rec[field] !== next)) {
+      this.store.updateRegion(ids[0], patch)
+    }
   }
 
   /**
@@ -406,26 +500,26 @@ export class DrawingMode {
   editText(id, draft) {
     const rec = id ? this.store.regions.get(id) : draft
     if (!rec || this.readOnly()) return
+    this.cy.elements(':selected').unselect()
     const dialog = document.createElement('dialog')
     dialog.className = 'drawing-text-editor'
     dialog.setAttribute('aria-label', 'Edit drawing text')
     const input = document.createElement('textarea')
+    input.rows = 1
     input.setAttribute('aria-label', 'Drawing text')
     input.value = rec.text
     dialog.append(input)
     document.body.append(dialog)
+    const controller = new AbortController()
     let committed = false
     const commit = () => {
       if (committed) return
       committed = true
+      controller.abort()
+      let selected = id
       if (!this.readOnly()) {
         if (!id && input.value.trim()) {
-          const created = this.store.addRegion({ ...rec, text: input.value })
-          queueMicrotask(() => {
-            if (!this.active || !this.store.regions.has(created)) return
-            this.cy.elements(':selected').unselect()
-            this.cy.getElementById(created).select()
-          })
+          selected = this.store.addRegion({ ...rec, text: input.value })
         } else if (id && this.store.regions.has(id)) {
           if (!input.value.trim()) this.store.removeRegions([id])
           else if (input.value !== rec.text) {
@@ -436,16 +530,51 @@ export class DrawingMode {
       dialog.close()
       dialog.remove()
       this.closeText = null
+      queueMicrotask(() => {
+        if (!this.active || this.tool || !selected || !this.store.regions.has(selected)) return
+        this.cy.elements(':selected').unselect()
+        this.cy.getElementById(selected).select()
+      })
     }
     this.closeText = commit
+    document.addEventListener(
+      'pointerdown',
+      (event) => {
+        if (!this.cy.container().contains(event.target)) return
+        event.preventDefault()
+        event.stopPropagation()
+        commit()
+        this.cy.container().focus({ preventScroll: true })
+      },
+      { capture: true, signal: controller.signal }
+    )
     input.addEventListener('blur', commit)
     input.addEventListener('keydown', (event) => {
       event.stopPropagation()
       if (event.key === 'Escape') commit()
     })
     dialog.show()
+    const bounds = this.cy.container().getBoundingClientRect()
+    const pan = this.cy.pan()
+    const zoom = this.cy.zoom()
+    dialog.style.setProperty('--text-editor-size', `${(rec.fontSize ?? 32) * zoom}px`)
+    dialog.style.setProperty('--text-editor-font', rec.fontFamily ?? 'Oxygen')
+    dialog.style.setProperty('--text-editor-color', rec.fill ?? '#000000')
+    const x = bounds.left + pan.x + rec.x * zoom
+    const y = bounds.top + pan.y + rec.y * zoom
+    dialog.style.setProperty(
+      '--text-editor-x',
+      `${Math.max(bounds.left, Math.min(x - dialog.offsetWidth / 2, bounds.right - dialog.offsetWidth))}px`
+    )
+    dialog.style.setProperty(
+      '--text-editor-y',
+      `${Math.max(bounds.top, Math.min(y - dialog.offsetHeight / 2, bounds.bottom - dialog.offsetHeight))}px`
+    )
     input.focus()
     input.select()
+    queueMicrotask(() => {
+      if (this.closeText === commit) this.cy.elements(':selected').unselect()
+    })
   }
 
   /** Read an image and insert it in the current viewport. @param {HTMLInputElement} input Picker. */
@@ -598,19 +727,25 @@ export class DrawingMode {
     })
   }
 
-  /** Keep the toolbox within the viewport. @param {number} [x] Left. @param {number} [y] Top. */
+  /** Keep the toolbox within the map pane. @param {number} [x] Left. @param {number} [y] Top. */
   clampToolbox(
     x = this.box.getBoundingClientRect().left,
     y = this.box.getBoundingClientRect().top
   ) {
+    const bounds = this.cy.container().getBoundingClientRect()
+    this.box.style.setProperty(
+      '--drawing-max-height',
+      `${Math.max(0, bounds.height - elem('drawing-handle').offsetHeight)}px`
+    )
     this.box.style.setProperty(
       '--drawing-x',
-      `${Math.max(0, Math.min(x, innerWidth - this.box.offsetWidth))}px`
+      `${Math.max(bounds.left, Math.min(x, bounds.right - this.box.offsetWidth))}px`
     )
     this.box.style.setProperty(
       '--drawing-y',
-      `${Math.max(0, Math.min(y, innerHeight - this.box.offsetHeight))}px`
+      `${Math.max(bounds.top, Math.min(y, bounds.bottom - this.box.offsetHeight))}px`
     )
+    this.positionOptions()
   }
 
   /** Make the toolbox movable with a pointer or keyboard. */
@@ -636,7 +771,6 @@ export class DrawingMode {
     })
     handle.addEventListener('lostpointercapture', () => {
       handle.classList.remove('dragging')
-      elem('drawing-move-status').textContent = 'Drawing toolbox moved'
     })
     handle.addEventListener('click', (event) => {
       if (event.detail && moved) return
@@ -651,7 +785,6 @@ export class DrawingMode {
         event.stopPropagation()
         this.placingToolbox = false
         this.clampToolbox(event.clientX, event.clientY)
-        elem('drawing-move-status').textContent = 'Drawing toolbox moved'
       },
       true
     )
@@ -673,8 +806,10 @@ export class DrawingMode {
       event.preventDefault()
       const rect = this.box.getBoundingClientRect()
       this.clampToolbox(rect.left + delta[0], rect.top + delta[1])
-      elem('drawing-move-status').textContent = 'Drawing toolbox moved'
     })
     window.addEventListener('resize', () => this.active && this.clampToolbox())
+    new ResizeObserver(() => {
+      if (this.active) this.clampToolbox()
+    }).observe(this.cy.container())
   }
 }

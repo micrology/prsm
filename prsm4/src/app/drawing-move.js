@@ -78,11 +78,11 @@ export class DrawingMove {
       }
     })
     gesture.moved = true
-    this.showGuides(snap)
+    this.showGuides(snap, moving)
   }
 
-  /** Show screen-space guides at the snapped coordinates. @param {object} snap Snap result. */
-  showGuides(snap) {
+  /** Show screen-space guides spanning the aligned objects. @param {object} snap Snap result. @param {object} moving Moving bounds. */
+  showGuides(snap, moving) {
     const rect = this.cy.container().getBoundingClientRect()
     const pan = this.cy.pan()
     const zoom = this.cy.zoom()
@@ -90,8 +90,22 @@ export class DrawingMove {
     const y = this.guides.lastElementChild
     x.hidden = snap.guideX === null
     y.hidden = snap.guideY === null
-    if (!x.hidden) x.style.setProperty('--guide-x', `${rect.left + pan.x + snap.guideX * zoom}px`)
-    if (!y.hidden) y.style.setProperty('--guide-y', `${rect.top + pan.y + snap.guideY * zoom}px`)
+    x.classList.toggle('drawing-guide-center', snap.centerX)
+    y.classList.toggle('drawing-guide-center', snap.centerY)
+    if (!x.hidden) {
+      const start = rect.top + pan.y + Math.min(moving.y1 + snap.y, snap.targetX.y1) * zoom - 5
+      const end = rect.top + pan.y + Math.max(moving.y2 + snap.y, snap.targetX.y2) * zoom + 5
+      x.style.setProperty('--guide-x', `${rect.left + pan.x + snap.guideX * zoom}px`)
+      x.style.setProperty('--guide-start', `${start}px`)
+      x.style.setProperty('--guide-length', `${end - start}px`)
+    }
+    if (!y.hidden) {
+      const start = rect.left + pan.x + Math.min(moving.x1 + snap.x, snap.targetY.x1) * zoom - 5
+      const end = rect.left + pan.x + Math.max(moving.x2 + snap.x, snap.targetY.x2) * zoom + 5
+      y.style.setProperty('--guide-y', `${rect.top + pan.y + snap.guideY * zoom}px`)
+      y.style.setProperty('--guide-start', `${start}px`)
+      y.style.setProperty('--guide-length', `${end - start}px`)
+    }
   }
 
   /** Check whether any dragged record was changed by another transaction. @returns {boolean} Changed. */

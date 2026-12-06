@@ -40,16 +40,22 @@
   pointer-events: none;
 }
 .drawing-guide-x {
-  top: 0;
-  bottom: 0;
+  top: var(--guide-start);
+  height: var(--guide-length);
   left: var(--guide-x);
   border-left: 1px dotted red;
 }
 .drawing-guide-y {
-  left: 0;
-  right: 0;
+  left: var(--guide-start);
+  width: var(--guide-length);
   top: var(--guide-y);
   border-top: 1px dotted red;
+}
+.drawing-guide-x.drawing-guide-center {
+  border-left-style: dashed;
+}
+.drawing-guide-y.drawing-guide-center {
+  border-top-style: dashed;
 }
 .drawing-resize {
   pointer-events: none;
@@ -99,25 +105,31 @@
   cursor: nesw-resize;
 }
 .drawing-text-editor {
+  position: fixed;
+  z-index: 30;
+  inset: auto;
+  left: var(--text-editor-x);
+  top: var(--text-editor-y);
+  margin: 0;
+  padding: 0;
   border: 1px solid #888;
   border-radius: 4px;
 }
 .drawing-text-editor textarea {
+  display: block;
   min-width: 220px;
-  min-height: 80px;
+  min-height: 1.4em;
+  font-family: var(--text-editor-font);
+  font-size: var(--text-editor-size);
+  color: var(--text-editor-color);
+  text-align: center;
 }
 .drawing-toolbox {
   position: fixed;
   left: var(--drawing-x, 12px);
   top: var(--drawing-y, 120px);
   z-index: 110;
-  padding: 4px;
-  background: white;
-  border: 1px solid #888;
-  border-radius: 4px;
-  box-shadow: 0 2px 6px #0003;
-  max-height: calc(100dvh - 16px);
-  overflow: auto;
+  width: 56px;
 }
 .drawing-toolbox[hidden] {
   display: none;
@@ -126,22 +138,59 @@
   display: flex;
   flex-direction: column;
 }
-.drawing-toolbox button {
-  min-width: 32px;
-  min-height: 28px;
-  text-align: left;
+#drawing-toolbar {
+  max-height: var(--drawing-max-height, calc(100dvh - 50px));
+  overflow-y: auto;
+  scrollbar-width: thin;
 }
-.drawing-toolbox button[aria-pressed='true'] {
-  background: #d3e6fb;
+#drawing-toolbar button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  min-inline-size: 40px;
+  min-block-size: 40px;
+  margin: 4px 8px;
+  padding: 9px;
+  border: 1px solid black;
+  border-radius: 6px;
+  color: white;
+  background: var(--primary-color);
+  cursor: pointer;
+}
+#drawing-toolbar button svg {
+  width: 100%;
+  height: 100%;
+}
+#drawing-toolbar button[aria-pressed='true'] {
+  color: black;
+  background: var(--shadow-color);
+  box-shadow: 0 0 0 2px var(--hover-color) inset;
+}
+@media (hover: hover) {
+  #drawing-toolbar button:hover {
+    box-shadow: 0 0 0 2px var(--hover-color) inset;
+  }
+}
+#drawing-toolbar button:focus-visible,
+.drawing-handle:focus-visible {
   outline: 2px solid #24649b;
+  outline-offset: 2px;
 }
 .drawing-toolbox [role='separator'] {
   display: block;
-  border-top: 1px solid #888;
-  margin-block: 4px;
+  height: 8px;
 }
 .drawing-handle {
-  width: 100%;
+  display: block;
+  width: 40px;
+  min-height: 24px;
+  margin: 4px 8px;
+  padding: 0;
+  border: 1px solid var(--primary-color);
+  border-radius: 3px;
+  color: var(--primary-color);
+  background: transparent;
   cursor: grab;
   touch-action: none;
   -webkit-user-select: none;
@@ -151,21 +200,49 @@
   cursor: grabbing;
 }
 .drawing-options {
-  max-width: 180px;
-  font-size: 12px;
+  position: fixed;
+  left: var(--options-x);
+  top: var(--options-y);
+  width: max-content;
+  max-width: calc(100vw - 16px);
+  max-height: calc(100dvh - 16px);
+  overflow: auto;
+  padding: 6px 10px;
+  border: 1px solid var(--shadow-color);
+  border-radius: 6px;
+  background: var(--shadow-color);
+  box-shadow: 2px 2px 10px #0003;
+  color: black;
+  font-size: 14px;
 }
-.drawing-options > label,
-.drawing-colour-row {
-  display: flex;
+.drawing-options[hidden],
+.drawing-options [hidden] {
+  display: none;
+}
+.drawing-option {
+  display: grid;
+  grid-template-columns: minmax(100px, auto) 44px;
   align-items: center;
-  gap: 5px;
-  margin-top: 5px;
+  gap: 10px;
+  min-height: 28px;
+  text-align: right;
 }
 .drawing-options input[type='number'] {
-  width: 65px;
+  width: 44px;
 }
-.drawing-colour-row {
-  justify-content: space-between;
+.drawing-options input[type='checkbox'] {
+  justify-self: center;
+}
+.drawing-options .color-well {
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--primary-color);
+  cursor: pointer;
+}
+.drawing-options small {
+  display: block;
+  margin-top: 4px;
+  text-align: center;
 }
 .drawing-order-menu {
   position: fixed;

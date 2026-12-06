@@ -586,52 +586,149 @@
             id="drawing-toolbar"
           >
             <div role="group" aria-label="Create drawing objects">
-              <button type="button" data-drawing-tool="line" aria-pressed="false">Line</button>
-              <button type="button" data-drawing-tool="rect" aria-pressed="false">Rectangle</button>
-              <button type="button" data-drawing-tool="ellipse" aria-pressed="false">
-                Ellipse
+              <button
+                type="button"
+                data-drawing-tool="line"
+                aria-pressed="false"
+                aria-label="Line"
+                title="Line"
+              >
+                <svg aria-hidden="true" viewBox="0 0 16 16" fill="currentColor">
+                  <path
+                    d="M0 3.5A.5.5 0 0 1 .5 3h15a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.5.5H.5a.5.5 0 0 1-.5-.5v-2zm0 5A.5.5 0 0 1 .5 8h15a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5H.5a.5.5 0 0 1-.5-.5v-1zm0 4a.5.5 0 0 1 .5-.5h15a.5.5 0 0 1 0 1H.5a.5.5 0 0 1-.5-.5z"
+                  />
+                </svg>
               </button>
-              <button type="button" data-drawing-tool="text" aria-pressed="false">Text</button>
-              <button type="button" data-drawing-action="image">Image</button>
+              <button
+                type="button"
+                data-drawing-tool="rect"
+                aria-pressed="false"
+                aria-label="Rectangle"
+                title="Rectangle"
+              >
+                <svg aria-hidden="true" viewBox="0 0 16 16" fill="currentColor">
+                  <path
+                    d="M2 1a1 1 0 1 0 0 2 1 1 0 0 0 0-2zM0 2a2 2 0 0 1 3.937-.5h8.126A2 2 0 1 1 14.5 3.937v8.126a2 2 0 1 1-2.437 2.437H3.937A2 2 0 1 1 1.5 12.063V3.937A2 2 0 0 1 0 2zm2.5 1.937v8.126c.703.18 1.256.734 1.437 1.437h8.126a2.004 2.004 0 0 1 1.437-1.437V3.937A2.004 2.004 0 0 1 12.063 2.5H3.937A2.004 2.004 0 0 1 2.5 3.937zM14 1a1 1 0 1 0 0 2 1 1 0 0 0 0-2zM2 13a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm12 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"
+                  />
+                </svg>
+              </button>
+              <button
+                type="button"
+                data-drawing-tool="ellipse"
+                aria-pressed="false"
+                aria-label="Ellipse"
+                title="Ellipse"
+              >
+                <svg aria-hidden="true" viewBox="0 0 16 16" fill="currentColor">
+                  <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                data-drawing-tool="text"
+                aria-pressed="false"
+                aria-label="Text"
+                title="Text"
+              >
+                <svg aria-hidden="true" viewBox="0 0 16 16" fill="currentColor">
+                  <path
+                    d="m2.244 13.081.943-2.803H6.66l.944 2.803H8.86L5.54 3.75H4.322L1 13.081h1.244zm2.7-7.923L6.34 9.314H3.51l1.4-4.156h.034zm9.146 7.027h.035v.896h1.128V8.125c0-1.51-1.114-2.345-2.646-2.345-1.736 0-2.59.916-2.666 2.174h1.108c.068-.718.595-1.19 1.517-1.19.971 0 1.518.52 1.518 1.464v.731H12.19c-1.647 0-2.522.8-2.522 2.058 0 1.319.957 2.18 2.345 2.18 1.06 0 1.716-.43 2.078-1.011zm-1.763.035c-.752 0-1.456-.397-1.456-1.244 0-.65.424-1.115 1.408-1.115h1.805v.834c0 .896-.752 1.525-1.757 1.525z"
+                  />
+                </svg>
+              </button>
+              <button type="button" data-drawing-action="image" aria-label="Image" title="Image">
+                <svg aria-hidden="true" viewBox="0 0 16 16" fill="currentColor">
+                  <path d="M6.002 5.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z" />
+                  <path
+                    d="M2.002 1a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2h-12zm12 1a1 1 0 0 1 1 1v6.5l-3.777-1.947a.5.5 0 0 0-.577.093l-3.71 3.71-2.66-1.772a.5.5 0 0 0-.63.062L1.002 12V3a1 1 0 0 1 1-1h12z"
+                  />
+                </svg>
+              </button>
             </div>
             <span role="separator"></span>
             <div role="group" aria-label="Edit drawing objects">
-              <button type="button" data-drawing-action="group">Group / ungroup</button>
-              <button type="button" data-drawing-action="delete">Delete</button>
-              <button type="button" data-drawing-action="undo">Undo</button>
-              <button type="button" data-drawing-action="redo">Redo</button>
+              <button
+                type="button"
+                data-drawing-action="group"
+                aria-label="Group or ungroup"
+                title="Group or ungroup"
+              >
+                <svg aria-hidden="true" viewBox="0 0 16 16" fill="currentColor">
+                  <path
+                    d="M0 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2h2a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2H2a2 2 0 0 1-2-2V2zm2-1a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H2z"
+                  />
+                </svg>
+              </button>
+              <button type="button" data-drawing-action="delete" aria-label="Delete" title="Delete">
+                <svg aria-hidden="true" viewBox="0 0 16 16" fill="currentColor">
+                  <path
+                    d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z"
+                  />
+                  <path
+                    d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4 4v9a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4zm-1.5-1h11V2h-11z"
+                  />
+                </svg>
+              </button>
+              <button type="button" data-drawing-action="undo" aria-label="Undo" title="Undo">
+                <svg aria-hidden="true" viewBox="0 0 16 16" fill="currentColor">
+                  <path d="M8 3a5 5 0 1 1-4.546 2.914.5.5 0 0 0-.908-.417A6 6 0 1 0 8 2v1z" />
+                  <path
+                    d="M8 4.466V.534a.25.25 0 0 0-.41-.192L5.23 2.308a.25.25 0 0 0 0 .384l2.36 1.966A.25.25 0 0 0 8 4.466z"
+                  />
+                </svg>
+              </button>
+              <button type="button" data-drawing-action="redo" aria-label="Redo" title="Redo">
+                <svg aria-hidden="true" viewBox="0 0 16 16" fill="currentColor">
+                  <path d="M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2v1z" />
+                  <path
+                    d="M8 4.466V.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384L8.41 4.658A.25.25 0 0 1 8 4.466z"
+                  />
+                </svg>
+              </button>
             </div>
           </div>
-          <details class="drawing-options">
-            <summary>Options</summary>
-            <label for="drawing-width">Border width</label>
-            <input id="drawing-width" type="number" min="0" max="50" step="1" value="2" />
-            <label for="drawing-font-size">Text size</label>
-            <input id="drawing-font-size" type="number" min="0.01" step="any" value="32" />
-            <label>
-              <input id="drawing-dashed" type="checkbox" />
-              Dashed line
-            </label>
-            <label>
-              <input id="drawing-axis" type="checkbox" />
-              Horizontal / vertical
-            </label>
-            <label>
-              <input id="drawing-rounded" type="checkbox" />
-              Rounded corners
-            </label>
-            <div class="drawing-colour-row">
-              <span>Stroke / text</span>
+          <div
+            id="drawing-options"
+            class="drawing-options"
+            role="group"
+            aria-label="Drawing options"
+            hidden
+          >
+            <div class="drawing-option" data-kinds="line rect ellipse">
+              <label id="drawing-width-label" for="drawing-width">Border width</label>
+              <input id="drawing-width" type="number" min="0" max="50" step="1" value="2" />
+            </div>
+            <div class="drawing-option" data-kinds="text">
+              <label for="drawing-font-size">Font size</label>
+              <input id="drawing-font-size" type="number" min="5" step="1" value="32" required />
+            </div>
+            <div class="drawing-option" data-kinds="line rect ellipse text">
+              <span id="drawing-stroke-label">Colour</span>
               <span id="drawing-stroke"></span>
             </div>
-            <div class="drawing-colour-row">
-              <span>Fill</span>
+            <div class="drawing-option" data-kinds="rect ellipse">
+              <span id="drawing-fill-label">Fill colour</span>
               <span id="drawing-fill"></span>
             </div>
-            <small>White fill is transparent.</small>
-          </details>
+            <div class="drawing-option" data-kinds="line">
+              <label for="drawing-dashed">Dashed?</label>
+              <input id="drawing-dashed" type="checkbox" />
+            </div>
+            <div class="drawing-option" data-kinds="line">
+              <label for="drawing-axis">Vert/Horiz?</label>
+              <input id="drawing-axis" type="checkbox" />
+            </div>
+            <div class="drawing-option" data-kinds="rect">
+              <label for="drawing-rounded">Rounded?</label>
+              <input id="drawing-rounded" type="checkbox" />
+            </div>
+            <div class="drawing-option" data-kinds="ellipse">
+              <label for="drawing-circle">Circle?</label>
+              <input id="drawing-circle" type="checkbox" />
+            </div>
+            <small data-kinds="rect ellipse">White fill is transparent.</small>
+          </div>
           <input id="drawing-image" type="file" accept="image/png,image/jpeg,image/gif" hidden />
-          <div id="drawing-move-status" class="visually-hidden" aria-live="polite"></div>
         </div>
         <div id="drawing-order-menu" class="drawing-order-menu" hidden>
           <button type="button" data-order="back">Send to back</button>

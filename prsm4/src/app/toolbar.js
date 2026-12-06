@@ -79,6 +79,7 @@ export class Toolbar {
    * @returns {void}
    */
   showDeleteState() {
-    elem('deleteNode').classList.toggle('disabled', this.cy.elements(':selected').empty())
+    const button = elem('deleteNode')
+    button.classList.toggle('disabled', button.disabled || this.cy.elements(':selected').empty())
   }
 }

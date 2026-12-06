@@ -9,7 +9,7 @@ See the file LICENSE.md for details.
 Creates Cytoscape view definitions for drawing records.
 ********************************************************************************************/
 
-export const DRAWING_FILL_OPACITY = 0.5
+export const DRAWING_FILL_OPACITY = 0.7
 
 /**
  * Escape a string for use inside an SVG attribute.
@@ -80,7 +80,8 @@ export function regionStyle(rec, drawing = false) {
       ...style,
       shape:
         rec.kind === 'ellipse' ? 'ellipse' : rec.cornerRadius ? 'round-rectangle' : 'rectangle',
-      'corner-radius': rec.cornerRadius || 'auto',
+      // Explicit 'auto' causes Cytoscape texture-key collisions; use its default instead.
+      ...(rec.cornerRadius ? { 'corner-radius': rec.cornerRadius } : {}),
       'background-color': rec.fill ?? 'rgba(0,0,0,0)',
       'background-opacity': drawing ? DRAWING_FILL_OPACITY : 1,
       'border-color': rec.stroke ?? 'rgba(0,0,0,0)',
