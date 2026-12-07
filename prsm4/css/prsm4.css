@@ -19,7 +19,7 @@
   cursor: cell;
 }
 #net-pane {
-  background-color: var(--map-background, #fff);
+  background-color: var(--map-background, var(--background-opaque-color));
 }
 #net-pane.drawing-mode {
   background-image:
@@ -85,7 +85,7 @@
   width: 8px;
   height: 8px;
   margin: auto;
-  background: white;
+  background: var(--background-opaque-color);
   border: 1px solid #24649b;
 }
 .drawing-resize-n,
@@ -112,7 +112,7 @@
   top: var(--text-editor-y);
   margin: 0;
   padding: 0;
-  border: 1px solid #888;
+  border: 1px solid var(--hover-color);
   border-radius: 4px;
 }
 .drawing-text-editor textarea {
@@ -154,7 +154,7 @@
   padding: 9px;
   border: 1px solid black;
   border-radius: 6px;
-  color: white;
+  color: var(--background-opaque-color);
   background: var(--primary-color);
   cursor: pointer;
 }
@@ -250,8 +250,8 @@
   top: var(--menu-y);
   z-index: 120;
   padding: 4px;
-  background: white;
-  border: 1px solid #888;
+  background: var(--background-opaque-color);
+  border: 1px solid var(--hover-color);
 }
 .drawing-order-menu[hidden] {
   display: none;
@@ -264,7 +264,7 @@
 }
 .maptitle:empty::before {
   content: 'Untitled';
-  color: rgb(211, 211, 211);
+  color: var(--shadow-color);
   pointer-events: none;
 }
 #errMsg {
@@ -293,7 +293,7 @@
   border: 1px solid var(--shadow-color);
   border-radius: 50%;
   overflow: hidden;
-  background: var(--lens-background, white);
+  background: var(--lens-background, var(--background-opaque-color));
   box-shadow: 2px 4px 12px rgba(0, 0, 0, 0.4);
   pointer-events: none;
   z-index: 200;
@@ -321,12 +321,12 @@
   padding: 4px 8px;
   font-size: 16px;
   background: var(--primary-color);
-  color: white;
+  color: var(--background-opaque-color);
 }
 .style-dialog-bar button {
   background: none;
   border: 0;
-  color: white;
+  color: var(--background-opaque-color);
   font-size: 18px;
 }
 #styleEditorBody {
@@ -351,7 +351,7 @@
   text-align: left;
 }
 #styleEditorBody .style-list button.on {
-  background: #cde;
+  background: var(--selection-color);
 }
 #styleEditorBody .swatch {
   width: 14px;
@@ -463,12 +463,12 @@
 }
 .style-dialog-buttons button {
   background: var(--primary-color);
-  color: white;
+  color: var(--background-opaque-color);
   border-radius: 4px;
   border: none;
 }
 .map-background-well {
-  background-color: white;
+  background-color: var(--background-opaque-color);
 }
 .legend {
   display: flex;
@@ -481,7 +481,7 @@
   margin: 0;
   padding: 4px;
   border: 1px solid var(--shadow-color);
-  background: white;
+  background: var(--background-opaque-color);
   box-shadow: 0 3px 12px var(--shadow-color);
 }
 .palette-context-menu button {
@@ -490,7 +490,7 @@
   padding: 6px 12px;
   border: 0;
   text-align: left;
-  background: white;
+  background: var(--background-opaque-color);
   color: var(--primary-color);
 }
 .palette-context-menu button:hover,
@@ -564,7 +564,7 @@
 }
 
 #minimapWrapper:focus-visible {
-  outline: 3px solid #3399ff;
+  outline: 3px solid var(--disabled-color);
   outline-offset: 2px;
 }
 
@@ -618,7 +618,7 @@
 .share-dialog .modal-header .close,
 .share-dialog .modal-header .close:focus,
 .share-dialog .modal-header .close:hover {
-  color: white;
+  color: var(--background-opaque-color);
 }
 
 .share-dialog .modal-header .close:focus-visible {
@@ -775,7 +775,7 @@ body.tour-active #net-pane::after {
   border: 0;
   border-radius: 4px;
   padding: 2px 6px;
-  color: white;
+  color: var(--background-opaque-color);
   background: var(--primary-color);
   font-size: 14px;
 }
@@ -841,7 +841,7 @@ button.rooms-menu-caret {
 #projectsTrigger > summary::after,
 #project-list-items summary::after {
   content: '▸';
-  color: #777;
+  color: var(--hover-color);
 }
 
 #projectsTrigger[open] > summary::after,

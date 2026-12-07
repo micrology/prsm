@@ -1,0 +1,19 @@
+:root {
+  /* interface colours defined here: PRSM theme */
+  --primary-color: rgb(0, 51, 112);
+  --secondary-color: rgb(255, 193, 7);
+  --tertiary-color: rgb(22, 29, 167);
+  --selection-color: rgb(173, 216, 230);
+  --tip-background-color: rgb(128, 128, 128);
+  --tip-font-color: rgb(255, 255, 255);
+  --shadow-color: rgb(201, 201, 201);
+  --hover-color: rgb(128, 128, 128);
+  --disabled-color: rgb(41, 136, 252);
+  --alert-color: rgb(211, 47, 47);
+  --background-color: rgba(255, 255, 255, 0.9);
+  --background-opaque-color: rgb(255, 255, 255);
+  --ai-asst-background: rgb(248, 249, 250);
+  --warning-color: rgb(255, 235, 59);
+  --whatsnew-color: rgb(230, 241, 255);
+  --table-header-color: rgb(240, 240, 240);
+}

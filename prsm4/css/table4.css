@@ -1,3 +1,4 @@
+@import './colors4.css';
 @import '../src/graph/tableview.css';
 
 @font-face {
@@ -10,13 +11,15 @@ body {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  font: 13px Oxygen, sans-serif;
+  font:
+    13px Oxygen,
+    sans-serif;
 }
 
 header {
   padding: 8px 12px;
-  color: white;
-  background: #28618b;
+  color: var(--background-opaque-color);
+  background: var(--primary-color);
 }
 
 header h1 {
@@ -50,21 +53,21 @@ header p {
   display: none;
   position: absolute;
   z-index: 200;
-  background: #d3d3d3;
-  border: 1px solid #888;
+  background: var(--shadow-color);
+  border: 1px solid var(--hover-color);
   border-radius: 4px;
-  box-shadow: 4px 4px 15px #888;
+  box-shadow: 4px 4px 15px var(--hover-color);
 }
 
 .color-cache {
   display: flex;
   margin: 3px 0;
   width: 160px;
-  border: 1px solid #888;
+  border: 1px solid var(--hover-color);
 }
 
 .cached-color {
   width: 20px;
   height: 20px;
-  border-left: 1px solid #888;
+  border-left: 1px solid var(--hover-color);
 }

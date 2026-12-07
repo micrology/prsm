@@ -6,7 +6,7 @@
   background: #f4f4f4;
 }
 .table-bar .tab.on {
-  background: #cde;
+  background: var(--selection-color);
 }
 .table-scroll {
   flex: 1;
@@ -18,20 +18,21 @@
 }
 .prsm-table th,
 .prsm-table td {
-  border: 1px solid #ddd;
+  border: 1px solid var(--table-header-color);
   padding: 2px 6px;
   text-align: left;
 }
 .prsm-table thead th {
   position: sticky;
-  background: #eee;
+  background: var(--table-header-color);
   font-weight: normal;
-  color: #666;
+  color: #000;
   z-index: 1;
 }
 .prsm-table thead tr.groups th {
   top: 0;
   text-align: center;
+  font-size:larger;
 }
 .prsm-table thead tr.titles th {
   top: 24px;
@@ -52,7 +53,7 @@
   padding: 0 2px;
 }
 .prsm-table tr.selected td {
-  background: #e8f1ff;
+  background: var(--whatsnew-color);
 }
 .prsm-table td.cell-number,
 .prsm-table td.cell-date {
@@ -72,14 +73,14 @@
 .prsm-table tfoot td {
   position: sticky;
   bottom: 0;
-  background: #eee;
+  background: var(--table-header-color);
   font-weight: bold;
 }
 .prsm-table .swatch-input {
   width: 32px;
   height: 18px;
   padding: 0;
-  border: 1px solid #888;
+  border: 1px solid var(--hover-color);
 }
 .prsm-table input[type='number'] {
   width: 6em;

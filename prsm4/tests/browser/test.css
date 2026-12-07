@@ -1,3 +1,4 @@
+@import '../../css/colors4.css';
 @import '../../src/graph/editors.css';
 @import '../../src/graph/tableview.css';
 @font-face {
@@ -24,13 +25,13 @@
 }
 #cy.current,
 #cy2.current {
-  box-shadow: inset 0 0 0 2px #3399ff;
+  box-shadow: inset 0 0 0 2px var(--disabled-color);
 }
 #styles {
   flex: 0 0 240px;
   overflow-y: auto;
   padding: 8px 10px;
-  border-left: 2px solid #999;
+  border-left: 2px solid var(--hover-color);
   font: 13px sans-serif;
 }
 #styles[hidden] {
@@ -55,7 +56,7 @@
   text-align: left;
 }
 #styles .style-list button.on {
-  background: #cde;
+  background: var(--selection-color);
 }
 #styles .swatch {
   width: 14px;
@@ -67,7 +68,7 @@
   flex: 0 0 40vh;
   display: flex;
   flex-direction: column;
-  border-top: 2px solid #999;
+  border-top: 2px solid var(--hover-color);
   font:
     13px Oxygen,
     sans-serif;

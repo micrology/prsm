@@ -1,3 +1,5 @@
+@import './colors4.css';
+
 html,
 body {
   height: 100%;
@@ -12,8 +14,8 @@ h1 {
   margin: 0;
   padding: 0.6rem 1rem;
   font-size: 1.1rem;
-  background: #06326c;
-  color: white;
+  background: var(--primary-color);
+  color: var(--background-opaque-color);
 }
 #note-editor {
   flex: 1;
