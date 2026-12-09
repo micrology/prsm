@@ -22,7 +22,7 @@ Modes (as in the current app):
 import cytoscape from 'cytoscape'
 import edgehandles from 'cytoscape-edgehandles'
 import { applyCurves } from './graph.js'
-import { setCollapsed } from './cluster.js'
+import { nodeCss, setCollapsed } from './cluster.js'
 import { splitText } from './text.js'
 import { ElementEditor } from './elementeditor.js'
 import { suspendBoxSelection } from './box-selection.js'
@@ -258,6 +258,7 @@ export class Editor {
     this.options.onAddingFactor?.({ x, y })
     this.openInput(
       evt.renderedPosition,
+      style,
       (label) => {
         this.store.addNode({ label: splitText(label), style, x, y })
       },
@@ -337,14 +338,19 @@ export class Editor {
   /**
    * Show the factor placement dialog at a position in the graph.
    * @param {{x:number,y:number}} pos centre of the box, in pixels within the graph container
+   * @param {string} style style id for the new factor
    * @param {function} onDone called with the text if accepted
    * @param {function} [onClose] called when the box has gone, however it was closed
    * @returns {void}
    */
-  openInput(pos, onDone, onClose) {
+  openInput(pos, style, onDone, onClose) {
     const container = this.cy.container()
     const box = container.ownerDocument.createElement('dialog')
     box.className = 'factor-placement-editor'
+    box.style.setProperty(
+      '--factor-placement-border',
+      nodeCss(this.store, { style })['background-color'] ?? ''
+    )
     box.setAttribute('aria-label', 'Add Factor')
     box.innerHTML = `
       <form novalidate>
@@ -353,7 +359,7 @@ export class Editor {
           <button type="button" class="factor-placement-cancel" aria-label="Cancel adding factor">&times;</button>
         </div>
         <div class="factor-placement-body">
-          <textarea class="cy-label-editor" aria-label="Factor label" aria-required="true" autofocus></textarea>
+          <textarea class="cy-label-editor" aria-label="Factor label" aria-required="true" id="factor-label" autofocus></textarea>
           <button type="submit" class="factor-placement-save">save</button>
         </div>
         <span class="factor-placement-message" role="alert"></span>

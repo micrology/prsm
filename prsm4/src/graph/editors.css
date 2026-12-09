@@ -33,7 +33,7 @@
   padding: 0;
   overflow: auto;
   overscroll-behavior: contain;
-  border: 1px solid #8cdaa4;
+  border: 2px solid var(--factor-placement-border, var(--shadow-color));
   border-radius: 6px;
   background: var(--background-opaque-color);
   box-shadow: 2px 2px 10px var(--shadow-color);

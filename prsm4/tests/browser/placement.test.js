@@ -8,6 +8,11 @@
 export async function runPlacementTests({ cy, store, editor }) {
   const presence = []
   const messages = []
+  store.setStyle('nodeBase', { kind: 'node', name: '', css: { 'background-color': '#123456' } })
+  store.setStyle('group0', { kind: 'node', name: '', css: {} })
+  store.setStyle('group1', { kind: 'node', name: '', css: { 'background-color': '#abcdef' } })
+  let selectedStyle = 'group0'
+  editor.options.defaultNodeStyle = () => selectedStyle
   editor.options.onAddingFactor = (pos) => presence.push(pos)
   editor.options.onMessage = (message) => messages.push(message)
   const start = () => {
@@ -26,6 +31,11 @@ export async function runPlacementTests({ cy, store, editor }) {
     new Promise((resolve) => dialog.addEventListener('close', resolve, { once: true }))
 
   let dialog = start()
+  assert(getComputedStyle(dialog).borderWidth === '2px', 'Placement border must be 2px')
+  assert(
+    getComputedStyle(dialog).borderColor === 'rgb(18, 52, 86)',
+    'Placement border must use the inherited factor background'
+  )
   const input = dialog.querySelector('textarea')
   input.value = '   '
   dialog.querySelector('[type=submit]').click()
@@ -46,14 +56,24 @@ export async function runPlacementTests({ cy, store, editor }) {
   )
   assert(presence.length === 2 && presence[1] === null, 'Save must clear placement presence once')
 
+  selectedStyle = 'group1'
   dialog = start()
+  assert(
+    getComputedStyle(dialog).borderColor === 'rgb(171, 205, 239)',
+    'Placement border must use the newly selected factor background'
+  )
   close = closed(dialog)
   dialog.querySelector('.factor-placement-cancel').click()
   await close
   assert(store.nodes.size === 1, 'Cancel must not create a factor')
   assert(presence.length === 4 && presence[3] === null, 'Cancel must clear placement presence once')
 
+  store.setStyle('group1', { kind: 'node', name: '', css: { 'background-color': '#fedcba' } })
   dialog = start()
+  assert(
+    getComputedStyle(dialog).borderColor === 'rgb(254, 220, 186)',
+    'Placement border must use the current colour after a style is edited'
+  )
   close = closed(dialog)
   editor.destroy()
   await close
