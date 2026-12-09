@@ -58,8 +58,9 @@ test('alertMsg and statusMsg render collaborator text without HTML injection', (
   assert.equal(statusBar.textContent, payload)
 })
 
-test('alertHtmlMsg is the explicit path for trusted markup', (t) => {
+test('alertHtmlMsg strips markup instead of injecting HTML', (t) => {
   const { errMsg } = installDom(t)
   alertHtmlMsg('<strong>Saved</strong>', 'info')
-  assert.equal(errMsg.innerHTML, '<strong>Saved</strong>')
+  assert.equal(errMsg.textContent, 'Saved')
+  assert.equal(errMsg.innerHTML, '')
 })

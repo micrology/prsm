@@ -15,6 +15,9 @@ noteeditor.js: a dialog with a Quill editor for the (whole) note of a factor or 
 **************************************************************************************** */
 import Quill from 'quill'
 import 'quill/dist/quill.snow.css'
+import { secureQuill, sanitizeNoteContents } from '../shared/quill-safe.js'
+
+secureQuill(Quill)
 
 const TOOLBAR = [
   'bold',
@@ -48,12 +51,16 @@ export function editNote(note) {
       placeholder: 'Notes',
       theme: 'snow',
     })
-    if (note instanceof Object) editor.setContents(note)
+    if (note instanceof Object) editor.setContents(sanitizeNoteContents(note))
     else editor.setText(note ?? '')
     dialog.addEventListener('close', () => {
       const empty = editor.getText().trim() === '' && editor.getLength() <= 1
       const result =
-        dialog.returnValue === 'ok' ? (empty ? null : { ops: editor.getContents().ops }) : undefined
+        dialog.returnValue === 'ok'
+          ? empty
+            ? null
+            : sanitizeNoteContents({ ops: editor.getContents().ops })
+          : undefined
       dialog.remove()
       resolve(result)
     })

@@ -12,7 +12,10 @@ Displays and edits the shared description of the map.
 
 import Quill from 'quill'
 import { elem, listen } from '../shared/utils.js'
+import { secureQuill, sanitizeNoteContents } from '../shared/quill-safe.js'
 import { generateOverview, runAI } from './ai.js'
+
+secureQuill(Quill)
 
 /** The shared map overview drawer. */
 export class Overview {
@@ -50,7 +53,7 @@ export class Overview {
       this.store.transact(() =>
         this.store.meta.set('description', {
           ...description,
-          text: { ops: this.editor.getContents().ops },
+          text: sanitizeNoteContents({ ops: this.editor.getContents().ops }),
         })
       )
     })
@@ -68,7 +71,7 @@ export class Overview {
     const text = this.store.meta.get('description')?.text
     const contents =
       text && typeof text === 'object' && Array.isArray(text.ops)
-        ? text
+        ? sanitizeNoteContents(text)
         : { ops: [{ insert: typeof text === 'string' && text ? `${text}\n` : '\n' }] }
     if (JSON.stringify(this.editor.getContents().ops) !== JSON.stringify(contents.ops)) {
       this.editor.setContents(contents, 'silent')

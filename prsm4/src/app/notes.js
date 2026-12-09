@@ -13,8 +13,11 @@ Displays and edits factor and link notes.
 import Quill from 'quill'
 import 'quill/dist/quill.snow.css'
 import { alertMsg, dragElement, elem, listen, timeAndDate } from '../shared/utils.js'
+import { secureQuill, sanitizeNoteContents } from '../shared/quill-safe.js'
 import { hasNote } from './badges.js'
 import { generateElementNote, runAI } from './ai.js'
+
+secureQuill(Quill)
 
 const TOOLBAR = [
   'bold',
@@ -256,7 +259,7 @@ export class NotesPanel {
    */
   contentsOf(kind, id) {
     const note = this.store[kind].get(id)?.note
-    if (note instanceof Object) return note
+    if (note instanceof Object) return sanitizeNoteContents(note)
     return { ops: [{ insert: `${note ?? ''}\n` }] }
   }
 
@@ -334,7 +337,7 @@ export class NotesPanel {
    */
   saveNote(kind) {
     if (this.shown?.kind !== kind) return
-    const note = { ops: this.editors[kind].getContents().ops }
+    const note = sanitizeNoteContents({ ops: this.editors[kind].getContents().ops })
     this.store.update(kind, this.shown.id, { note: hasNote(note) ? note : undefined })
   }
 
@@ -404,7 +407,7 @@ export class NotesPanel {
     if (event.origin !== location.origin || event.source !== this.noteWindow || !this.shown) return
     if (event.data?.type === 'prsm4-note-ready') return this.sendWindowState()
     if (event.data?.type !== 'prsm4-note-edit' || this.store.meta.get('viewOnly')) return
-    const note = event.data.note
+    const note = sanitizeNoteContents(event.data.note)
     if (!note || !Array.isArray(note.ops) || !Number.isSafeInteger(event.data.sequence)) return
     this.receivingWindowEdit = true
     try {

@@ -12,6 +12,7 @@ Guides new users through the map editor.
 
 import { createPopper } from '@popperjs/core'
 import { elem, listen } from '../shared/utils.js'
+import { sanitizeHtml } from '../shared/sanitize-html.js'
 
 const DONE_KEY = 'doneIntro'
 
@@ -79,7 +80,10 @@ export class Tutorial {
     this.dialog.classList.toggle('tour-splash', splash)
     if (!splash) target.classList.add('tour-target')
     elem('tour-title').textContent = `PRSM tour (${this.index + 1} of ${this.steps.length})`
-    elem('tour-text').innerHTML = target.dataset.tutorial
+    elem('tour-text').innerHTML = sanitizeHtml(target.dataset.tutorial ?? '', {
+      ALLOWED_TAGS: ['b', 'i', 'em', 'strong', 'span', 'br'],
+      ALLOWED_ATTR: ['style', 'class'],
+    })
     elem('tour-back').textContent = this.index ? 'Back' : 'Skip'
     elem('tour-next').textContent = this.index === this.steps.length - 1 ? 'Done' : 'Next'
     const name = document.getElementById('splashNameBox')

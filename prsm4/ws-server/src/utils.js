@@ -134,6 +134,46 @@ const messageAwareness = 1
 // const messageAuth = 2
 
 /**
+ * Whether the shared map is locked as view-only in document metadata.
+ * Clients may still sync and exchange awareness; document writes are rejected.
+ * @param {Y.Doc} doc Shared Yjs document.
+ * @returns {boolean} True when meta.viewOnly is set.
+ */
+export const isReadOnlyDoc = (doc) => Boolean(doc.getMap('meta').get('viewOnly'))
+
+/**
+ * Handle a client sync payload, applying updates only when the room is writable.
+ * SyncStep1 still answers with the server state so viewers can load the map.
+ * @param {decoding.Decoder} decoder Client message body after the outer sync type.
+ * @param {encoding.Encoder} encoder Reply buffer (may stay empty).
+ * @param {Y.Doc} doc Shared document.
+ * @param {any} transactionOrigin Origin stored on applied updates (usually the socket).
+ * @returns {number} Inner y-protocols sync message type.
+ */
+export const readSyncMessageRespectingReadOnly = (decoder, encoder, doc, transactionOrigin) => {
+  if (!isReadOnlyDoc(doc)) {
+    return syncProtocol.readSyncMessage(decoder, encoder, doc, transactionOrigin)
+  }
+  const messageType = decoding.readVarUint(decoder)
+  switch (messageType) {
+    case syncProtocol.messageYjsSyncStep1:
+      syncProtocol.readSyncStep1(decoder, encoder, doc)
+      break
+    case syncProtocol.messageYjsSyncStep2:
+    case syncProtocol.messageYjsUpdate:
+      // Drain the update payload without applying it so the connection stays healthy.
+      decoding.readVarUint8Array(decoder)
+      log(
+        `Rejected write to read-only document "${'name' in doc && doc.name ? doc.name : 'unknown'}"`
+      )
+      break
+    default:
+      throw new Error('Unknown message type')
+  }
+  return messageType
+}
+
+/**
  * @param {Uint8Array} update
  * @param {any} _origin
  * @param {WSSharedDoc} doc
@@ -342,7 +382,8 @@ const messageListener = async (conn, doc, message) => {
     switch (messageType) {
       case messageSync:
         encoding.writeVarUint(encoder, messageSync)
-        syncProtocol.readSyncMessage(decoder, encoder, doc, conn)
+        // Drop client updates once meta.viewOnly is set; still answer SyncStep1.
+        readSyncMessageRespectingReadOnly(decoder, encoder, doc, conn)
 
         // If the `encoder` only contains the type of reply message and no
         // message, there is no need to send the message. When `encoder` only

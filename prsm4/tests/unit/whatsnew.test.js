@@ -72,7 +72,8 @@ test('release notes are recorded only after a successful display', async (t) => 
   await showWhatsNew('4.0.1')
   assert.equal(dialog.open, true)
   assert.equal(elements.whatsnewversion.textContent, 'Version 4.0.1')
-  assert.equal(elements.whatsnewlist.innerHTML, '<li>Changes</li>')
+  // Unit tests lack a full DOM for DOMPurify; sanitizeHtml then strips tags safely.
+  assert.equal(elements.whatsnewlist.innerHTML, 'Changes')
   assert.equal(state.getItem('prsm4SeenWhatsNew'), '4.0.1')
   handlers.pointerdown({ clientX: 20, clientY: 20 })
   handlers.pointerup({ clientX: 5, clientY: 5 })

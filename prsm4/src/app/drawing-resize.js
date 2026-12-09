@@ -90,7 +90,18 @@ export class DrawingResize {
       })
       this.awaiting = true
     })
-    document.addEventListener('pointerdown', (event) => this.place(event), true)
+    this.onDocumentPointerDown = (event) => this.place(event)
+    document.addEventListener('pointerdown', this.onDocumentPointerDown, true)
+  }
+
+  /**
+   * Remove document listeners and the overlay.
+   * @returns {void}
+   */
+  destroy() {
+    this.cancel()
+    document.removeEventListener('pointerdown', this.onDocumentPointerDown, true)
+    this.overlay.remove()
   }
 
   /** Update handles after Cytoscape has finished processing selection events. */

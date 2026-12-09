@@ -13,6 +13,9 @@ Edits selected map notes in a larger window.
 import Quill from 'quill'
 import 'quill/dist/quill.snow.css'
 import '../../css/note4.css'
+import { secureQuill, sanitizeNoteContents } from '../shared/quill-safe.js'
+
+secureQuill(Quill)
 
 const editor = new Quill('#note-editor', {
   theme: 'snow',
@@ -42,8 +45,9 @@ window.addEventListener('message', (event) => {
   document.title = `Notes: ${event.data.label}`
   editor.enable(!event.data.readOnly)
   editor.getModule('toolbar').container.hidden = event.data.readOnly
-  if (JSON.stringify(editor.getContents().ops) !== JSON.stringify(event.data.note.ops)) {
-    editor.setContents(event.data.note, 'silent')
+  const note = sanitizeNoteContents(event.data.note)
+  if (JSON.stringify(editor.getContents().ops) !== JSON.stringify(note.ops)) {
+    editor.setContents(note, 'silent')
   }
 })
 editor.on('text-change', (_delta, _old, source) => {
@@ -51,7 +55,7 @@ editor.on('text-change', (_delta, _old, source) => {
     window.opener.postMessage(
       {
         type: 'prsm4-note-edit',
-        note: { ops: editor.getContents().ops },
+        note: sanitizeNoteContents({ ops: editor.getContents().ops }),
         sequence: ++sequence,
       },
       location.origin

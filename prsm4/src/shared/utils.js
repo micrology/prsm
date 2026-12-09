@@ -476,7 +476,8 @@ export function alertMsg(msg, status, dontFade = false) {
  */
 export function alertHtmlMsg(html, status, dontFade = false) {
   const errMsgElement = prepareAlert(status, dontFade)
-  if (errMsgElement) errMsgElement.innerHTML = html
+  // No longer injects HTML: prefer alertMsg for all user-visible strings.
+  if (errMsgElement) errMsgElement.textContent = String(html).replace(/<[^>]*>/g, '')
 }
 
 /**
@@ -642,11 +643,13 @@ export class CP {
       this.onclose = this.closeColorPicker.bind(this)
       document.addEventListener('click', this.onclose, true)
 
-      // update well as color is changed
-      this.colorPicker.on('color:change', (color) => {
+      // Replace any previous live-update handler so reopening cannot stack them.
+      if (this._colorChangeHandler) this.colorPicker.off('color:change', this._colorChangeHandler)
+      this._colorChangeHandler = (color) => {
         well.style.backgroundColor = color.rgbaString
         if (onChange) onChange()
-      })
+      }
+      this.colorPicker.on('color:change', this._colorChangeHandler)
     })
   }
   /**
@@ -665,7 +668,10 @@ export class CP {
 
       const callback = this.container.callback
       if (callback) callback(color)
-      this.colorPicker.off('color:change')
+      if (this._colorChangeHandler) {
+        this.colorPicker.off('color:change', this._colorChangeHandler)
+        this._colorChangeHandler = null
+      }
     }
   }
   /**

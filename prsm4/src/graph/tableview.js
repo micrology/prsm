@@ -91,8 +91,20 @@ export class TableView {
     this.statsDirty = true
     this.knownNodes = new Set()
     this.build()
-    store.doc.on('afterTransaction', (tr) => this.onTransaction(tr))
+    this.onDocTransaction = (tr) => this.onTransaction(tr)
+    store.doc.on('afterTransaction', this.onDocTransaction)
     this.render()
+  }
+
+  /**
+   * Stop listening and cancel a pending refresh.
+   * @returns {void}
+   */
+  destroy() {
+    this.store.doc.off('afterTransaction', this.onDocTransaction)
+    if (this._refreshTimer) clearTimeout(this._refreshTimer)
+    this._refreshTimer = null
+    this.pending = false
   }
 
   /**
@@ -118,7 +130,8 @@ export class TableView {
   schedule() {
     if (this.pending) return
     this.pending = true
-    setTimeout(() => {
+    this._refreshTimer = setTimeout(() => {
+      this._refreshTimer = null
       this.pending = false
       if (this.editing) this.dirty = true
       else this.render()
@@ -452,7 +465,9 @@ export class TableView {
     td.textContent = limit ? shorten(full, limit) : full
     if (limit && full.length > limit) td.title = full
     if (col.editable && !this.readOnly()) {
-      td.addEventListener('click', () => this.startEdit(td, col, row))
+      td.addEventListener('click', () => {
+        void this.startEdit(td, col, row).catch(this.onError)
+      })
     }
     return td
   }
@@ -540,18 +555,25 @@ export class TableView {
    */
   async startEdit(td, col, row) {
     if (this.editing) return
-    if (col.type === 'note') {
-      this.editing = true
-      const note = await editNote(col.value(row))
-      if (note !== undefined) col.set(this.targets(row), note ?? undefined)
-      this.endEdit()
-      return
-    }
     this.editing = true
-    const input = col.type === 'select' ? this.selectInput(col, row) : this.textInput(col, row)
-    td.replaceChildren(input)
-    input.focus()
-    if (col.type === 'select') input.showPicker?.()
+    try {
+      if (col.type === 'note') {
+        const note = await editNote(col.value(row))
+        if (note !== undefined) col.set(this.targets(row), note ?? undefined)
+        return
+      }
+      const input = col.type === 'select' ? this.selectInput(col, row) : this.textInput(col, row)
+      td.replaceChildren(input)
+      input.focus()
+      if (col.type === 'select') input.showPicker?.()
+      // Text/select editors clear editing on blur via endEdit; keep flag until then.
+      return
+    } catch (error) {
+      this.endEdit()
+      throw error
+    } finally {
+      if (col.type === 'note') this.endEdit()
+    }
   }
 
   /**

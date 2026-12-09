@@ -59,17 +59,23 @@ export class DrawingMode {
 
   /** Connect drawing controls and keyboard shortcuts. */
   connectControls() {
-    elem('drawing').addEventListener('change', (event) => this.setActive(event.target.checked))
-    this.toolbar.addEventListener('click', (event) => {
+    this.onDrawingToggle = (event) => this.setActive(event.target.checked)
+    this.onToolbarClick = (event) => {
       const button = event.target.closest('button')
       if (!button || !this.active || this.readOnly()) return
       if (button.dataset.drawingTool) this.setTool(button.dataset.drawingTool)
       else this.action(button.dataset.drawingAction)
-    })
-    elem('drawing-image').addEventListener('change', (event) => this.loadImage(event.target))
-    document.addEventListener('keydown', (event) => this.onKey(event))
-    document.addEventListener('copy', (event) => this.onCopy(event))
-    document.addEventListener('paste', (event) => this.onPaste(event))
+    }
+    this.onImageChange = (event) => this.loadImage(event.target)
+    this.onDocumentKey = (event) => this.onKey(event)
+    this.onDocumentCopy = (event) => this.onCopy(event)
+    this.onDocumentPaste = (event) => this.onPaste(event)
+    elem('drawing').addEventListener('change', this.onDrawingToggle)
+    this.toolbar.addEventListener('click', this.onToolbarClick)
+    elem('drawing-image').addEventListener('change', this.onImageChange)
+    document.addEventListener('keydown', this.onDocumentKey)
+    document.addEventListener('copy', this.onDocumentCopy)
+    document.addEventListener('paste', this.onDocumentPaste)
   }
 
   /** Connect map gestures to drawing operations. */
@@ -117,9 +123,10 @@ export class DrawingMode {
       menu.hidden = true
       this.cy.container().focus({ preventScroll: true })
     })
-    document.addEventListener('pointerdown', (event) => {
+    this.onOrderMenuOutside = (event) => {
       if (!menu.contains(event.target)) menu.hidden = true
-    })
+    }
+    document.addEventListener('pointerdown', this.onOrderMenuOutside)
     menu.addEventListener('keydown', (event) => {
       if (event.key !== 'Escape') return
       event.preventDefault()
@@ -777,17 +784,14 @@ export class DrawingMode {
       this.placingToolbox = !this.placingToolbox
       statusMsg(this.placingToolbox ? 'Click where you want the drawing toolbox' : 'Move cancelled')
     })
-    document.addEventListener(
-      'pointerdown',
-      (event) => {
-        if (!this.placingToolbox || this.box.contains(event.target) || event.button !== 0) return
-        event.preventDefault()
-        event.stopPropagation()
-        this.placingToolbox = false
-        this.clampToolbox(event.clientX, event.clientY)
-      },
-      true
-    )
+    this.onToolboxPlace = (event) => {
+      if (!this.placingToolbox || this.box.contains(event.target) || event.button !== 0) return
+      event.preventDefault()
+      event.stopPropagation()
+      this.placingToolbox = false
+      this.clampToolbox(event.clientX, event.clientY)
+    }
+    document.addEventListener('pointerdown', this.onToolboxPlace, true)
     handle.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && this.placingToolbox) {
         event.preventDefault()
@@ -807,9 +811,31 @@ export class DrawingMode {
       const rect = this.box.getBoundingClientRect()
       this.clampToolbox(rect.left + delta[0], rect.top + delta[1])
     })
-    window.addEventListener('resize', () => this.active && this.clampToolbox())
-    new ResizeObserver(() => {
+    this.onWindowResize = () => this.active && this.clampToolbox()
+    window.addEventListener('resize', this.onWindowResize)
+    this.toolboxObserver = new ResizeObserver(() => {
       if (this.active) this.clampToolbox()
-    }).observe(this.cy.container())
+    })
+    this.toolboxObserver.observe(this.cy.container())
+  }
+
+  /**
+   * Remove document/window listeners, observers and child controllers.
+   * @returns {void}
+   */
+  destroy() {
+    this.setActive(false)
+    elem('drawing').removeEventListener('change', this.onDrawingToggle)
+    this.toolbar.removeEventListener('click', this.onToolbarClick)
+    elem('drawing-image').removeEventListener('change', this.onImageChange)
+    document.removeEventListener('keydown', this.onDocumentKey)
+    document.removeEventListener('copy', this.onDocumentCopy)
+    document.removeEventListener('paste', this.onDocumentPaste)
+    document.removeEventListener('pointerdown', this.onOrderMenuOutside)
+    document.removeEventListener('pointerdown', this.onToolboxPlace, true)
+    window.removeEventListener('resize', this.onWindowResize)
+    this.toolboxObserver?.disconnect()
+    this.toolboxObserver = null
+    this.resize.destroy()
   }
 }

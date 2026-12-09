@@ -184,10 +184,15 @@ export function bindGraph(cy, store) {
   cy.style(compileStylesheet(Object.fromEntries(store.styles.entries())))
   applyChanges(cy, store, {}, true)
   applyCurves(cy, cy.scratch('curveMode'))
-  // curves depend on the positions of both end points, so recompute them when nodes move
-  cy.on('position', 'node', (evt) =>
+  /**
+   * Recompute curves when a factor moves.
+   * @param {object} evt Cytoscape position event.
+   * @returns {void}
+   */
+  const onPosition = (evt) =>
     applyCurves(evt.target.connectedEdges(), cy.scratch('curveMode'))
-  )
+  // curves depend on the positions of both end points, so recompute them when nodes move
+  cy.on('position', 'node', onPosition)
   /**
    * Apply shared map changes to the displayed graph.
    * @param {import('yjs').Transaction} tr Completed transaction.
@@ -206,7 +211,10 @@ export function bindGraph(cy, store) {
     if (tr.changed.has(store.meta)) syncSettings(cy, store)
   }
   store.doc.on('afterTransaction', onTransaction)
-  return () => store.doc.off('afterTransaction', onTransaction)
+  return () => {
+    store.doc.off('afterTransaction', onTransaction)
+    cy.off('position', 'node', onPosition)
+  }
 }
 
 /**

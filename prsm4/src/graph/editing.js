@@ -91,19 +91,23 @@ export class Editor {
     cy.container().addEventListener('pointermove', this.moveGhost)
     cy.container().addEventListener('pointerleave', this.hideGhost)
     this.handles = this.createEdgeHandles()
-    cy.on('dragfree', 'node', (evt) => {
+    this.onDragFree = (evt) => {
       if (!evt.target.hasClass('region')) this.queueMove(evt.target)
-    })
-    cy.on('tap', (evt) => this.onTap(evt))
-    cy.on('dbltap', 'node, edge', (evt) => this.onDoubleTap(evt.target))
-    cy.on('cxttap', 'node', (evt) => {
+    }
+    this.onTapBound = (evt) => this.onTap(evt)
+    this.onDoubleTapBound = (evt) => this.onDoubleTap(evt.target)
+    this.onContextTap = (evt) => {
       if (this.options.isReadOnly?.()) return
       const node = evt.target
       if (node.hasClass('region')) return
       const cluster = node.data('cluster')
       const id = cluster ? node.id() : node.data('inCluster')
       if (id) setCollapsed(store, id, cluster ? cluster.collapsed === false : true)
-    })
+    }
+    cy.on('dragfree', 'node', this.onDragFree)
+    cy.on('tap', this.onTapBound)
+    cy.on('dbltap', 'node, edge', this.onDoubleTapBound)
+    cy.on('cxttap', 'node', this.onContextTap)
     this.prepareAltGesture = (evt) => {
       if (
         !evt.altKey ||
@@ -125,17 +129,23 @@ export class Editor {
     }
     cy.on('tapstart', this.restoreAltGesture)
     cy.container().ownerDocument.addEventListener('mouseup', this.restoreAltGesture, true)
-    cy.on('tapstart', 'node', (evt) => {
+    this.onAltLinkStart = (evt) => {
       if (!evt.originalEvent?.altKey || this.mode !== 'select' || this.options.isReadOnly?.()) {
         return
       }
       if (evt.target.data('cluster') || evt.target.hasClass('region')) return
       this.setMode('addLink')
       this.handles.start(evt.target)
-    })
-    cy.on('tapstart', 'edge:selected', (evt) => this.startBend(evt))
-    cy.on('ehcomplete', (evt, source, target, added) => this.onLinkDrawn(source, target, added))
-    cy.container().addEventListener('pointerdown', () => (Editor.active = this), true)
+    }
+    this.onBendStart = (evt) => this.startBend(evt)
+    this.onLinkComplete = (evt, source, target, added) => this.onLinkDrawn(source, target, added)
+    this.activate = () => {
+      Editor.active = this
+    }
+    cy.on('tapstart', 'node', this.onAltLinkStart)
+    cy.on('tapstart', 'edge:selected', this.onBendStart)
+    cy.on('ehcomplete', this.onLinkComplete)
+    cy.container().addEventListener('pointerdown', this.activate, true)
     /**
      * Handle keyboard actions only for the active graph editor.
      * @param {KeyboardEvent} evt Key event.
@@ -156,7 +166,15 @@ export class Editor {
     this.cy.container().removeEventListener('pointerleave', this.hideGhost)
     this.cy.container().removeEventListener('mousedown', this.prepareAltGesture, true)
     this.cy.container().ownerDocument.removeEventListener('mouseup', this.restoreAltGesture, true)
+    this.cy.container().removeEventListener('pointerdown', this.activate, true)
     this.cy.off('tapstart', this.restoreAltGesture)
+    this.cy.off('dragfree', 'node', this.onDragFree)
+    this.cy.off('tap', this.onTapBound)
+    this.cy.off('dbltap', 'node, edge', this.onDoubleTapBound)
+    this.cy.off('cxttap', 'node', this.onContextTap)
+    this.cy.off('tapstart', 'node', this.onAltLinkStart)
+    this.cy.off('tapstart', 'edge:selected', this.onBendStart)
+    this.cy.off('ehcomplete', this.onLinkComplete)
     this.ghost.remove()
     this.handles.destroy()
   }

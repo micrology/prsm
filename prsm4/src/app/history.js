@@ -456,7 +456,9 @@ export class History {
       queueMicrotask(show)
       return
     }
-    this.loadSnapshot(rec.time).then((state) => state && show())
+    this.loadSnapshot(rec.time)
+      .then((state) => state && show())
+      .catch((error) => console.error('Could not load history snapshot:', error))
   }
 
   /**
@@ -505,7 +507,12 @@ export class History {
       .toArray()
       .map((rec) => `${timeAndDate(rec.time, true)}: ${rec.user} ${rec.action}`)
       .join('\n')
-    navigator.clipboard.writeText(text)
-    alertMsg('History copied to the clipboard', 'info')
+    void navigator.clipboard.writeText(text).then(
+      () => alertMsg('History copied to the clipboard', 'info'),
+      (error) => {
+        console.error('Could not copy history:', error)
+        alertMsg(`Could not copy the history: ${error.message}`, 'error')
+      }
+    )
   }
 }

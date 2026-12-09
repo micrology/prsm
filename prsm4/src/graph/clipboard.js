@@ -11,9 +11,63 @@ Copies and pastes selected factors and links between PRSM 4 maps.
 ********************************************************************************************/
 
 import { normalizeShape } from './shapes.js'
+import { sanitizeNoteContents } from '../shared/quill-safe.js'
 
 const FORMAT = 'prsm4-selection'
 const OFFSET = 40
+
+/** Core factor fields accepted from clipboard JSON (plus att* custom attributes). */
+const NODE_FIELDS = new Set([
+  'label',
+  'x',
+  'y',
+  'style',
+  'note',
+  'locked',
+  'value',
+  'hidden',
+  'overrides',
+  'created',
+  'modified',
+  'thumbUp',
+  'thumbDown',
+])
+
+/** Core link fields accepted from clipboard JSON (plus att* custom attributes). */
+const EDGE_FIELDS = new Set([
+  'label',
+  'source',
+  'target',
+  'style',
+  'note',
+  'curve',
+  'overrides',
+  'created',
+  'modified',
+])
+
+/**
+ * Pick allowlisted fields from a clipboard record.
+ * @param {object} record Raw clipboard node or edge.
+ * @param {Set<string>} allowed Fixed field names.
+ * @param {object} attributeTitles Custom attribute titles on the payload.
+ * @returns {object} Sanitized record fields.
+ */
+function pickRecordFields(record, allowed, attributeTitles) {
+  const out = {}
+  for (const [key, value] of Object.entries(record)) {
+    if (key === 'id' || key === 'inCluster' || key === 'cluster') continue
+    const custom = Object.prototype.hasOwnProperty.call(attributeTitles, key)
+    if (!allowed.has(key) && !custom) continue
+    if (key === 'note') {
+      const note = sanitizeNoteContents(value)
+      if (note !== undefined) out.note = note
+      continue
+    }
+    out[key] = value
+  }
+  return out
+}
 
 /**
  * Collect selected factors, links and the styles they need.
@@ -158,25 +212,31 @@ export function pasteSelection(store, data) {
     if (!store.styles.has(dest)) additions.set(dest, style)
   }
   const ids = new Map(data.nodes.map(({ id }) => [id, crypto.randomUUID()]))
-  const nodeRecords = data.nodes.map(({ id, inCluster, ...node }) => [
-    ids.get(id),
-    {
-      ...node,
-      ...(node.overrides && { overrides: normalizeShape(node.overrides) }),
-      style: styleMap.get(node.style) ?? node.style,
-      x: node.x + OFFSET,
-      y: node.y + OFFSET,
-    },
-  ])
-  const edgeRecords = data.edges.map(({ id, ...edge }) => [
-    crypto.randomUUID(),
-    {
-      ...edge,
-      style: styleMap.get(edge.style) ?? edge.style,
-      source: ids.get(edge.source),
-      target: ids.get(edge.target),
-    },
-  ])
+  const nodeRecords = data.nodes.map((raw) => {
+    const node = pickRecordFields(raw, NODE_FIELDS, data.attributeTitles)
+    return [
+      ids.get(raw.id),
+      {
+        ...node,
+        ...(node.overrides && { overrides: normalizeShape(node.overrides) }),
+        style: styleMap.get(node.style) ?? node.style,
+        x: raw.x + OFFSET,
+        y: raw.y + OFFSET,
+      },
+    ]
+  })
+  const edgeRecords = data.edges.map((raw) => {
+    const edge = pickRecordFields(raw, EDGE_FIELDS, data.attributeTitles)
+    return [
+      crypto.randomUUID(),
+      {
+        ...edge,
+        style: styleMap.get(edge.style) ?? edge.style,
+        source: ids.get(raw.source),
+        target: ids.get(raw.target),
+      },
+    ]
+  })
   store.undoManager.stopCapturing()
   store.transact(() => {
     for (const [id, style] of additions) store.styles.set(id, style)
@@ -206,10 +266,15 @@ function editingText(event) {
  * @param {import('./store.js').MapStore} store Shared map.
  * @param {function(string,string):void} notify User-facing messages.
  * @param {function():boolean} readOnly Whether editing is disabled.
- * @returns {void}
+ * @returns {function():void} Call to remove the document listeners.
  */
 export function bindClipboard(cy, store, notify, readOnly) {
-  document.addEventListener('copy', (event) => {
+  /**
+   * Handle native copy of the graph selection.
+   * @param {ClipboardEvent} event Copy event.
+   * @returns {void}
+   */
+  const onCopy = (event) => {
     if (editingText(event) || !event.clipboardData) return
     const selected = cy.elements(':selected').not('.region')
     if (selected.empty()) return
@@ -222,8 +287,13 @@ export function bindClipboard(cy, store, notify, readOnly) {
       event.preventDefault()
       notify(`Could not copy selection: ${error.message}`, 'error')
     }
-  })
-  document.addEventListener('paste', (event) => {
+  }
+  /**
+   * Handle native paste of a PRSM selection.
+   * @param {ClipboardEvent} event Paste event.
+   * @returns {void}
+   */
+  const onPaste = (event) => {
     if (editingText(event) || !event.clipboardData) return
     const text = event.clipboardData.getData('text/plain')
     let data
@@ -243,5 +313,11 @@ export function bindClipboard(cy, store, notify, readOnly) {
     } catch (error) {
       notify(`Could not paste selection: ${error.message}`, 'error')
     }
-  })
+  }
+  document.addEventListener('copy', onCopy)
+  document.addEventListener('paste', onPaste)
+  return () => {
+    document.removeEventListener('copy', onCopy)
+    document.removeEventListener('paste', onPaste)
+  }
 }

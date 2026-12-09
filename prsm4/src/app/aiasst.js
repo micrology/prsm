@@ -201,8 +201,12 @@ export function openAIAsstDialog({ room, legend }) {
       const module = await import('dompurify')
       const DOMPurify = module.default ?? module
       msgDiv.innerHTML = DOMPurify.sanitize(html, {
-        ALLOWED_ATTR: ['href', 'src', 'alt', 'title', 'class', 'target'],
+        ALLOWED_ATTR: ['href', 'src', 'alt', 'title', 'class'],
       })
+    }
+    for (const link of msgDiv.querySelectorAll('a[href]')) {
+      link.setAttribute('rel', 'noopener noreferrer')
+      link.setAttribute('target', '_blank')
     }
     for (const image of msgDiv.querySelectorAll('img')) {
       const src = image.getAttribute('src')

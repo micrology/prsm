@@ -67,7 +67,7 @@ if (!room) {
     container.hidden = false
     table.render()
     status.textContent = store.meta.get('viewOnly')
-      ? 'Read-only view (not server-enforced access control).'
+      ? 'Read-only view (server rejects map edits).'
       : 'Connected. Changes to the table are shared with the map.'
   })
   provider.on('status', ({ status: state }) => {
@@ -75,7 +75,7 @@ if (!room) {
       status.textContent = 'Disconnected. Changes will be shared when the connection returns.'
     } else if (state === 'connected' && !container.hidden) {
       status.textContent = store.meta.get('viewOnly')
-        ? 'Read-only view (not server-enforced access control).'
+        ? 'Read-only view (server rejects map edits).'
         : 'Connected. Changes to the table are shared with the map.'
     }
   })

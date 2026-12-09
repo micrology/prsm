@@ -218,13 +218,27 @@ export class StyleEditor {
    * @returns {void}
    */
   attach(view) {
+    this.detach()
     /**
      * Schedule a refresh only for the active view.
      * @returns {void|boolean} False when the view is inactive.
      */
-    const refresh = () => view === this.view && this.schedule()
-    view.store.doc.on('afterTransaction', refresh)
-    view.cy.on('select unselect', refresh)
+    this._refresh = () => this.view === view && this.schedule()
+    this._attached = view
+    view.store.doc.on('afterTransaction', this._refresh)
+    view.cy.on('select unselect', this._refresh)
+  }
+
+  /**
+   * Remove listeners from the previously attached view.
+   * @returns {void}
+   */
+  detach() {
+    if (!this._attached || !this._refresh) return
+    this._attached.store.doc.off('afterTransaction', this._refresh)
+    this._attached.cy.off('select unselect', this._refresh)
+    this._attached = null
+    this._refresh = null
   }
 
   /**

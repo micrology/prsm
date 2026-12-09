@@ -85,7 +85,7 @@ class App {
     this.store = new MapStore()
     this.cy = this.createGraph()
     bindSelectionStatus(this.cy, statusMsg)
-    bindClipboard(
+    this.unbindClipboard = bindClipboard(
       this.cy,
       this.store,
       alertMsg,
@@ -231,9 +231,24 @@ class App {
       minZoom: 0.02,
       maxZoom: 8,
     })
-    bindGraph(cy, this.store)
+    this.unbindGraph = bindGraph(cy, this.store)
     this.regionBinding = bindRegions(cy, this.store, (message) => alertMsg(message, 'error'))
     return cy
+  }
+
+  /**
+   * Tear down long-lived map bindings (for tests or future multi-map shells).
+   * @returns {void}
+   */
+  destroy() {
+    this.unbindClipboard?.()
+    this.unbindGraph?.()
+    this.regionBinding?.destroy()
+    this.styleEditor?.detach()
+    this.palette?.destroy()
+    this.magnifier?.destroy()
+    this.drawing?.destroy()
+    this.editor?.destroy()
   }
 
   /**

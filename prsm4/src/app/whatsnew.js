@@ -1,5 +1,6 @@
 import { major, minor, valid } from 'semver'
 import { elem } from '../shared/utils.js'
+import { sanitizeHtml } from '../shared/sanitize-html.js'
 
 const SEEN_KEY = 'prsm4SeenWhatsNew'
 
@@ -35,7 +36,7 @@ export async function showWhatsNew(version) {
   const html = await response.text()
   const dialog = elem('whatsnew')
   elem('whatsnewversion').textContent = `Version ${version}`
-  elem('whatsnewlist').innerHTML = html
+  elem('whatsnewlist').innerHTML = sanitizeHtml(html)
   let pressedOutside = false
   const outside = (event) => {
     const rect = dialog.getBoundingClientRect()

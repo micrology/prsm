@@ -57,9 +57,26 @@ export class Palette {
     for (const [kind, k] of Object.entries(KINDS)) {
       listen(k.selectAll, 'click', () => this.selectAll(kind))
     }
-    store.doc.on('afterTransaction', (tr) => this.onChange(tr))
-    cy.on('select unselect', () => this.markUsed())
+    this.onDocChange = (tr) => this.onChange(tr)
+    this.onSelectionChange = () => this.markUsed()
+    store.doc.on('afterTransaction', this.onDocChange)
+    cy.on('select unselect', this.onSelectionChange)
     this.refresh()
+  }
+
+  /**
+   * Disconnect observers and destroy mini graphs.
+   * @returns {void}
+   */
+  destroy() {
+    this.store.doc.off('afterTransaction', this.onDocChange)
+    this.cy.off('select unselect', this.onSelectionChange)
+    for (const swatch of this.swatches) {
+      swatch.observer?.disconnect()
+      swatch.graph?.destroy()
+    }
+    this.swatches = []
+    this.menu?.remove()
   }
 
   /**
@@ -96,8 +113,9 @@ export class Palette {
           }
         })
       }
-      this.swatches.push({ kind, styleId, div, graph })
-      new ResizeObserver(() => this.redraw(graph, kind)).observe(div)
+      const observer = new ResizeObserver(() => this.redraw(graph, kind))
+      observer.observe(div)
+      this.swatches.push({ kind, styleId, div, graph, observer })
     }
   }
 

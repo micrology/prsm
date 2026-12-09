@@ -29,34 +29,49 @@ export class Magnifier {
     this.lens.className = 'magnifier4'
     this.lens.hidden = true
     document.body.append(this.lens)
-    this.container.addEventListener('pointermove', (event) => this.move(event))
-    this.container.addEventListener('pointerleave', () => this.close())
-    window.addEventListener(
-      'keydown',
-      (event) => {
-        if (event.key === 'Control' && !event.shiftKey && !this.releaseBoxSelection) {
-          this.releaseBoxSelection = suspendBoxSelection(cy)
-        }
-      },
-      true
-    )
-    window.addEventListener(
-      'keyup',
-      (event) => {
-        if (event.key === 'Control') {
-          this.releaseBoxSelection?.()
-          this.releaseBoxSelection = null
-          this.close()
-        }
-      },
-      true
-    )
-    window.addEventListener('blur', () => {
+    this.onPointerMove = (event) => this.move(event)
+    this.onPointerLeave = () => this.close()
+    this.onKeyDown = (event) => {
+      if (event.key === 'Control' && !event.shiftKey && !this.releaseBoxSelection) {
+        this.releaseBoxSelection = suspendBoxSelection(cy)
+      }
+    }
+    this.onKeyUp = (event) => {
+      if (event.key === 'Control') {
+        this.releaseBoxSelection?.()
+        this.releaseBoxSelection = null
+        this.close()
+      }
+    }
+    this.onBlur = () => {
       this.releaseBoxSelection?.()
       this.releaseBoxSelection = null
       this.close()
-    })
-    cy.on('add remove data position style select unselect', () => (this.dirty = true))
+    }
+    this.onGraphChange = () => {
+      this.dirty = true
+    }
+    this.container.addEventListener('pointermove', this.onPointerMove)
+    this.container.addEventListener('pointerleave', this.onPointerLeave)
+    window.addEventListener('keydown', this.onKeyDown, true)
+    window.addEventListener('keyup', this.onKeyUp, true)
+    window.addEventListener('blur', this.onBlur)
+    cy.on('add remove data position style select unselect', this.onGraphChange)
+  }
+
+  /**
+   * Remove listeners and the lens element.
+   * @returns {void}
+   */
+  destroy() {
+    this.close()
+    this.container.removeEventListener('pointermove', this.onPointerMove)
+    this.container.removeEventListener('pointerleave', this.onPointerLeave)
+    window.removeEventListener('keydown', this.onKeyDown, true)
+    window.removeEventListener('keyup', this.onKeyUp, true)
+    window.removeEventListener('blur', this.onBlur)
+    this.cy.off('add remove data position style select unselect', this.onGraphChange)
+    this.lens.remove()
   }
 
   /**
