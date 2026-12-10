@@ -37,15 +37,39 @@ export function regionBounds(records) {
 }
 
 /**
+ * Find the surviving factor members of a Collection.
+ * @param {object} record Collection record.
+ * @param {object} nodes Shared factor map.
+ * @returns {string[]} Existing factor IDs.
+ */
+export function collectionMembers(record, nodes) {
+  return record.memberIds.filter((id) => nodes.has(id) && !nodes.get(id).cluster)
+}
+
+/**
+ * Check whether any Collection currently has factors.
+ * @param {object} regions Shared drawing map.
+ * @param {object} nodes Shared factor map.
+ * @returns {boolean} Whether a Collection has a surviving member.
+ */
+export function hasCollections(regions, nodes) {
+  return [...regions.values()].some(
+    (rec) => rec.kind === 'collection' && collectionMembers(rec, nodes).length > 0
+  )
+}
+
+/**
  * Validate file records and group membership before replacing a map.
  * @param {Array<object>} records File records, including ids.
  * @param {Iterable<string>} occupied Factor and link ids.
+ * @param {Iterable<string>} factors Factor ids.
  * @returns {void}
  * @throws {Error} If records or group memberships are invalid.
  */
-export function validateRegions(records, occupied = []) {
+export function validateRegions(records, occupied = [], factors = []) {
   if (!Array.isArray(records)) throw new Error('Invalid drawing objects')
   const ids = new Set(occupied)
+  const factorIds = new Set(factors)
   const byId = new Map()
   for (const rec of records) {
     if (
@@ -54,7 +78,7 @@ export function validateRegions(records, occupied = []) {
       typeof rec.id !== 'string' ||
       !rec.id ||
       ids.has(rec.id) ||
-      !['rect', 'ellipse', 'line', 'text', 'image', 'group'].includes(rec.kind) ||
+      !['rect', 'ellipse', 'line', 'text', 'image', 'group', 'collection'].includes(rec.kind) ||
       !Number.isFinite(rec.x) ||
       !Number.isFinite(rec.y)
     ) {
@@ -83,10 +107,21 @@ export function validateRegions(records, occupied = []) {
       throw new Error('Invalid drawing group')
     }
     for (const id of rec.memberIds) {
-      if (!byId.has(id) || byId.get(id).kind === 'group' || grouped.has(id)) {
+      if (!byId.has(id) || ['group', 'collection'].includes(byId.get(id).kind) || grouped.has(id)) {
         throw new Error('Invalid drawing group membership')
       }
       grouped.add(id)
+    }
+  }
+  for (const rec of records) {
+    if (rec.kind !== 'collection') continue
+    if (
+      !Array.isArray(rec.memberIds) ||
+      !rec.memberIds.length ||
+      new Set(rec.memberIds).size !== rec.memberIds.length ||
+      rec.memberIds.some((id) => !factorIds.has(id))
+    ) {
+      throw new Error('Invalid Collection membership')
     }
   }
 }

@@ -76,6 +76,7 @@ function placeMembers(cy, hiddenIn) {
         n.toggleClass('expanded', !c)
       }
       const parent = !collapsed && cid && cy.getElementById(cid).nonempty() ? cid : null
+      if (!parent && n.parent().hasClass('region-collection')) return
       if ((n.data('parent') ?? null) !== parent) n.move({ parent })
     })
 }

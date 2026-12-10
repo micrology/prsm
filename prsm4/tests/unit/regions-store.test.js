@@ -3,6 +3,49 @@ import assert from 'node:assert/strict'
 import { MapStore } from '../../src/graph/store.js'
 import { createDefaultMap } from '../../src/graph/defaults.js'
 import { readMapFile, writeMapFile } from '../../src/app/map-file.js'
+import { clusterBy, clusterByLouvain } from '../../src/graph/cluster.js'
+
+test('Collections round-trip and deleting the last member is undone with the factor', () => {
+  const store = new MapStore()
+  store.loadFile(createDefaultMap())
+  const a = store.addNode({ x: 0, y: 0 })
+  const b = store.addNode({ x: 50, y: 0 })
+  const id = store.addRegion({ kind: 'collection', x: 25, y: 0, memberIds: [a, b] })
+  assert.deepEqual(readMapFile(writeMapFile(store)).file.regions[0].memberIds, [a, b])
+  store.undoManager.stopCapturing()
+  store.remove([a])
+  assert.deepEqual(store.regions.get(id).memberIds, [b])
+  store.undoManager.stopCapturing()
+  store.remove([b])
+  assert.equal(store.regions.has(id), false)
+  store.undo()
+  assert.equal(store.nodes.has(b), true)
+  assert.deepEqual(store.regions.get(id).memberIds, [b])
+  store.undo()
+  assert.deepEqual(store.regions.get(id).memberIds, [a, b])
+  store.doc.destroy()
+})
+
+test('Collections reject invalid members, overlapping membership and clustering', () => {
+  const store = new MapStore()
+  store.loadFile(createDefaultMap())
+  const a = store.addNode({ x: 0, y: 0 })
+  const rec = { kind: 'collection', x: 0, y: 0, memberIds: [a] }
+  assert.throws(() => store.addRegion({ ...rec, memberIds: [] }), /No factors in the Collection/)
+  assert.throws(() => store.addRegion({ ...rec, memberIds: ['missing'] }), /membership/)
+  const id = store.addRegion(rec)
+  assert.throws(() => store.addRegion(rec), /already in a Collection/)
+  assert.throws(() => clusterBy(store, 'style'), /Collections/)
+  assert.throws(() => clusterByLouvain(store), /Collections/)
+  const file = store.toFile()
+  file.regions[0].memberIds = ['missing']
+  assert.throws(() => readMapFile(JSON.stringify(file)), /Collection membership/)
+  assert.throws(() => store.loadFile(file), /Collection membership/)
+  store.removeRegions([id])
+  store.setSetting('cluster', 'style')
+  assert.throws(() => store.addRegion(rec), /clustering/)
+  store.doc.destroy()
+})
 
 test('regions round-trip with the map and are cleared when loading an older file', () => {
   const store = new MapStore()

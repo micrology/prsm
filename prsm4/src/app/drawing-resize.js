@@ -117,7 +117,13 @@ export class DrawingResize {
   /** Position handles over the current selection. */
   render() {
     const nodes = this.cy.nodes('.region:selected')
-    if (!this.drawing.active || this.drawing.tool || !nodes.length || this.drawing.readOnly()) {
+    if (
+      !this.drawing.active ||
+      this.drawing.tool ||
+      !nodes.length ||
+      this.drawing.readOnly() ||
+      nodes.some((node) => this.store.regions.get(node.id())?.kind === 'collection')
+    ) {
       this.overlay.hidden = true
       return
     }
@@ -146,7 +152,13 @@ export class DrawingResize {
   /** Capture all selected records and members before a resize. @param {string} direction Handle. */
   start(direction) {
     const nodes = this.cy.nodes('.region:selected')
-    if (!this.drawing.active || this.drawing.tool || this.drawing.readOnly() || !nodes.length) {
+    if (
+      !this.drawing.active ||
+      this.drawing.tool ||
+      this.drawing.readOnly() ||
+      !nodes.length ||
+      nodes.some((node) => this.store.regions.get(node.id())?.kind === 'collection')
+    ) {
       return
     }
     const ids = new Set(nodes.map((node) => node.id()))

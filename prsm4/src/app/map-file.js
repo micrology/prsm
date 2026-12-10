@@ -66,7 +66,11 @@ function validateFile(file) {
     }
     edgeIds.add(edge.id)
   }
-  validateRegions(file.regions === undefined ? [] : file.regions, [...ids, ...edgeIds])
+  validateRegions(
+    file.regions === undefined ? [] : file.regions,
+    [...ids, ...edgeIds],
+    file.nodes.filter((node) => !node.cluster).map((node) => node.id)
+  )
   for (const style of Object.values(file.styles)) {
     if (!isObject(style) || !['node', 'edge'].includes(style.kind) || !isObject(style.css)) {
       throw new Error('Invalid map style')
@@ -172,7 +176,8 @@ export function readMapFile(text) {
   convertBackground(file, warnings)
   validateRegions(
     file.regions ?? [],
-    [...file.nodes, ...file.edges].map((record) => record.id)
+    [...file.nodes, ...file.edges].map((record) => record.id),
+    file.nodes.filter((node) => !node.cluster).map((node) => node.id)
   )
   return { file: normalizeMapShapes(file), warnings }
 }

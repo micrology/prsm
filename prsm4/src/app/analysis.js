@@ -12,6 +12,7 @@ Provides map analysis and clustering controls.
 
 import { clusterBy, clusterByLouvain } from '../graph/cluster.js'
 import { applyCurves } from '../graph/graph.js'
+import { hasCollections } from '../graph/regions-model.js'
 import { computeStats } from '../graph/stats.js'
 import { alertMsg, elem, listen, statusMsg } from '../shared/utils.js'
 import { PathSearchLimitError, pathsBetween, reachable } from './analysis-graph.js'
@@ -150,6 +151,11 @@ export class Analysis {
    * @returns {void}
    */
   cluster(mode) {
+    if (mode !== 'none' && hasCollections(this.store.regions, this.store.nodes)) {
+      statusMsg('Delete Collections before clustering factors')
+      this.showSettings()
+      return
+    }
     const count = mode === 'louvain' ? clusterByLouvain(this.store) : clusterBy(this.store, mode)
     if (count < 0) {
       alertMsg('There are no links to analyse', 'warn')

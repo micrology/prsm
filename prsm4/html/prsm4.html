@@ -614,6 +614,27 @@
               </button>
               <button
                 type="button"
+                data-drawing-tool="collection"
+                aria-pressed="false"
+                aria-label="Collection"
+                title="Collection"
+              >
+                <svg aria-hidden="true" viewBox="0 0 16 16">
+                  <rect
+                    x="1"
+                    y="1"
+                    width="14"
+                    height="14"
+                    rx="2"
+                    fill="#fff"
+                    stroke="#000"
+                    stroke-width="2"
+                  />
+                  <path fill="#000" d="M3 3h4v3H3zm6 1h3v4H9zM5 9h5v3H5z" />
+                </svg>
+              </button>
+              <button
+                type="button"
                 data-drawing-tool="ellipse"
                 aria-pressed="false"
                 aria-label="Ellipse"
@@ -694,7 +715,7 @@
             aria-label="Drawing options"
             hidden
           >
-            <div class="drawing-option" data-kinds="line rect ellipse">
+            <div class="drawing-option" data-kinds="line rect collection ellipse">
               <label id="drawing-width-label" for="drawing-width">Border width</label>
               <input id="drawing-width" type="number" min="0" max="50" step="1" value="2" />
             </div>
@@ -702,11 +723,11 @@
               <label for="drawing-font-size">Font size</label>
               <input id="drawing-font-size" type="number" min="5" step="1" value="32" required />
             </div>
-            <div class="drawing-option" data-kinds="line rect ellipse text">
+            <div class="drawing-option" data-kinds="line rect collection ellipse text">
               <span id="drawing-stroke-label">Colour</span>
               <span id="drawing-stroke"></span>
             </div>
-            <div class="drawing-option" data-kinds="rect ellipse">
+            <div class="drawing-option" data-kinds="rect collection ellipse">
               <span id="drawing-fill-label">Fill colour</span>
               <span id="drawing-fill"></span>
             </div>
@@ -718,7 +739,7 @@
               <label for="drawing-axis">Vert/Horiz?</label>
               <input id="drawing-axis" type="checkbox" />
             </div>
-            <div class="drawing-option" data-kinds="rect">
+            <div class="drawing-option" data-kinds="rect collection">
               <label for="drawing-rounded">Rounded?</label>
               <input id="drawing-rounded" type="checkbox" />
             </div>
@@ -726,7 +747,7 @@
               <label for="drawing-circle">Circle?</label>
               <input id="drawing-circle" type="checkbox" />
             </div>
-            <small data-kinds="rect ellipse">White fill is transparent.</small>
+            <small data-kinds="rect collection ellipse">White fill is transparent.</small>
           </div>
           <input id="drawing-image" type="file" accept="image/png,image/jpeg,image/gif" hidden />
         </div>

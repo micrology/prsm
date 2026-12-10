@@ -29,6 +29,37 @@ const INITIAL_OPTIONS = {
 }
 
 /**
+ * Find factors whose shape bounds overlap a dragged Collection rectangle.
+ * @param {object} cy Displayed graph.
+ * @param {import('../graph/store.js').MapStore} store Shared map.
+ * @param {object} record Dragged rectangle.
+ * @returns {string[]} Factor IDs.
+ */
+function collectionMembers(cy, store, record) {
+  const bounds = {
+    x1: record.x - record.width / 2,
+    x2: record.x + record.width / 2,
+    y1: record.y - record.height / 2,
+    y2: record.y + record.height / 2,
+  }
+  return cy
+    .nodes()
+    .not('.region')
+    .filter((node) => {
+      if (!store.nodes.has(node.id()) || node.data('cluster') || !node.visible()) return false
+      const box = node.boundingBox({
+        includeLabels: false,
+        includeOverlays: false,
+        includeUnderlays: false,
+      })
+      return (
+        box.x1 <= bounds.x2 && box.x2 >= bounds.x1 && box.y1 <= bounds.y2 && box.y2 >= bounds.y1
+      )
+    })
+    .map((node) => node.id())
+}
+
+/**
  * Draw and edit shared background regions.
  */
 export class DrawingMode {
@@ -87,6 +118,14 @@ export class DrawingMode {
     this.cy.on('tap', (event) => this.placeText(event))
     this.cy.on('tapdrag', (event) => this.previewGesture(event))
     this.cy.on('tapend', (event) => this.finishGesture(event))
+    this.cy.on('select', 'node.region', (event) => {
+      if (!this.active) return
+      if (event.target.hasClass('region-collection')) {
+        this.cy.nodes('.region:selected').not(event.target).unselect()
+      } else {
+        this.cy.nodes('.region-collection:selected').unselect()
+      }
+    })
     this.cy.on('select unselect remove', 'node.region', () => this.showSelectedOptions())
     this.store.regions.observe((event) => {
       if (this.selectedIds().some((id) => event.keysChanged.has(id))) this.showSelectedOptions()
@@ -187,6 +226,16 @@ export class DrawingMode {
    * @returns {void}
    */
   setTool(tool) {
+    if (tool === 'collection') {
+      const cluster = this.store.meta.get('settings')?.cluster
+      if (
+        (cluster && cluster !== 'none') ||
+        [...this.store.nodes.values()].some((n) => n.cluster || n.inCluster)
+      ) {
+        statusMsg('Remove clustering before creating a Collection')
+        return
+      }
+    }
     this.resize.cancel()
     this.cancelCreation()
     this.tool = this.tool === tool ? '' : tool
@@ -222,6 +271,10 @@ export class DrawingMode {
     if (action === 'redo') return this.store.redo()
     if (action === 'delete') return this.store.removeRegions(ids)
     if (action !== 'group') return
+    if (ids.some((id) => this.store.regions.get(id)?.kind === 'collection')) {
+      statusMsg('Collections cannot be grouped')
+      return
+    }
     try {
       if (ids.length === 1 && this.store.regions.get(ids[0])?.kind === 'group') {
         this.store.ungroupRegion(ids[0])
@@ -311,7 +364,16 @@ export class DrawingMode {
     this.preview = null
     this.cy.userPanningEnabled(this.previousPanning)
     if (!record || !this.active || this.readOnly()) return
-    const id = this.store.addRegion(record)
+    if (record.kind === 'collection') {
+      record.memberIds = collectionMembers(this.cy, this.store, record)
+    }
+    let id
+    try {
+      id = this.store.addRegion(record)
+    } catch (error) {
+      queueMicrotask(() => statusMsg(error.message))
+      return
+    }
     this.setTool('')
     queueMicrotask(() => {
       if (!this.active) return
@@ -399,8 +461,9 @@ export class DrawingMode {
       this.options.strokeWidth = 1
       width.value = 1
     }
-    elem('drawing-stroke-label').textContent =
-      kind === 'rect' || kind === 'ellipse' ? 'Border colour' : 'Colour'
+    elem('drawing-stroke-label').textContent = ['rect', 'collection', 'ellipse'].includes(kind)
+      ? 'Border colour'
+      : 'Colour'
     if (rec && !this.tool) this.loadSelectedOptions(rec)
     this.positionOptions()
   }
@@ -421,7 +484,7 @@ export class DrawingMode {
       if (input.type === 'checkbox') input.checked = value
       else input.value = value
     }
-    if (rec.kind === 'rect') {
+    if (['rect', 'collection'].includes(rec.kind)) {
       this.options.rounded = Boolean(rec.cornerRadius)
       elem('drawing-rounded').checked = this.options.rounded
     }
@@ -477,12 +540,13 @@ export class DrawingMode {
     if (!rec) return
     let patch
     if (key === 'stroke' && rec.kind === 'text') patch = { fill: value }
-    else if (key === 'fill' && ['rect', 'ellipse'].includes(rec.kind)) {
+    else if (key === 'fill' && ['rect', 'collection', 'ellipse'].includes(rec.kind)) {
       patch = { fill: regionFill(value) }
-    } else if (key === 'rounded' && rec.kind === 'rect') patch = { cornerRadius: value ? 10 : 0 }
-    else if (
+    } else if (key === 'rounded' && ['rect', 'collection'].includes(rec.kind)) {
+      patch = { cornerRadius: value ? 10 : 0 }
+    } else if (
       ['stroke', 'strokeWidth'].includes(key) &&
-      ['rect', 'ellipse', 'line'].includes(rec.kind)
+      ['rect', 'collection', 'ellipse', 'line'].includes(rec.kind)
     ) {
       patch = { [key]: value }
     } else if (['strokeDashed', 'axisLocked'].includes(key) && rec.kind === 'line') {
@@ -649,6 +713,11 @@ export class DrawingMode {
     } else if (event.key === 'Escape') {
       this.setTool('')
     } else if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) {
+      if (this.selectedIds().some((id) => this.store.regions.get(id)?.kind === 'collection')) {
+        event.preventDefault()
+        statusMsg('Collections cannot be moved')
+        return
+      }
       const delta = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[
         event.key
       ]

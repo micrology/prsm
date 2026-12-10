@@ -231,7 +231,12 @@ class App {
       maxZoom: 8,
     })
     this.unbindGraph = bindGraph(cy, this.store)
-    this.regionBinding = bindRegions(cy, this.store, (message) => alertMsg(message, 'error'))
+    this.regionBinding = bindRegions(
+      cy,
+      this.store,
+      (message) => alertMsg(message, 'error'),
+      statusMsg
+    )
     return cy
   }
 

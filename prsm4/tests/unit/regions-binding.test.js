@@ -8,6 +8,203 @@ import { bindGraph } from '../../src/graph/binding.js'
 import { createDefaultMap } from '../../src/graph/defaults.js'
 import { DrawingResize } from '../../src/app/drawing-resize.js'
 import { DrawingMode } from '../../src/app/drawing-mode.js'
+import { bindSelectionStatus } from '../../src/app/selection-status.js'
+import { hasCollections } from '../../src/graph/regions-model.js'
+
+test('Collection parent deletion preserves factors and links, including undo and redo', () => {
+  const store = new MapStore()
+  const cy = cytoscape({ headless: true, styleEnabled: true })
+  const unbindGraph = bindGraph(cy, store)
+  const binding = bindRegions(cy, store, (message) => assert.fail(message))
+  const a = store.addNode({ x: 0, y: 0 })
+  const b = store.addNode({ x: 100, y: 0 })
+  const edge = store.addEdge({ source: a, target: b })
+  const id = store.addRegion({ kind: 'collection', x: 50, y: 0, memberIds: [a, b] })
+  assert.equal(cy.getElementById(a).parent().id(), id)
+  assert.equal(cy.getElementById(b).parent().id(), id)
+  binding.setDrawingMode(true)
+  assert.equal(cy.getElementById(id).grabbable(), false)
+  store.removeRegions([id])
+  assert.equal(cy.getElementById(a).parent().empty(), true)
+  assert.equal(cy.getElementById(edge).nonempty(), true)
+  store.undo()
+  assert.equal(cy.getElementById(a).parent().id(), id)
+  assert.equal(cy.getElementById(edge).nonempty(), true)
+  store.redo()
+  assert.equal(cy.getElementById(a).parent().empty(), true)
+  assert.equal(cy.getElementById(edge).nonempty(), true)
+  binding.destroy()
+  unbindGraph()
+  cy.destroy()
+  store.doc.destroy()
+})
+
+test('concurrent Collection membership converges without discarding either Collection', async () => {
+  const store = new MapStore()
+  const cy = cytoscape({ headless: true, styleEnabled: true })
+  const unbindGraph = bindGraph(cy, store)
+  const warnings = []
+  const binding = bindRegions(
+    cy,
+    store,
+    (message) => assert.fail(message),
+    (message) => warnings.push(message)
+  )
+  const a = store.addNode({ x: 0, y: 0 })
+  const record = { kind: 'collection', x: 0, y: 0, memberIds: [a] }
+  store.transact(() => {
+    store.regions.set('z', record)
+    store.regions.set('a', record)
+  })
+  assert.equal(cy.getElementById(a).parent().id(), 'a')
+  assert.equal(store.regions.size, 2)
+  await Promise.resolve()
+  assert.match(warnings[0], /conflict/i)
+  store.removeRegions(['a'])
+  assert.equal(cy.getElementById(a).parent().id(), 'z')
+  binding.destroy()
+  unbindGraph()
+  cy.destroy()
+  store.doc.destroy()
+})
+
+test('independent Collection creations converge on both collaborators', async () => {
+  const first = new MapStore()
+  const second = new MapStore()
+  const node = first.addNode({ x: 0, y: 0 })
+  Y.applyUpdate(second.doc, Y.encodeStateAsUpdate(first.doc))
+  const record = { kind: 'collection', x: 0, y: 0, memberIds: [node] }
+  const a = first.addRegion(record)
+  const b = second.addRegion(record)
+  const firstCy = cytoscape({ headless: true, styleEnabled: true })
+  const secondCy = cytoscape({ headless: true, styleEnabled: true })
+  const graphA = bindGraph(firstCy, first)
+  const graphB = bindGraph(secondCy, second)
+  const warnings = []
+  const bindingA = bindRegions(firstCy, first, assert.fail, (message) => warnings.push(message))
+  const bindingB = bindRegions(secondCy, second, assert.fail, (message) => warnings.push(message))
+  Y.applyUpdate(first.doc, Y.encodeStateAsUpdate(second.doc))
+  Y.applyUpdate(second.doc, Y.encodeStateAsUpdate(first.doc))
+  await Promise.resolve()
+  assert.equal(firstCy.getElementById(node).parent().id(), [a, b].sort()[0])
+  assert.equal(secondCy.getElementById(node).parent().id(), [a, b].sort()[0])
+  assert.equal(first.regions.size, 2)
+  assert.equal(second.regions.size, 2)
+  assert.equal(warnings.length, 2)
+  bindingA.destroy()
+  bindingB.destroy()
+  graphA()
+  graphB()
+  firstCy.destroy()
+  secondCy.destroy()
+  first.doc.destroy()
+  second.doc.destroy()
+})
+
+test('a concurrent factor deletion hides an empty Collection and undo restores it', () => {
+  const first = new MapStore()
+  const second = new MapStore()
+  const factor = first.addNode({ x: 0, y: 0 })
+  Y.applyUpdate(second.doc, Y.encodeStateAsUpdate(first.doc))
+  const firstCy = cytoscape({ headless: true, styleEnabled: true })
+  const secondCy = cytoscape({ headless: true, styleEnabled: true })
+  const graphA = bindGraph(firstCy, first)
+  const graphB = bindGraph(secondCy, second)
+  const bindingA = bindRegions(firstCy, first, assert.fail)
+  const bindingB = bindRegions(secondCy, second, assert.fail)
+  const collection = first.addRegion({ kind: 'collection', x: 0, y: 0, memberIds: [factor] })
+  second.remove([factor])
+  Y.applyUpdate(first.doc, Y.encodeStateAsUpdate(second.doc))
+  Y.applyUpdate(second.doc, Y.encodeStateAsUpdate(first.doc))
+  for (const [store, cy] of [
+    [first, firstCy],
+    [second, secondCy],
+  ]) {
+    assert.equal(cy.getElementById(collection).empty(), true)
+    assert.equal(hasCollections(store.regions, store.nodes), false)
+    assert.deepEqual(store.toFile().regions, [])
+  }
+  second.undo()
+  Y.applyUpdate(first.doc, Y.encodeStateAsUpdate(second.doc))
+  for (const cy of [firstCy, secondCy]) {
+    assert.equal(cy.getElementById(factor).parent().id(), collection)
+  }
+  bindingA.destroy()
+  bindingB.destroy()
+  graphA()
+  graphB()
+  firstCy.destroy()
+  secondCy.destroy()
+  first.doc.destroy()
+  second.doc.destroy()
+})
+
+test('an empty Collection gesture keeps its warning after the preview is removed', async () => {
+  const store = new MapStore()
+  const cy = cytoscape({ headless: true, styleEnabled: true })
+  const status = {}
+  const previousDocument = globalThis.document
+  globalThis.document = { getElementById: () => status }
+  try {
+    bindSelectionStatus(cy, (message) => (status.textContent = message))
+    const preview = cy.add({ group: 'nodes', data: { id: 'preview' }, classes: 'region' })
+    const drawing = Object.assign(Object.create(DrawingMode.prototype), {
+      cy,
+      store,
+      preview,
+      active: true,
+      start: { x: 0, y: 0 },
+      tool: 'collection',
+      options: { fill: '#b8d8ef', stroke: '#000000', strokeWidth: 2 },
+      previousPanning: true,
+      readOnly: () => false,
+    })
+    drawing.finishGesture({ position: { x: 50, y: 50 } })
+    await Promise.resolve()
+    assert.equal(status.textContent, 'No factors in the Collection')
+    assert.equal(store.regions.size, 0)
+  } finally {
+    if (previousDocument === undefined) delete globalThis.document
+    else globalThis.document = previousDocument
+    cy.destroy()
+    store.doc.destroy()
+  }
+})
+
+test('Collection gestures include an empty corner of an elliptical factor bounds', async () => {
+  const store = new MapStore()
+  const cy = cytoscape({ headless: true, styleEnabled: true })
+  const a = store.addNode({ x: 100, y: 100 })
+  const b = store.addNode({ x: 220, y: 100 })
+  cy.add([
+    {
+      data: { id: a },
+      position: { x: 100, y: 100 },
+    },
+    {
+      data: { id: b },
+      position: { x: 220, y: 100 },
+    },
+  ])
+  cy.getElementById(a).style({ shape: 'ellipse', width: 100, height: 100 })
+  cy.getElementById(b).style({ shape: 'ellipse', width: 20, height: 20 })
+  const drawing = Object.assign(Object.create(DrawingMode.prototype), {
+    cy,
+    store,
+    active: true,
+    start: { x: 148, y: 148 },
+    tool: 'collection',
+    options: { fill: '#b8d8ef', stroke: '#000000', strokeWidth: 2 },
+    previousPanning: true,
+    readOnly: () => false,
+    setTool: () => {},
+  })
+  drawing.finishGesture({ position: { x: 152, y: 152 } })
+  await Promise.resolve()
+  assert.deepEqual([...store.regions.values()][0].memberIds, [a])
+  cy.destroy()
+  store.doc.destroy()
+})
 
 test('different unrounded shapes do not share an incorrect renderer texture key', () => {
   const store = new MapStore()

@@ -12,7 +12,7 @@ import { regionFill } from './regions-model.js'
 
 /**
  * Make a region from two model-coordinate pointer positions.
- * @param {'rect'|'ellipse'|'line'} kind Drawing tool.
+ * @param {'rect'|'collection'|'ellipse'|'line'} kind Drawing tool.
  * @param {{x:number,y:number}} start Pointer down position.
  * @param {{x:number,y:number}} end Pointer release position.
  * @param {object} options Current tool options.
@@ -60,7 +60,7 @@ export function regionFromDrag(kind, start, end, options, zIndex) {
   return {
     ...common,
     fill: regionFill(options.fill),
-    ...(kind === 'rect' ? { cornerRadius: options.rounded ? 10 : 0 } : {}),
+    ...(['rect', 'collection'].includes(kind) ? { cornerRadius: options.rounded ? 10 : 0 } : {}),
   }
 }
 

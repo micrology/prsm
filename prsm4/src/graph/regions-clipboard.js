@@ -24,6 +24,7 @@ export function copyRegions(store, selected) {
   for (const id of selected) {
     const region = store.regions.get(id)
     if (!region) throw new Error('Drawing object no longer exists')
+    if (region.kind === 'collection') throw new Error('Collections cannot be copied')
     if (region.kind === 'group') region.memberIds.forEach((member) => ids.add(member))
   }
   if (!ids.size) throw new Error('Select drawing objects to copy')

@@ -21,9 +21,21 @@ is worked out by clusterview.js and is never stored.
 **************************************************************************************** */
 
 import { jLouvain } from './louvain.js'
+import { hasCollections } from './regions-model.js'
 
 const MIN_CLUSTER_SIZE = 2
 export const CLUSTER_STYLE = 'clusterNode'
+
+/**
+ * Prevent clustering while a Collection exists.
+ * @param {MapStore} store Shared map.
+ * @returns {void}
+ */
+function requireNoCollections(store) {
+  if (hasCollections(store.regions, store.nodes)) {
+    throw new Error('Delete Collections before clustering factors')
+  }
+}
 
 /**
  * Resolve a factor's style from base, selected style and overrides.
@@ -184,6 +196,7 @@ function addCluster(store, id, group, mode) {
  * @returns {number} the number of clusters made
  */
 export function clusterBy(store, mode, options = {}) {
+  if (mode !== 'none') requireNoCollections(store)
   let made = 0
   store.transact((transaction) => {
     releaseAll(store)
@@ -231,6 +244,7 @@ function mostFrequent(values) {
  * @returns {number} the number of clusters made, or -1 if the map has no links to analyse
  */
 export function clusterByLouvain(store) {
+  requireNoCollections(store)
   const ids = plainNodes(store).map(([id]) => id)
   const edges = [...store.edges.values()]
     .filter((e) => store.nodes.has(e.source) && store.nodes.has(e.target))

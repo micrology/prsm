@@ -16,7 +16,7 @@ written here; the Cytoscape graph is only ever updated from this store (see bind
 apart from node positions while a node is being dragged.
 **************************************************************************************** */
 import * as Y from 'yjs'
-import { regionBounds, validateRegions } from './regions-model.js'
+import { collectionMembers, regionBounds, validateRegions } from './regions-model.js'
 
 export const LOCAL = 'local'
 const LOAD = 'load'
@@ -74,7 +74,8 @@ export class MapStore {
   loadFile(file, { replaceHistory = false } = {}) {
     validateRegions(
       file.regions === undefined ? [] : file.regions,
-      [...file.nodes, ...file.edges].map((rec) => rec.id)
+      [...file.nodes, ...file.edges].map((rec) => rec.id),
+      file.nodes.filter((rec) => !rec.cluster).map((rec) => rec.id)
     )
     this.transact(() => {
       for (const m of [this.nodes, this.edges, this.styles, this.regions]) m.clear()
@@ -106,7 +107,12 @@ export class MapStore {
       styles: Object.fromEntries(this.styles.entries()),
       nodes: toRecords(this.nodes),
       edges: toRecords(this.edges),
-      regions: toRecords(this.regions),
+      regions: toRecords(this.regions).flatMap((record) => {
+        if (record.kind !== 'collection') return [record]
+        // Keep unresolved shared claims for undo or late synchronization, but not in saved files.
+        const memberIds = collectionMembers(record, this.nodes)
+        return memberIds.length ? [{ ...record, memberIds }] : []
+      }),
     }
   }
 
@@ -136,6 +142,31 @@ export class MapStore {
    * @returns {string} New region id.
    */
   addRegion(rec) {
+    if (rec.kind === 'collection') {
+      const clusterMode = this.meta.get('settings')?.cluster
+      if (
+        (clusterMode && clusterMode !== 'none') ||
+        [...this.nodes.values()].some((n) => n.cluster || n.inCluster)
+      ) {
+        throw new Error('Remove clustering before creating a Collection')
+      }
+      if (!Array.isArray(rec.memberIds)) throw new Error('Invalid Collection membership')
+      if (!rec.memberIds.length) throw new Error('No factors in the Collection')
+      const used = new Set(
+        [...this.regions.values()].flatMap((region) =>
+          region.kind === 'collection' ? region.memberIds : []
+        )
+      )
+      if (rec.memberIds.some((id) => used.has(id))) {
+        throw new Error('A factor is already in a Collection')
+      }
+      if (
+        new Set(rec.memberIds).size !== rec.memberIds.length ||
+        rec.memberIds.some((id) => !this.nodes.has(id) || this.nodes.get(id).cluster)
+      ) {
+        throw new Error('Invalid Collection membership')
+      }
+    }
     const id = crypto.randomUUID()
     const now = this.stamp()
     this.undoManager.stopCapturing()
@@ -162,6 +193,9 @@ export class MapStore {
    * @returns {void}
    */
   moveRegions(positions) {
+    if (Object.keys(positions).some((id) => this.regions.get(id)?.kind === 'collection')) {
+      throw new Error('Collections cannot be moved')
+    }
     const shifts = new Map()
     for (const [id, pos] of Object.entries(positions)) {
       const rec = this.regions.get(id)
@@ -204,6 +238,9 @@ export class MapStore {
   resizeRegions(patches) {
     for (const id of Object.keys(patches)) {
       if (!this.regions.has(id)) throw new Error('Drawing object no longer exists')
+      if (this.regions.get(id).kind === 'collection') {
+        throw new Error('Collections cannot be resized')
+      }
     }
     this.undoManager.stopCapturing()
     this.transact(() => {
@@ -260,7 +297,10 @@ export class MapStore {
     if (
       members.length < 2 ||
       members.some(
-        (id) => !this.regions.has(id) || grouped.has(id) || this.regions.get(id).kind === 'group'
+        (id) =>
+          !this.regions.has(id) ||
+          grouped.has(id) ||
+          ['group', 'collection'].includes(this.regions.get(id).kind)
       )
     ) {
       throw new Error('Select at least two ungrouped drawing objects')
@@ -407,6 +447,13 @@ export class MapStore {
         if (gone.has(e.source) || gone.has(e.target)) this.edges.delete(id)
       }
       this.freeMembers(gone)
+      for (const [id, rec] of this.regions) {
+        if (rec.kind !== 'collection') continue
+        const memberIds = rec.memberIds.filter((member) => !gone.has(member))
+        if (memberIds.length === rec.memberIds.length) continue
+        if (memberIds.length) this.regions.set(id, { ...rec, memberIds })
+        else this.regions.delete(id)
+      }
       for (const id of edgeIds) this.edges.delete(id)
       for (const id of nodeIds) this.nodes.delete(id)
     })

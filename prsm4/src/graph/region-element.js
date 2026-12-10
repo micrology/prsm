@@ -75,9 +75,12 @@ function baseStyle(rec) {
 export function regionStyle(rec, drawing = false) {
   const style = baseStyle(rec)
   if (drawing) style['z-compound-depth'] = 'top'
-  if (rec.kind === 'rect' || rec.kind === 'ellipse') {
+  if (rec.kind === 'rect' || rec.kind === 'ellipse' || rec.kind === 'collection') {
     return {
       ...style,
+      ...(rec.kind === 'collection'
+        ? { padding: 10, 'compound-sizing-wrt-labels': 'include' }
+        : {}),
       shape:
         rec.kind === 'ellipse' ? 'ellipse' : rec.cornerRadius ? 'round-rectangle' : 'rectangle',
       // Explicit 'auto' causes Cytoscape texture-key collisions; use its default instead.
@@ -130,7 +133,12 @@ export function regionElement(rec, drawing = false) {
     group: 'nodes',
     data: { id: rec.id, kind: rec.kind },
     position: { x: rec.x, y: rec.y },
-    classes: rec.kind === 'group' ? 'region region-group' : 'region',
+    classes:
+      rec.kind === 'group'
+        ? 'region region-group'
+        : rec.kind === 'collection'
+          ? 'region region-collection'
+          : 'region',
     style: regionStyle(rec, drawing),
   }
 }
