@@ -31,6 +31,10 @@ displayed. A `.prsm` file saved by PRSM 4 cannot be opened in the legacy app.
 
 ### Excel
 
+Excel import and export, and CSV import, load their supporting code on first
+use. If it is not already cached, a connection to the PRSM server is needed.
+If loading fails, check the connection and reload PRSM before trying again.
+
 An Excel workbook must contain sheets named `Factors` and `Links`. Each needs
 a header row:
 

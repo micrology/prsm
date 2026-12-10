@@ -54,7 +54,6 @@ import { Magnifier } from './magnifier.js'
 import { readMapFile, writeMapFile } from './map-file.js'
 import { readLegacyRoom, roomHasData } from './legacy-room.js'
 import { mergeMap, readMergeRoom } from './merge.js'
-import { readCSV, readSpreadsheet, writeSpreadsheet } from './spreadsheet.js'
 import { readGraphXml, writeGraphXml } from './graph-xml.js'
 import { readGml, writeGml } from './gml.js'
 import { readGraphviz, writeGraphviz } from './graphviz.js'
@@ -479,8 +478,10 @@ class App {
       try {
         const extension = file.name.split('.').pop().toLowerCase()
         if (extension === 'xlsx' || extension === 'xls') {
+          const { readSpreadsheet } = await import('./spreadsheet.js')
           await this.openMap(readSpreadsheet(await file.arrayBuffer()))
         } else if (extension === 'csv') {
+          const { readCSV } = await import('./spreadsheet.js')
           await this.openMap(readCSV(await file.text()))
         } else if (extension === 'graphml' || extension === 'gexf') {
           await this.openMap(readGraphXml(await file.text(), extension))
@@ -602,10 +603,11 @@ class App {
 
   /**
    * Download factors and links as an Excel workbook.
-   * @returns {void}
+   * @returns {Promise<void>}
    */
-  saveSpreadsheet() {
+  async saveSpreadsheet() {
     try {
+      const { writeSpreadsheet } = await import('./spreadsheet.js')
       const title = (this.store.meta.get('title') || 'Untitled map').replace(/[\\/:*?"<>|]/g, '_')
       const bytes = writeSpreadsheet(this.store)
       saveAs(
