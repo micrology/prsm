@@ -81,8 +81,21 @@ export class Tutorial {
     if (!splash) target.classList.add('tour-target')
     elem('tour-title').textContent = `PRSM tour (${this.index + 1} of ${this.steps.length})`
     elem('tour-text').innerHTML = sanitizeHtml(target.dataset.tutorial ?? '', {
-      ALLOWED_TAGS: ['b', 'i', 'em', 'strong', 'span', 'br'],
-      ALLOWED_ATTR: ['style', 'class'],
+      ALLOWED_TAGS: [
+        'b',
+        'i',
+        'em',
+        'strong',
+        'span',
+        'br',
+        'h1',
+        'div',
+        'p',
+        'label',
+        'input',
+        'a',
+      ],
+      ALLOWED_ATTR: ['class', 'id', 'for', 'type', 'href', 'target', 'rel'],
     })
     elem('tour-back').textContent = this.index ? 'Back' : 'Skip'
     elem('tour-next').textContent = this.index === this.steps.length - 1 ? 'Done' : 'Next'
