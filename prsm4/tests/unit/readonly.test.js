@@ -2,13 +2,34 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as Y from 'yjs'
 import { MapStore } from '../../src/graph/store.js'
-import { generateRoom, roomFromUrl } from '../../src/app/room.js'
+import { ensureRoom, generateRoom, roomFromUrl } from '../../src/app/room.js'
 
 test('generated rooms use the conventional format without rejecting supplied room names', () => {
   for (let i = 0; i < 1000; i++) {
     assert.match(generateRoom(), /^[A-Z]{3}(?:-[A-Z]{3}){3}$/)
   }
   assert.equal(roomFromUrl(new URL('https://example.test/?room=custom-123')), 'CUSTOM-123')
+})
+
+test('new rooms replace the current URL without losing parameters, fragment or history state', () => {
+  const url = new URL('https://example.test/prsm4.html?ws=wss%3A%2F%2Fexample.test&x=a%3Db#map')
+  const state = { previous: 'value' }
+  const calls = []
+  const history = { state, replaceState: (...args) => calls.push(args) }
+  const room = ensureRoom(url, history)
+  assert.match(room, /^[A-Z]{3}(?:-[A-Z]{3}){3}$/)
+  assert.equal(url.searchParams.get('room'), room)
+  assert.equal(url.searchParams.get('ws'), 'wss://example.test')
+  assert.equal(url.searchParams.get('x'), 'a=b')
+  assert.equal(url.hash, '#map')
+  assert.deepEqual(calls, [[state, '', url]])
+})
+
+test('existing room URLs do not change the current history entry', () => {
+  const url = new URL('https://example.test/prsm4.html?room=custom-123#map')
+  const history = { replaceState: () => assert.fail('Unexpected history update') }
+  assert.equal(ensureRoom(url, history), 'CUSTOM-123')
+  assert.equal(url.href, 'https://example.test/prsm4.html?room=custom-123#map')
 })
 
 test('view-only stores reject local edits while accepting remote updates', () => {

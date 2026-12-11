@@ -26,7 +26,7 @@ import {
   setAlertDuration,
   statusMsg,
 } from '../shared/utils.js'
-import { docName, generateRoom, redirectToRoom, roomFromUrl, serverUrl } from './room.js'
+import { docName, ensureRoom, roomFromUrl, serverUrl } from './room.js'
 import { loadUser } from './user.js'
 import { Toolbar } from './toolbar.js'
 import { bindZoomControl, fitMap } from './zoom.js'
@@ -76,8 +76,7 @@ class App {
   constructor() {
     setAlertDuration(15000)
     const url = new URL(document.location)
-    this.room = roomFromUrl(url)
-    if (!this.room) return redirectToRoom(generateRoom())
+    this.room = ensureRoom(url, window.history)
     for (const id of ['buttons', 'net-pane', 'panel', 'nodeNotePanel', 'edgeNotePanel']) {
       elem(id).inert = true
     }

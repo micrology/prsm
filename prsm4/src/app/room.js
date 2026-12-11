@@ -41,14 +41,18 @@ export function roomFromUrl(url) {
 }
 
 /**
- * Send the browser to the same page with a new room in the URL.
- * @param {string} room The room identifier.
- * @returns {void}
+ * Use the supplied room or add a new one to the current history entry.
+ * @param {URL} url Current page URL.
+ * @param {History} history Browser history.
+ * @returns {string} Room identifier.
  */
-export function redirectToRoom(room) {
-  const url = new URL(document.location)
+export function ensureRoom(url, history) {
+  const existing = roomFromUrl(url)
+  if (existing) return existing
+  const room = generateRoom()
   url.searchParams.set('room', room)
-  window.location.replace(url)
+  history.replaceState(history.state, '', url)
+  return room
 }
 
 /**
