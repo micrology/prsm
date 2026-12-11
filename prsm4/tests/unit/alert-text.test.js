@@ -1,6 +1,10 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import cytoscape from 'cytoscape'
 import { alertHtmlMsg, alertMsg, statusMsg } from '../../src/shared/utils.js'
+import { DrawingMode } from '../../src/app/drawing-mode.js'
+import { Analysis } from '../../src/app/analysis.js'
+import { MapStore } from '../../src/graph/store.js'
 
 /**
  * Install minimal DOM globals for status and alert helpers.
@@ -63,4 +67,54 @@ test('alertHtmlMsg strips markup instead of injecting HTML', (t) => {
   alertHtmlMsg('<strong>Saved</strong>', 'info')
   assert.equal(errMsg.textContent, 'Saved')
   assert.equal(errMsg.innerHTML, '')
+})
+
+test('overlapping Collections report every factor in an error alert', (t) => {
+  const { errMsg, statusBar } = installDom(t)
+  const store = new MapStore()
+  const cy = cytoscape({ headless: true, styleEnabled: true })
+  t.after(() => {
+    cy.destroy()
+    store.doc.destroy()
+  })
+  const a = store.addNode({ label: '<First>', x: 20, y: 20 })
+  const b = store.addNode({ label: 'Second', x: 60, y: 20 })
+  cy.add([
+    { data: { id: a }, position: { x: 20, y: 20 } },
+    { data: { id: b }, position: { x: 60, y: 20 } },
+  ])
+  store.addRegion({ kind: 'collection', x: 40, y: 20, memberIds: [a, b] })
+  const drawing = Object.assign(Object.create(DrawingMode.prototype), {
+    cy,
+    store,
+    active: true,
+    start: { x: 0, y: 0 },
+    tool: 'collection',
+    options: { fill: '#b8d8ef', stroke: '#000000', strokeWidth: 2 },
+    previousPanning: true,
+    readOnly: () => false,
+  })
+  drawing.finishGesture({ position: { x: 100, y: 50 } })
+  assert.equal(errMsg.textContent, 'The factors <First>, Second are already in a Collection')
+  assert.equal(errMsg.style.backgroundColor, '#c00')
+  assert.equal(statusBar.textContent, '')
+  assert.equal(store.regions.size, 1)
+})
+
+test('Collection and clustering restrictions report error alerts', (t) => {
+  const { errMsg, statusBar } = installDom(t)
+  const store = new MapStore()
+  t.after(() => store.doc.destroy())
+  const id = store.addNode({ label: 'Factor' })
+  store.addRegion({ kind: 'collection', x: 0, y: 0, memberIds: [id] })
+  let reset = false
+  Analysis.prototype.cluster.call({ store, showSettings: () => (reset = true) }, 'style')
+  assert.equal(errMsg.textContent, 'Delete Collections before clustering factors')
+  assert.equal(errMsg.style.backgroundColor, '#c00')
+  assert.equal(reset, true)
+  store.meta.set('settings', { cluster: 'style' })
+  DrawingMode.prototype.setTool.call({ store }, 'collection')
+  assert.equal(errMsg.textContent, 'Remove clustering before creating a Collection')
+  assert.equal(errMsg.style.backgroundColor, '#c00')
+  assert.equal(statusBar.textContent, '')
 })

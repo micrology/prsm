@@ -341,9 +341,17 @@ export class Editor {
    * @param {string} style style id for the new factor
    * @param {function} onDone called with the text if accepted
    * @param {function} [onClose] called when the box has gone, however it was closed
+   * @param {object} [options] Dialog title, initial value and validation options.
    * @returns {void}
    */
-  openInput(pos, style, onDone, onClose) {
+  openInput(pos, style, onDone, onClose, options = {}) {
+    const {
+      title = 'Add Factor',
+      inputLabel = 'Factor label',
+      cancelLabel = 'Cancel adding factor',
+      value = '',
+      allowEmpty = false,
+    } = options
     const container = this.cy.container()
     const box = container.ownerDocument.createElement('dialog')
     box.className = 'factor-placement-editor'
@@ -351,7 +359,7 @@ export class Editor {
       '--factor-placement-border',
       nodeCss(this.store, { style })['background-color'] ?? ''
     )
-    box.setAttribute('aria-label', 'Add Factor')
+    box.setAttribute('aria-label', title)
     box.innerHTML = `
       <form novalidate>
         <div class="factor-placement-header">
@@ -369,6 +377,11 @@ export class Editor {
     const form = box.querySelector('form')
     const input = box.querySelector('textarea')
     const message = box.querySelector('.factor-placement-message')
+    box.querySelector('h1').textContent = title
+    box.querySelector('.factor-placement-cancel').setAttribute('aria-label', cancelLabel)
+    input.setAttribute('aria-label', inputLabel)
+    input.value = value
+    if (allowEmpty) input.removeAttribute('aria-required')
     box.addEventListener('close', () => {
       if (message.textContent) this.options.onMessage?.('')
       this.placementDialog = null
@@ -378,14 +391,15 @@ export class Editor {
     box.querySelector('.factor-placement-cancel').addEventListener('click', () => box.close())
     form.addEventListener('submit', (event) => {
       event.preventDefault()
-      const error = !input.value.trim()
-        ? 'Enter a label'
-        : this.options.isReadOnly?.()
-          ? 'This map is read-only'
-          : ''
+      const error =
+        !allowEmpty && !input.value.trim()
+          ? 'Enter a label'
+          : (options.isReadOnly ?? this.options.isReadOnly)?.()
+            ? 'This map is read-only'
+            : ''
       if (error) {
         message.textContent = error
-        if (!input.value.trim()) input.setAttribute('aria-invalid', 'true')
+        if (!allowEmpty && !input.value.trim()) input.setAttribute('aria-invalid', 'true')
         this.options.onMessage?.(error)
         input.focus()
         return

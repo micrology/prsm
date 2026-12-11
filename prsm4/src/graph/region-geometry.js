@@ -60,6 +60,7 @@ export function regionFromDrag(kind, start, end, options, zIndex) {
   return {
     ...common,
     fill: regionFill(options.fill),
+    strokeDashed: options.strokeDashed,
     ...(['rect', 'collection'].includes(kind) ? { cornerRadius: options.rounded ? 10 : 0 } : {}),
   }
 }

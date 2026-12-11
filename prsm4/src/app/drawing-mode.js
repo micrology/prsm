@@ -8,7 +8,7 @@ See the file LICENSE.md for details.
 
 Controls the background drawing layer.
 ********************************************************************************************/
-import { elem, statusMsg } from '../shared/utils.js'
+import { alertMsg, elem, statusMsg } from '../shared/utils.js'
 import { regionElement } from '../graph/region-element.js'
 import { alignLineToAxis, regionFromDrag } from '../graph/region-geometry.js'
 import { regionFill } from '../graph/regions-model.js'
@@ -19,7 +19,7 @@ import { DrawingResize } from './drawing-resize.js'
 
 const INITIAL_OPTIONS = {
   stroke: '#000000',
-  strokeWidth: 2,
+  strokeWidth: 1,
   fill: '#b8d8ef',
   rounded: false,
   strokeDashed: false,
@@ -131,8 +131,12 @@ export class DrawingMode {
       if (this.selectedIds().some((id) => event.keysChanged.has(id))) this.showSelectedOptions()
     })
     this.cy.on('dbltap', 'node.region', (event) => {
-      if (this.active && this.store.regions.get(event.target.id())?.kind === 'text') {
-        this.editText(event.target.id())
+      if (!this.active || this.readOnly() || this.tool) return
+      const id = event.target.id()
+      const kind = this.store.regions.get(id)?.kind
+      if (kind === 'text') this.editText(id)
+      else if (['rect', 'ellipse', 'collection'].includes(kind)) {
+        this.editDescription(id, event.renderedPosition)
       }
     })
   }
@@ -232,7 +236,7 @@ export class DrawingMode {
         (cluster && cluster !== 'none') ||
         [...this.store.nodes.values()].some((n) => n.cluster || n.inCluster)
       ) {
-        statusMsg('Remove clustering before creating a Collection')
+        alertMsg('Remove clustering before creating a Collection', 'error')
         return
       }
     }
@@ -371,7 +375,11 @@ export class DrawingMode {
     try {
       id = this.store.addRegion(record)
     } catch (error) {
-      queueMicrotask(() => statusMsg(error.message))
+      if (record.kind === 'collection' && error.message !== 'No factors in the Collection') {
+        alertMsg(error.message, 'error')
+      } else {
+        queueMicrotask(() => statusMsg(error.message))
+      }
       return
     }
     this.setTool('')
@@ -380,6 +388,37 @@ export class DrawingMode {
       this.cy.elements(':selected').unselect()
       this.cy.getElementById(id).select()
     })
+  }
+
+  /**
+   * Edit the label of a drawing region.
+   * @param {string} id Region identifier.
+   * @param {{x:number,y:number}} pos Pointer position in the graph.
+   * @returns {void}
+   */
+  editDescription(id, pos) {
+    const rec = this.store.regions.get(id)
+    if (!rec || this.readOnly() || this.editor.placementDialog) return
+    this.editor.openInput(
+      pos,
+      this.editor.options.defaultNodeStyle?.() ?? 'group0',
+      (label) => {
+        const current = this.store.regions.get(id)
+        if (!current) return alertMsg('This region no longer exists', 'error')
+        if (label !== (rec.label ?? '') && label !== (current.label ?? '')) {
+          this.store.updateRegion(id, { label })
+        }
+      },
+      undefined,
+      {
+        title: 'Description',
+        inputLabel: 'Description',
+        cancelLabel: 'Cancel description',
+        value: rec.label ?? '',
+        allowEmpty: true,
+        isReadOnly: () => !this.active || this.readOnly(),
+      }
+    )
   }
 
   /** Return an order above all current regions. @returns {number} New z-index. */
@@ -455,6 +494,7 @@ export class DrawingMode {
       row.hidden = !row.dataset.kinds.split(' ').includes(kind)
     })
     elem('drawing-width-label').textContent = kind === 'line' ? 'Line width' : 'Border width'
+    elem('drawing-dashed-label').textContent = kind === 'line' ? 'Dashed?' : 'Border dashed?'
     const width = elem('drawing-width')
     width.min = kind === 'line' ? '1' : '0'
     if (this.tool === 'line' && this.options.strokeWidth < 1) {
@@ -549,8 +589,13 @@ export class DrawingMode {
       ['rect', 'collection', 'ellipse', 'line'].includes(rec.kind)
     ) {
       patch = { [key]: value }
-    } else if (['strokeDashed', 'axisLocked'].includes(key) && rec.kind === 'line') {
-      patch = { [key]: value, ...(key === 'axisLocked' && value ? alignLineToAxis(rec) : {}) }
+    } else if (
+      key === 'strokeDashed' &&
+      ['line', 'rect', 'collection', 'ellipse'].includes(rec.kind)
+    ) {
+      patch = { strokeDashed: value }
+    } else if (key === 'axisLocked' && rec.kind === 'line') {
+      patch = { axisLocked: value, ...(value ? alignLineToAxis(rec) : {}) }
     } else if (key === 'circle' && rec.kind === 'ellipse' && value) {
       const size = Math.max(rec.width, rec.height)
       patch = { width: size, height: size }

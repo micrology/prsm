@@ -47,6 +47,49 @@ test('Collections reject invalid members, overlapping membership and clustering'
   store.doc.destroy()
 })
 
+test('Collection conflicts identify every already assigned factor', () => {
+  const store = new MapStore()
+  const a = store.addNode({ label: 'First\nfactor' })
+  const b = store.addNode({ label: 'Second factor' })
+  const c = store.addNode({ label: 'Available' })
+  store.addRegion({ kind: 'collection', x: 0, y: 0, memberIds: [a, b] })
+  assert.throws(() => store.addRegion({ kind: 'collection', x: 0, y: 0, memberIds: [a] }), {
+    message: 'The factor First factor is already in a Collection',
+  })
+  assert.throws(() => store.addRegion({ kind: 'collection', x: 0, y: 0, memberIds: [a, b, c] }), {
+    message: 'The factors First factor, Second factor are already in a Collection',
+  })
+  store.doc.destroy()
+})
+
+test('region descriptions survive file round-trips and undo', () => {
+  const store = new MapStore()
+  store.loadFile(createDefaultMap())
+  const id = store.addRegion({ kind: 'rect', x: 0, y: 0, width: 40, height: 30 })
+  store.updateRegion(id, { label: 'Region description' })
+  assert.equal(readMapFile(writeMapFile(store)).file.regions[0].label, 'Region description')
+  store.undo()
+  assert.equal(store.regions.get(id).label, undefined)
+  store.redo()
+  assert.equal(store.regions.get(id).label, 'Region description')
+  store.doc.destroy()
+})
+
+test('dashed borders survive map file round-trips', () => {
+  const store = new MapStore()
+  store.loadFile(createDefaultMap())
+  const factor = store.addNode({ x: 0, y: 0 })
+  store.addRegion({ kind: 'rect', x: 0, y: 0, width: 40, height: 30, strokeDashed: true })
+  store.addRegion({ kind: 'collection', x: 0, y: 0, memberIds: [factor], strokeDashed: true })
+  store.addRegion({ kind: 'ellipse', x: 0, y: 0, width: 40, height: 30, strokeDashed: true })
+  const regions = readMapFile(writeMapFile(store)).file.regions
+  assert.deepEqual(
+    regions.map((region) => region.strokeDashed),
+    [true, true, true]
+  )
+  store.doc.destroy()
+})
+
 test('regions round-trip with the map and are cleared when loading an older file', () => {
   const store = new MapStore()
   const file = createDefaultMap()
@@ -69,6 +112,7 @@ test('invalid regions do not replace the current map', () => {
     null,
     [rect, rect],
     [{ ...rect, id }],
+    [{ ...rect, label: 10 }],
     [rect, { id: 'g', kind: 'group', x: 0, y: 0, memberIds: ['r', 'missing'] }],
   ]) {
     const file = { ...base, regions }

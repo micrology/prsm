@@ -715,9 +715,13 @@
             aria-label="Drawing options"
             hidden
           >
+            <div class="drawing-option" data-kinds="rect collection ellipse">
+              <span id="drawing-fill-label">Fill colour</span>
+              <span id="drawing-fill"></span>
+            </div>
             <div class="drawing-option" data-kinds="line rect collection ellipse">
               <label id="drawing-width-label" for="drawing-width">Border width</label>
-              <input id="drawing-width" type="number" min="0" max="50" step="1" value="2" />
+              <input id="drawing-width" type="number" min="0" max="50" step="1" value="1" />
             </div>
             <div class="drawing-option" data-kinds="text">
               <label for="drawing-font-size">Font size</label>
@@ -727,12 +731,8 @@
               <span id="drawing-stroke-label">Colour</span>
               <span id="drawing-stroke"></span>
             </div>
-            <div class="drawing-option" data-kinds="rect collection ellipse">
-              <span id="drawing-fill-label">Fill colour</span>
-              <span id="drawing-fill"></span>
-            </div>
-            <div class="drawing-option" data-kinds="line">
-              <label for="drawing-dashed">Dashed?</label>
+            <div class="drawing-option" data-kinds="line rect collection ellipse">
+              <label id="drawing-dashed-label" for="drawing-dashed">Dashed?</label>
               <input id="drawing-dashed" type="checkbox" />
             </div>
             <div class="drawing-option" data-kinds="line">

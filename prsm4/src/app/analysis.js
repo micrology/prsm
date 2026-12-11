@@ -152,7 +152,7 @@ export class Analysis {
    */
   cluster(mode) {
     if (mode !== 'none' && hasCollections(this.store.regions, this.store.nodes)) {
-      statusMsg('Delete Collections before clustering factors')
+      alertMsg('Delete Collections before clustering factors', 'error')
       this.showSettings()
       return
     }

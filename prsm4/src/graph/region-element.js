@@ -78,6 +78,12 @@ export function regionStyle(rec, drawing = false) {
   if (rec.kind === 'rect' || rec.kind === 'ellipse' || rec.kind === 'collection') {
     return {
       ...style,
+      label: rec.label ?? '',
+      'font-family': 'Oxygen, sans-serif',
+      'font-size': 14,
+      'text-halign': 'center',
+      'text-valign': 'top',
+      'text-margin-y': -4 - (rec.strokeWidth ?? 1) / 2,
       ...(rec.kind === 'collection'
         ? { padding: 10, 'compound-sizing-wrt-labels': 'include' }
         : {}),

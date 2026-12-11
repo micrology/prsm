@@ -26,6 +26,20 @@ test('drawing mode fades fills without fading borders', () => {
   assert.equal(regionElement(rect).classes, 'region')
 })
 
+test('region descriptions appear as labels in the default font', () => {
+  for (const kind of ['rect', 'ellipse', 'collection']) {
+    const style = regionStyle({ kind, label: 'Description' })
+    assert.equal(style.label, 'Description')
+    assert.equal(style['font-family'], 'Oxygen, sans-serif')
+    assert.equal(style['font-size'], 14)
+    assert.equal(style['text-halign'], 'center')
+    assert.equal(style['text-valign'], 'top')
+    assert.ok(style['text-margin-y'] < 0)
+    assert.ok(regionStyle({ kind, strokeWidth: 20 })['text-margin-y'] < -10)
+    assert.equal(regionStyle({ kind }).label, '')
+  }
+})
+
 test('line SVG represents endpoints, dashed strokes and escaped colours', () => {
   const line = {
     id: 'line',

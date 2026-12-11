@@ -11,6 +11,25 @@ import { DrawingMode } from '../../src/app/drawing-mode.js'
 import { bindSelectionStatus } from '../../src/app/selection-status.js'
 import { hasCollections } from '../../src/graph/regions-model.js'
 
+test('region descriptions follow collaborator edits and undo', () => {
+  const store = new MapStore()
+  const peer = new MapStore()
+  const cy = cytoscape({ headless: true, styleEnabled: true })
+  const binding = bindRegions(cy, store, assert.fail)
+  const id = store.addRegion({ kind: 'rect', x: 0, y: 0, width: 40, height: 30 })
+  Y.applyUpdate(peer.doc, Y.encodeStateAsUpdate(store.doc))
+  peer.updateRegion(id, { label: 'Shared description' })
+  Y.applyUpdate(store.doc, Y.encodeStateAsUpdate(peer.doc, Y.encodeStateVector(store.doc)))
+  assert.equal(cy.getElementById(id).style('label'), 'Shared description')
+  peer.undo()
+  Y.applyUpdate(store.doc, Y.encodeStateAsUpdate(peer.doc, Y.encodeStateVector(store.doc)))
+  assert.equal(cy.getElementById(id).style('label'), '')
+  binding.destroy()
+  cy.destroy()
+  store.doc.destroy()
+  peer.doc.destroy()
+})
+
 test('Collection parent deletion preserves factors and links, including undo and redo', () => {
   const store = new MapStore()
   const cy = cytoscape({ headless: true, styleEnabled: true })
@@ -438,6 +457,38 @@ test('changing text size clears stale measured bounds and can be undone', () => 
   )
   store.undo()
   assert.equal(store.regions.get(id).width, 100)
+  store.doc.destroy()
+})
+
+test('changing shape borders updates the view and can be undone', () => {
+  const store = new MapStore()
+  const cy = cytoscape({ headless: true, styleEnabled: true })
+  const binding = bindRegions(cy, store, assert.fail)
+  const factor = store.addNode({ x: 0, y: 0 })
+  const ids = [
+    store.addRegion({ kind: 'rect', x: 0, y: 0, width: 40, height: 30 }),
+    store.addRegion({ kind: 'collection', x: 0, y: 0, memberIds: [factor] }),
+    store.addRegion({ kind: 'ellipse', x: 0, y: 0, width: 40, height: 30 }),
+  ]
+  for (const id of ids) {
+    const drawing = Object.assign(Object.create(DrawingMode.prototype), {
+      store,
+      options: {},
+      selectedIds: () => [id],
+      readOnly: () => false,
+    })
+    drawing.setOption('strokeDashed', true)
+    assert.equal(store.regions.get(id).strokeDashed, true)
+    assert.equal(cy.getElementById(id).style('border-style'), 'dashed')
+    store.undo()
+    assert.equal(cy.getElementById(id).style('border-style'), 'solid')
+    store.redo()
+    assert.equal(cy.getElementById(id).style('border-style'), 'dashed')
+    drawing.setOption('strokeDashed', false)
+    assert.equal(cy.getElementById(id).style('border-style'), 'solid')
+  }
+  binding.destroy()
+  cy.destroy()
   store.doc.destroy()
 })
 

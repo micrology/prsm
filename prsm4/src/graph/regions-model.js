@@ -89,6 +89,7 @@ export function validateRegions(records, occupied = [], factors = []) {
         (key) => rec[key] !== undefined && !Number.isFinite(rec[key])
       ) ||
       ['width', 'height', 'strokeWidth'].some((key) => rec[key] !== undefined && rec[key] < 0) ||
+      (rec.label !== undefined && typeof rec.label !== 'string') ||
       (rec.zIndex !== undefined && !Number.isInteger(rec.zIndex)) ||
       (rec.kind === 'line' && ['x1', 'y1', 'x2', 'y2'].some((key) => !Number.isFinite(rec[key]))) ||
       (rec.kind === 'text' && typeof rec.text !== 'string') ||

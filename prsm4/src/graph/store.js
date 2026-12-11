@@ -157,8 +157,15 @@ export class MapStore {
           region.kind === 'collection' ? region.memberIds : []
         )
       )
-      if (rec.memberIds.some((id) => used.has(id))) {
-        throw new Error('A factor is already in a Collection')
+      const conflicts = rec.memberIds.filter((id) => used.has(id))
+      if (conflicts.length) {
+        const labels = conflicts.map((id) => {
+          const label = this.nodes.get(id)?.label
+          return typeof label === 'string' ? label.replace(/\s+/g, ' ').trim() || id : id
+        })
+        const subject = conflicts.length === 1 ? 'factor' : 'factors'
+        const verb = conflicts.length === 1 ? 'is' : 'are'
+        throw new Error(`The ${subject} ${labels.join(', ')} ${verb} already in a Collection`)
       }
       if (
         new Set(rec.memberIds).size !== rec.memberIds.length ||

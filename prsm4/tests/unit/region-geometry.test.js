@@ -25,6 +25,21 @@ test('drawing geometry handles reverse drags and white fills', () => {
   assert.equal(regionFromDrag('ellipse', { x: 1, y: 1 }, { x: 1, y: 10 }, options, 0), null)
 })
 
+test('new shapes retain their dashed-border option', () => {
+  for (const kind of ['rect', 'collection', 'ellipse']) {
+    for (const strokeDashed of [true, false]) {
+      const rec = regionFromDrag(
+        kind,
+        { x: 0, y: 0 },
+        { x: 20, y: 20 },
+        { ...options, strokeDashed },
+        0
+      )
+      assert.equal(rec.strokeDashed, strokeDashed)
+    }
+  }
+})
+
 test('axis-locked lines retain endpoints and discard zero-length gestures', () => {
   const line = regionFromDrag('line', { x: 2, y: 5 }, { x: 8, y: 7 }, options, 0)
   assert.deepEqual([line.x1, line.y1, line.x2, line.y2], [2, 5, 8, 5])
