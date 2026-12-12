@@ -1482,6 +1482,7 @@ select option {
 
 #splashNameBox {
   font-size: 24px;
+  margin: 11px 0;
 }
 
 input#splashNameBox::placeholder {
@@ -1492,7 +1493,9 @@ input#splashNameBox::placeholder {
 .tutorial-note {
   font-size: smaller;
 }
-
+.tutorial-note a{
+  color: var(--background-opaque-color );
+}
 .shared-cursor {
   position: absolute;
   top: 0;

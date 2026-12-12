@@ -679,7 +679,8 @@
   border: 1px solid var(--shadow-color);
   border-radius: 6px;
   padding: 1rem;
-  background: var(--background-color);
+  background: var(--primary-color);
+  color: var(--background-opaque-color);
   z-index: 210;
 }
 
@@ -698,6 +699,7 @@ body.tour-active #net-pane::after {
   transform: translate(-50%, -50%);
   width: min(36rem, calc(100vw - 2rem));
   border-color: black;
+  box-shadow: 0 4px 12px var(--primary-color);
   text-align: center;
 }
 
@@ -767,7 +769,8 @@ body.tour-active #net-pane::after {
   top: -6px;
   right: -6px;
   border: 0;
-  background-color: var(--background-color);
+  background-color: var(--primary-color);
+  color: var(--background-opaque-color);
   font-size: x-large;
 }
 
@@ -784,8 +787,8 @@ body.tour-active #net-pane::after {
   border: 0;
   border-radius: 4px;
   padding: 2px 6px;
-  color: var(--background-opaque-color);
-  background: var(--primary-color);
+  color: var(--primary-color);
+  background: var(--background-opaque-color);
   font-size: 14px;
 }
 

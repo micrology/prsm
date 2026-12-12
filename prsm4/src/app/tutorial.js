@@ -79,7 +79,9 @@ export class Tutorial {
     const splash = target.dataset.position === 'splash'
     this.dialog.classList.toggle('tour-splash', splash)
     if (!splash) target.classList.add('tour-target')
-    elem('tour-title').textContent = `PRSM tour (${this.index + 1} of ${this.steps.length})`
+    if (this.index > 0) {
+      elem('tour-title').textContent = `PRSM tour (${this.index + 1} of ${this.steps.length})`
+    }
     elem('tour-text').innerHTML = sanitizeHtml(target.dataset.tutorial ?? '', {
       ALLOWED_TAGS: [
         'b',
@@ -97,12 +99,17 @@ export class Tutorial {
       ],
       ALLOWED_ATTR: ['class', 'id', 'for', 'type', 'href', 'target', 'rel'],
     })
-    elem('tour-back').textContent = this.index ? 'Back' : 'Skip'
-    elem('tour-next').textContent = this.index === this.steps.length - 1 ? 'Done' : 'Next'
+    if (this.index === 0) {
+      elem('tour-back').textContent = 'Explore on your own'
+      elem('tour-next').textContent = 'Take the tour'
+    } else {
+      elem('tour-back').textContent = this.index ? 'Back' : 'Skip'
+      elem('tour-next').textContent = this.index === this.steps.length - 1 ? 'Done' : 'Next'
+    }
     const name = document.getElementById('splashNameBox')
     if (name) {
       const logo = document.createElement('img')
-      logo.src = new URL('../../icons/PRSMlogo80.webp', import.meta.url)
+      logo.src = new URL('../../icons/PRSMlogo200.webp', import.meta.url)
       logo.alt = ''
       elem('intro-logo').append(logo)
       name.placeholder = this.user.name
