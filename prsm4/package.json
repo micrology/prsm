@@ -36,6 +36,9 @@
     "test": "cd .. && node --test prsm4/tests/unit/*.test.js prsm4/tests/integration/*.test.js",
     "test:local": "cd .. && node --test prsm4/tests/local-stack.test.js",
     "jsdoc": "cd .. && jsdoc -r -c .jsdoc4.json",
+    "api:install": "npm ci --prefix api-server",
+    "api:local": "npm --prefix api-server run local",
+    "api:serve": "npm --prefix api-server run serve",
     "start:all-locally": "node ../utils/prsm4-local.mjs start",
     "stop:all-locally": "node ../utils/prsm4-local.mjs stop",
     "stress": "cd .. && node ./prsm4/tests/stress-test-prsm4.mjs"

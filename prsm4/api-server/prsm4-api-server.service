@@ -1,0 +1,27 @@
+# /etc/systemd/system/prsm4-api-server.service
+# sets up the PRSM 4 API Server (including access to AWS Bedrock for AI queries)
+#
+# after installing, run
+#   sudo systemctl daemon-reload
+#   sudo systemctl restart prsm4-api-server
+
+[Unit]
+Description=PRSM 4 API Server
+After=network.target
+
+[Service]
+Type=simple
+User=ec2-user
+ExecStart=/usr/bin/node /data/prsm/prsm4/api-server/src/api-server.mjs
+Environment='AWS_REGION=eu-west-2'
+Environment='HOST=127.0.0.1'
+Environment='PORT=3002'
+Environment='HELP_CACHE_LOCATION=/data/prsm/prsm4/helpCache.db'
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=prsm4-api-server
+
+[Install]
+WantedBy=multi-user.target

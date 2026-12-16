@@ -289,12 +289,12 @@ npm run stop:all-locally
 
 PRSM 4 has an independent local stack, which can run alongside the legacy
 stack without stopping or reusing its services. From the repository root,
-install its frontend and shared server dependencies (the legacy root
-dependencies are not required):
+install its frontend, API and websocket server dependencies (the legacy API
+server is not required):
 
 ```bash
 npm ci --prefix prsm4
-npm ci --prefix api-server
+npm --prefix prsm4 run api:install
 npm ci --prefix ws-server
 ```
 
@@ -322,7 +322,7 @@ two server processes at once. Without `YPERSISTENCE`, non-empty rooms remain
 in server memory after clients leave, increasing memory use, but are lost when
 the server stops.
 The development HTTP, websocket and API servers are accessible only on localhost.
-The stack starts its own API on **3002** and forwards AI help and note-generation
+The stack starts `prsm4/api-server` on **3002** and forwards AI help and note-generation
 requests through the app's HTTP server. The API requires AWS credentials with access to the
 Secrets Manager configuration and the Bedrock configuration described above;
 startup fails if the secrets cannot be loaded. Its help cache is stored in the
@@ -330,6 +330,10 @@ stack's local state directory unless `HELP_CACHE_LOCATION` is set. The usage
 dashboard is not started. The assistant
 uses the API's configured knowledge base, which must contain PRSM 4 guidance
 to answer version-specific questions accurately.
+The map-data API is available locally at `http://localhost:3002/api/map` and
+uses the native PRSM 4 map format.
+The public PRSM 4 app still uses the existing `/api/` URLs; deploying the copy
+requires separate production proxy configuration.
 
 Logs and a control file are kept in `${TMPDIR:-/tmp}/prsm4-local/`. Stop
 only this stack with:

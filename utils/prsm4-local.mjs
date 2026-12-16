@@ -386,12 +386,13 @@ async function supervise() {
       ),
       launch(
         'api',
-        ['api-server/src/api-server.mjs'],
+        ['prsm4/api-server/src/api-server.mjs'],
         {
           ...process.env,
           NODE_ENV: 'dev',
           HOST: '127.0.0.1',
           PORT: String(API_PORT),
+          PRSM4_WEBSOCKET_URL: `ws://localhost:${WS_PORT}`,
           HELP_CACHE_LOCATION:
             process.env.HELP_CACHE_LOCATION || path.join(STATE_DIR, 'helpCache.db'),
         },

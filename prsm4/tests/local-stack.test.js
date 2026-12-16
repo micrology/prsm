@@ -2,15 +2,22 @@ import assert from 'node:assert/strict'
 import { execFile } from 'node:child_process'
 import { cp, mkdir, mkdtemp, readFile, rm, symlink } from 'node:fs/promises'
 import { createServer as createHttpServer } from 'node:http'
+import { createServer as createHttp2Server } from 'node:http2'
 import { createServer } from 'node:net'
 import os from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
 import { promisify } from 'node:util'
+import { pathToFileURL } from 'node:url'
 import * as Y from 'yjs'
 import { WebsocketProvider } from 'y-websocket'
 import WebSocket from 'ws'
-import { closeHelpCache, initHelpCache, putCachedHelp } from '../../api-server/src/help-cache.mjs'
+import { closeHelpCache, initHelpCache, putCachedHelp } from '../api-server/src/help-cache.mjs'
+import { MapStore } from '../src/graph/store.js'
+
+globalThis.window = {}
+const { generateElementNote, generateOverview } = await import('../src/app/ai.js')
+const { requestHelp } = await import('../src/app/aiasst.js')
 
 const exec = promisify(execFile)
 const root = path.resolve('.')
@@ -21,13 +28,25 @@ async function createTestProject(dir) {
   await mkdir(project)
   await cp(path.join(root, 'prsm4'), path.join(project, 'prsm4'), {
     recursive: true,
-    filter: (source) => source !== path.join(root, 'prsm4', 'node_modules'),
+    filter: (source) =>
+      ![
+        path.join(root, 'prsm4', 'node_modules'),
+        path.join(root, 'prsm4', 'api-server', 'node_modules'),
+        path.join(root, 'prsm4', '.parcel-cache'),
+        path.join(root, 'prsm4', 'dist'),
+      ].includes(source),
   })
   await cp(path.join(root, 'utils'), path.join(project, 'utils'), { recursive: true })
-  await symlink(path.join(root, 'prsm4/node_modules'), path.join(project, 'prsm4/node_modules'), 'dir')
-  for (const name of ['api-server', 'ws-server']) {
-    await symlink(path.join(root, name), path.join(project, name), 'dir')
-  }
+  await symlink(
+    path.join(root, 'prsm4/node_modules'),
+    path.join(project, 'prsm4/node_modules'),
+    'dir'
+  )
+  await symlink(
+    path.join(root, 'prsm4/api-server/node_modules'),
+    path.join(project, 'prsm4/api-server/node_modules'),
+    'dir'
+  )
   return project
 }
 
@@ -76,7 +95,45 @@ test(
     while (wsPort === httpPort) wsPort = await unusedPort()
     let apiPort = await unusedPort()
     while (apiPort === httpPort || apiPort === wsPort) apiPort = await unusedPort()
-    const secrets = createHttpServer((request, response) => {
+    const bedrockRequests = []
+    const retrievalRequests = []
+    const retrieval = createHttp2Server()
+    retrieval.on('stream', (stream) => {
+      let body = ''
+      stream.on('data', (chunk) => (body += chunk))
+      stream.on('end', () => {
+        retrievalRequests.push(JSON.parse(body))
+        stream.respond({ ':status': 200, 'content-type': 'application/json' })
+        stream.end(
+          JSON.stringify({
+            retrievalResults: [
+              {
+                content: { type: 'TEXT', text: 'Use the Add factor button.' },
+                location: { type: 'S3', s3Location: { uri: 's3://test/manual.md' } },
+              },
+            ],
+          })
+        )
+      })
+    })
+    await new Promise((resolve) => retrieval.listen(0, '127.0.0.1', resolve))
+    const secrets = createHttpServer(async (request, response) => {
+      if (request.url === '/bedrock-test') {
+        let body = ''
+        for await (const chunk of request) body += chunk
+        const payload = JSON.parse(body)
+        bedrockRequests.push(payload)
+        const text = payload.outputConfig
+          ? JSON.stringify({
+              answer_markdown: 'Mock help answer',
+              used_source_indexes: [0],
+              outcome: 'ok',
+            })
+          : 'Mock AI answer'
+        response.writeHead(200, { 'content-type': 'application/json' })
+        response.end(JSON.stringify({ output: { message: { content: [{ text }] } } }))
+        return
+      }
       request.resume()
       response.writeHead(200, { 'content-type': 'application/x-amz-json-1.1' })
       response.end(
@@ -99,6 +156,11 @@ test(
       AWS_IGNORE_CONFIGURED_ENDPOINT_URLS: 'false',
       AWS_ENDPOINT_URL: `http://127.0.0.1:${secrets.address().port}`,
       AWS_ENDPOINT_URL_SECRETS_MANAGER: `http://127.0.0.1:${secrets.address().port}`,
+      AWS_ENDPOINT_URL_BEDROCK_AGENT_RUNTIME: `http://127.0.0.1:${retrieval.address().port}`,
+      TEST_BEDROCK_URL: `http://127.0.0.1:${secrets.address().port}/bedrock-test`,
+      NODE_OPTIONS: `${process.env.NODE_OPTIONS || ''} --import=${
+        pathToFileURL(path.join(project, 'prsm4/tests/fixtures/mock-bedrock.mjs')).href
+      }`,
     }
     delete env.AWS_PROFILE
     delete env.AWS_SESSION_TOKEN
@@ -192,12 +254,28 @@ test(
         403
       )
       assert.equal((await fetch(`${url}/api/chat/ABC-DEF-GHI-JKL`)).status, 405)
+      const liveHelp = await requestHelp(
+        url,
+        [{ role: 'user', content: [{ text: 'How do I add a factor?' }] }],
+        'ABC-DEF-GHI-JKL'
+      )
+      assert.equal(liveHelp.response, 'Mock help answer')
+      assert.deepEqual(liveHelp.sources, [])
+      assert.equal(retrievalRequests[0].retrievalQuery.text, 'how do i add a factor?')
+      assert.match(bedrockRequests[0].system[0].text, /Use the Add factor button/)
 
       const a = await connect(wsPort)
       const b = await connect(wsPort)
       clients.push(a, b)
-      a.doc.getMap('meta').set('test', 'persisted')
+      a.doc.transact(() => {
+        a.doc.getMap('meta').set('test', 'persisted')
+        a.doc.getMap('meta').set('schemaVersion', 2)
+        a.doc.getMap('meta').set('title', 'Local API map')
+      })
       await waitFor(() => b.doc.getMap('meta').get('test') === 'persisted')
+      const mapResponse = await fetch(`http://127.0.0.1:${apiPort}/api/map/LOCAL-TEST`)
+      assert.equal(mapResponse.status, 200)
+      assert.equal((await mapResponse.json()).title, 'Local API map')
       for (const client of clients.splice(0)) {
         client.provider.destroy()
         client.doc.destroy()
@@ -209,6 +287,38 @@ test(
       const reopened = await connect(wsPort)
       clients.push(reopened)
       assert.equal(reopened.doc.getMap('meta').get('test'), 'persisted')
+
+      const store = new MapStore()
+      try {
+        store.loadFile({
+          meta: { title: 'Test map' },
+          styles: {},
+          nodes: [
+            { id: 'a', label: 'Apple' },
+            { id: 'b', label: 'Orange' },
+          ],
+          edges: [{ id: 'e', source: 'a', target: 'b' }],
+        })
+        const options = { store, baseUrl: url, room: 'ABC-DEF-GHI-JKL', isReadOnly: () => false }
+        await generateElementNote({ ...options, kind: 'nodes', id: 'a', noteText: '' })
+        await generateElementNote({ ...options, kind: 'edges', id: 'e', noteText: '' })
+        await generateOverview(options)
+        assert.match(JSON.stringify(store.nodes.get('a').note), /Mock AI answer/)
+        assert.match(JSON.stringify(store.edges.get('e').note), /Mock AI answer/)
+        assert.match(JSON.stringify(store.meta.get('description').text), /Mock AI answer/)
+        assert.match(bedrockRequests[1].messages[0].content[0].text, /Explain Apple/)
+        assert.match(bedrockRequests[2].messages[0].content[0].text, /from Apple to Orange/)
+        assert.match(bedrockRequests[3].messages[0].content[0].text, /Apple causes Orange/)
+        const help = await requestHelp(
+          url,
+          [{ role: 'user', content: [{ text: 'test question' }] }],
+          options.room
+        )
+        assert.equal(help.response, 'Cached answer')
+        assert.equal(bedrockRequests.length, 4)
+      } finally {
+        store.doc.destroy()
+      }
 
       const conflictEnv = { ...env, PRSM4_LOCAL_DIR: path.join(dir, 'conflict') }
       await assert.rejects(run('start', { env: conflictEnv }), /startup failed/)
@@ -249,6 +359,9 @@ test(
       await run('stop')
       await new Promise((resolve, reject) =>
         secrets.close((error) => (error ? reject(error) : resolve()))
+      )
+      await new Promise((resolve, reject) =>
+        retrieval.close((error) => (error ? reject(error) : resolve()))
       )
       await rm(dir, { recursive: true, force: true })
     }
