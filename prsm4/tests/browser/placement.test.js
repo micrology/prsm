@@ -37,6 +37,17 @@ export async function runPlacementTests({ cy, store, editor }) {
     'Placement border must use the inherited factor background'
   )
   const input = dialog.querySelector('textarea')
+  const bounds = input.getBoundingClientRect()
+  const mouseDown = new MouseEvent('mousedown', {
+    bubbles: true,
+    cancelable: true,
+    button: 0,
+    clientX: bounds.left + 5,
+    clientY: bounds.top + 5,
+  })
+  input.dispatchEvent(mouseDown)
+  window.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, button: 0 }))
+  assert(!mouseDown.defaultPrevented, 'Map gestures must not prevent focusing the label')
   input.value = '   '
   dialog.querySelector('[type=submit]').click()
   assert(dialog.open && store.nodes.size === 0, 'Empty label must not create a factor')

@@ -372,7 +372,7 @@ export class Editor {
         </div>
         <span class="factor-placement-message" role="alert"></span>
       </form>`
-    container.append(box)
+    container.ownerDocument.body.append(box)
     this.placementDialog = box
     const form = box.querySelector('form')
     const input = box.querySelector('textarea')
