@@ -14,6 +14,7 @@ import * as Y from 'yjs'
 import { WebsocketProvider } from 'y-websocket'
 import { docName, roomFromUrl, serverUrl } from './room.js'
 import { normalizeMapShapes } from '../graph/shapes.js'
+import { validateRegions } from '../graph/regions-model.js'
 
 const TIMEOUT_MS = 10000
 /**
@@ -29,6 +30,70 @@ const labelKey = (label) => String(label ?? '').replace(/\s/g, '')
  * @returns {boolean} Whether the serialized values match.
  */
 const equal = (a, b) => JSON.stringify(a) === JSON.stringify(b)
+
+/**
+ * Prepare drawing records with remapped IDs, memberships and stacking order.
+ * @param {import('../graph/store.js').MapStore} store Destination map.
+ * @param {object} file Source snapshot.
+ * @param {Map<string,string>} factors Source-to-destination factor IDs.
+ * @param {Set<string>} ids Reserved destination IDs.
+ * @param {function():string} freshId Reserve a new ID.
+ * @returns {Array<[string,object]>} Records ready to add.
+ */
+function mergeRegions(store, file, factors, ids, freshId) {
+  const records = file.regions ?? []
+  validateRegions(
+    records,
+    [],
+    file.nodes.filter((node) => !node.cluster).map((node) => node.id)
+  )
+  const collections = records.filter((rec) => rec.kind === 'collection')
+  const cluster = store.meta.get('settings')?.cluster
+  if (
+    collections.length &&
+    ((cluster && cluster !== 'none') ||
+      [...store.nodes.values()].some((node) => node.cluster || node.inCluster))
+  ) {
+    throw new Error('Remove clustering before merging Collections')
+  }
+  const usedMembers = new Set(
+    [...store.regions.values()].flatMap((rec) => (rec.kind === 'collection' ? rec.memberIds : []))
+  )
+  for (const collection of collections) {
+    for (const member of collection.memberIds) {
+      const id = factors.get(member)
+      if (!id) throw new Error('A Collection has an unavailable factor')
+      if (usedMembers.has(id)) {
+        const label = file.nodes.find((node) => node.id === member)?.label
+        const name =
+          String(label ?? '')
+            .replace(/\s+/g, ' ')
+            .trim() || member
+        throw new Error(
+          `The factor ${name} would belong to more than one Collection; resolve this before merging`
+        )
+      }
+      usedMembers.add(id)
+    }
+  }
+  const regionIds = new Map()
+  for (const { id } of records) {
+    const mapped = ids.has(id) ? freshId() : id
+    ids.add(mapped)
+    regionIds.set(id, mapped)
+  }
+  const levels = [...new Set(records.map((rec) => rec.zIndex ?? 0))].sort((a, b) => a - b)
+  const top = Math.max(-1, ...[...store.regions.values()].map((rec) => rec.zIndex ?? 0))
+  return records.map(({ id, ...rec }) => [
+    regionIds.get(id),
+    {
+      ...rec,
+      zIndex: top + levels.indexOf(rec.zIndex ?? 0) + 1,
+      ...(rec.kind === 'group' && { memberIds: rec.memberIds.map((id) => regionIds.get(id)) }),
+      ...(rec.kind === 'collection' && { memberIds: rec.memberIds.map((id) => factors.get(id)) }),
+    },
+  ])
+}
 
 /**
  * Read a PRSM 4 room without modifying it.
@@ -77,7 +142,7 @@ export async function readMergeRoom(url) {
  * Merge a snapshot using factor IDs, then unique matching labels, as in the legacy app.
  * @param {import('../graph/store.js').MapStore} store destination
  * @param {object} file source snapshot
- * @returns {{addedNodes:number, addedEdges:number, conflicts:number, warnings:string[]}} merge result
+ * @returns {{addedNodes:number, addedEdges:number, addedRegions:number, conflicts:number, warnings:string[]}} merge result
  */
 export function mergeMap(store, file) {
   file = normalizeMapShapes(file)
@@ -213,12 +278,16 @@ export function mergeMap(store, file) {
     edges.push([newId, rec])
     edgePairs.set(pair, [newId, rec])
   }
+  const regions = mergeRegions(store, file, map, ids, freshId)
   if (noteChanges) warnings.push(`${noteChanges} existing notes were replaced by source notes`)
   if (styleDifferences) warnings.push(`${styleDifferences} existing styles were retained`)
   if (labelDifferences) warnings.push(`${labelDifferences} existing link labels were retained`)
   if (skippedEdges) warnings.push(`${skippedEdges} links with unavailable endpoints were omitted`)
-  if (file.regions?.length || file.meta.legacyBackground || file.meta.legacyUnderlay) {
-    warnings.push('The source background was not merged')
+  if (file.meta.legacyBackground && !file.meta.legacyBackgroundConverted) {
+    warnings.push('The unconverted legacy background was not merged')
+  }
+  if (file.meta.legacyUnderlay?.length) {
+    warnings.push('The unsupported legacy underlay was not merged')
   }
   store.undoManager.stopCapturing()
   store.transact((transaction) => {
@@ -230,9 +299,21 @@ export function mergeMap(store, file) {
     }
     for (const [id, rec] of nodes) store.nodes.set(id, rec)
     for (const [id, rec] of edges) store.edges.set(id, rec)
+    for (const [id, rec] of regions) store.regions.set(id, rec)
     for (const [id, rec, kind = 'nodes'] of updates) store[kind].set(id, rec)
-    transaction.meta.set('mergeAction', { nodes: nodes.length, edges: edges.length, conflicts })
+    transaction.meta.set('mergeAction', {
+      nodes: nodes.length,
+      edges: edges.length,
+      regions: regions.length,
+      conflicts,
+    })
   })
   store.undoManager.stopCapturing()
-  return { addedNodes: nodes.length, addedEdges: edges.length, conflicts, warnings }
+  return {
+    addedNodes: nodes.length,
+    addedEdges: edges.length,
+    addedRegions: regions.length,
+    conflicts,
+    warnings,
+  }
 }

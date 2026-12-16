@@ -661,7 +661,7 @@ class App {
       const result = mergeMap(this.store, file)
       elem('mergeDialog').close()
       fitMap(this.cy)
-      const message = `Merged ${result.addedNodes} factors and ${result.addedEdges} links; ${result.conflicts} renamed factor conflicts`
+      const message = `Merged ${result.addedNodes} factors, ${result.addedEdges} links and ${result.addedRegions} drawing objects; ${result.conflicts} renamed factor conflicts`
       alertMsg(
         result.warnings.length ? `${message}. ${result.warnings.join('; ')}` : message,
         result.warnings.length ? 'warn' : 'info',

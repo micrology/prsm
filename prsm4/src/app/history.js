@@ -255,7 +255,7 @@ export class History {
     }
     const mergeAction = tr.meta.get('mergeAction')
     if (mergeAction) {
-      return `merged a map: added ${mergeAction.nodes} factors and ${mergeAction.edges} links, ${mergeAction.conflicts} renamed factor conflicts`
+      return `merged a map: added ${mergeAction.nodes} factors, ${mergeAction.edges} links and ${mergeAction.regions} drawing objects, ${mergeAction.conflicts} renamed factor conflicts`
     }
     const clusterAction = tr.meta.get('clusterAction')
     if (clusterAction) {
@@ -507,7 +507,7 @@ export class History {
       .toArray()
       .map((rec) => `${timeAndDate(rec.time, true)}: ${rec.user} ${rec.action}`)
       .join('\n')
-    void navigator.clipboard.writeText(text).then(
+    navigator.clipboard.writeText(text).then(
       () => alertMsg('History copied to the clipboard', 'info'),
       (error) => {
         console.error('Could not copy history:', error)
