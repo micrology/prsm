@@ -10,7 +10,7 @@
   "opts": {
     "template": "prsm4/node_modules/docdash",
     "encoding": "utf8",
-    "destination": "./doc/jsdoc4",
+    "destination": "./prsm4/doc/jsdoc4",
     "recurse": true
   },
   "templates": {

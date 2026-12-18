@@ -9,6 +9,8 @@ Documentation and sample assets for PRSM, split into three areas:
 | [`examples/`](examples/) | Example `.prsm` maps and small demo scripts |
 
 Parent overview: [../README.md](../README.md). Live manual: [https://prsm.uk/help.html](https://prsm.uk/help.html).
+PRSM 4 keeps its separate manual and JSDoc under [`prsm4/doc/`](../prsm4/doc/);
+see the [PRSM 4 commands](../README.md#prsm-4-npm-scripts).
 
 ## User manual (`help/`)
 

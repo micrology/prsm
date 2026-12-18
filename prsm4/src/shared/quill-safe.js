@@ -55,7 +55,7 @@ function isSafeUrl(url) {
 /**
  * Replace Quill's default video blot so stored video ops cannot create iframes.
  * Call once before constructing any editor.
- * @param {typeof import('quill').default} Quill Quill constructor.
+ * @param {Function} Quill Quill constructor.
  * @returns {void}
  */
 export function secureQuill(Quill) {

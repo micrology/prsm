@@ -136,7 +136,9 @@ export class History {
   constructor({ store, room, withUI = true }) {
     this.store = store
     this.room = room
-    /** @type {Map<number, string>} compressed rollback snapshots by action time */
+    /** Compressed rollback snapshots by action time.
+     * @type {Map<number, string>}
+     */
     this.rollbacks = new Map()
     this.reset()
     store.doc.on('afterTransaction', (tr) => this.onTransaction(tr))

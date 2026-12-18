@@ -135,7 +135,7 @@ async function start() {
   console.log(`WebSocket: ws://localhost:${WS_PORT}; persistent rooms: ${DB_DIR}`)
   console.log(`Help API: http://127.0.0.1:${API_PORT}`)
   console.log(`Logs: ${LOG_FILE}`)
-  if (!existsSync(path.join(ROOT, 'doc/help4/doc_build/manual/Introduction.html'))) {
+  if (!existsSync(path.join(ROOT, 'prsm4/doc/help4/doc_build/manual/Introduction.html'))) {
     console.log('The manual has not been built. Run npm --prefix prsm4 run build:help:local.')
   }
 }
@@ -248,7 +248,7 @@ async function serve(request, response, token, shutdown) {
   }
   const manualPrefix = '/doc/help4/doc_build/'
   const manual = url.pathname.startsWith(manualPrefix)
-  const base = path.join(ROOT, manual ? 'doc/help4/doc_build' : 'dist4')
+  const base = path.join(ROOT, manual ? 'prsm4/doc/help4/doc_build' : 'dist4')
   let name
   try {
     name = decodeURIComponent(

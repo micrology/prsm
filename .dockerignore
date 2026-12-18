@@ -8,8 +8,10 @@
 !doc/help
 !doc/help/doc_build
 !doc/help/doc_build/**
-!doc/help4
-!doc/help4/doc_build
-!doc/help4/doc_build/**
+!prsm4
+!prsm4/doc
+!prsm4/doc/help4
+!prsm4/doc/help4/doc_build
+!prsm4/doc/help4/doc_build/**
 !ws-server
 !whatsnew.html

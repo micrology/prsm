@@ -310,7 +310,7 @@ the local websocket override and help API setting. The websocket override is
 retained in room and data-view links.
 The stack watches PRSM 4 source files and serves `dist4/` and the PRSM 4
 manual on the same origin. If Help is unavailable, build it with
-`npm ci --prefix doc/help4` followed by `npm --prefix prsm4 run build:help:local`.
+`npm ci --prefix prsm4/doc/help4` followed by `npm --prefix prsm4 run build:help:local`.
 
 The PRSM 4 websocket server in `prsm4/ws-server/` runs on **1235** and stores
 rooms in `dbDir4/`, separate from the legacy server's `dbDir/`. It automatically
@@ -462,7 +462,7 @@ Subpackages define additional scripts; see their READMEs and `package.json` file
 
 Run these from the repository root after installing the PRSM 4 dependencies
 as described above. The help and deploy commands also require
-`npm ci --prefix doc/help4`.
+`npm ci --prefix prsm4/doc/help4`.
 
 | Script | Purpose |
 | --- | --- |
@@ -473,7 +473,7 @@ as described above. The help and deploy commands also require
 | `npm --prefix prsm4 run deploy` | Build PRSM 4 and its manual |
 | `npm --prefix prsm4 test` | Run unit and collaboration integration tests |
 | `npm --prefix prsm4 run test:local` | Test local startup, persistence and shutdown |
-| `npm --prefix prsm4 run jsdoc` | Generate the PRSM 4 JSDoc index under `doc/jsdoc4` |
+| `npm --prefix prsm4 run jsdoc` | Generate the PRSM 4 JSDoc index under `prsm4/doc/jsdoc4` |
 | `npm --prefix prsm4 run start:all-locally` | Start the local PRSM 4 stack |
 | `npm --prefix prsm4 run stop:all-locally` | Stop the local PRSM 4 stack |
 | `npm --prefix prsm4 run stress` | Run the headless collaboration stress test |
@@ -483,7 +483,7 @@ from the legacy setting.
 
 The PRSM 4 build is separate from the legacy `dist/` output. Serve `dist4/`
 to run PRSM 4 locally; a server serving only `dist/` will not serve
-`prsm4.html` or `table4.html`. The PRSM 4 manual in `doc/help4/` is a draft
+`prsm4.html` or `table4.html`. The PRSM 4 manual in `prsm4/doc/help4/` is a draft
 copied from the legacy manual with its own image assets; some pages still
 need revision. The application opens this manual on the same host. Publish
 the manual at `/doc/help4/doc_build/` on the same host as the application,

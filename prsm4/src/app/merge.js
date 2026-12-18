@@ -38,7 +38,7 @@ const equal = (a, b) => JSON.stringify(a) === JSON.stringify(b)
  * @param {Map<string,string>} factors Source-to-destination factor IDs.
  * @param {Set<string>} ids Reserved destination IDs.
  * @param {function():string} freshId Reserve a new ID.
- * @returns {Array<[string,object]>} Records ready to add.
+ * @returns {Array<[string, object]>} Records ready to add.
  */
 function mergeRegions(store, file, factors, ids, freshId) {
   const records = file.regions ?? []

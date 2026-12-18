@@ -84,7 +84,7 @@ Install the PRSM 4 and manual dependencies and build it from the repository root
 
 ```bash
 npm ci --prefix prsm4
-npm ci --prefix doc/help4
+npm ci --prefix prsm4/doc/help4
 npm --prefix prsm4 run deploy
 docker build -f docker/docker-httpd/Dockerfile.prsm4 -t prsm4-httpd .
 docker run --rm -p 8080:8080 prsm4-httpd

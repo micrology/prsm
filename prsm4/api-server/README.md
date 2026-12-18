@@ -127,7 +127,7 @@ Read-only maps reject writes, but that flag is not an access-control mechanism.
 
 Document names on the wire are `prsm4` + room code (same convention as the frontend).
 The AI chat endpoint still requires the standard `AAA-BBB-CCC-DDD` room format.
-See the [API manual](../../doc/help4/docs/manual/Advanced/API.mdx) for request
+See the [API manual](../doc/help4/docs/manual/Advanced/API.mdx) for request
 fields, examples, validation and response formats.
 
 ### AI

@@ -30,8 +30,8 @@
   "scripts": {
     "dev": "parcel watch 'html/*.html' --target prsm4 --no-hmr",
     "build": "parcel build 'html/*.html' --target prsm4 --no-cache",
-    "build:help": "npm run build --prefix ../doc/help4",
-    "build:help:local": "npm run build --prefix ../doc/help4",
+    "build:help": "npm run build --prefix doc/help4",
+    "build:help:local": "npm run build --prefix doc/help4",
     "deploy": "npm run build && npm run build:help",
     "test": "cd .. && node --test prsm4/tests/unit/*.test.js prsm4/tests/integration/*.test.js",
     "test:local": "cd .. && node --test prsm4/tests/local-stack.test.js",

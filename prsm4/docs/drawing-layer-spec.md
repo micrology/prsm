@@ -6,7 +6,7 @@
 
 **Related sources (read-only references):**
 
-- User behaviour (legacy manual): `doc/help/docs/manual/Drawing.mdx` and draft `doc/help4/docs/manual/Drawing.mdx`
+- User behaviour (legacy manual): `doc/help/docs/manual/Drawing.mdx` and draft `prsm4/doc/help4/docs/manual/Drawing.mdx`
 - Legacy implementation (Fabric): `js/background.js` (~2558 lines) — **behaviour and data only**, do not port structure
 - Legacy file I/O of drawings: `js/files.js` (`loadPRSMfile` background / underlay; save path that writes `background`)
 - PRSM 4 design notes: `doc/cytoscape-data-model.md` §7 and decision 7 (Fabric → regions; freehand dropped)

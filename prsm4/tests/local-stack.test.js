@@ -32,6 +32,8 @@ async function createTestProject(dir) {
       ![
         path.join(root, 'prsm4', 'node_modules'),
         path.join(root, 'prsm4', 'api-server', 'node_modules'),
+        path.join(root, 'prsm4', 'doc', 'help4', 'node_modules'),
+        path.join(root, 'prsm4', 'doc', 'jsdoc4'),
         path.join(root, 'prsm4', '.parcel-cache'),
         path.join(root, 'prsm4', 'dist'),
       ].includes(source),
@@ -208,6 +210,9 @@ test(
       assert.equal(html.status, 200)
       const script = (await html.text()).match(/<script type="module" src="([^"]+)"/)[1]
       assert.match((await fetch(`${url}/${script}`)).headers.get('content-type'), /javascript/)
+      const manual = await fetch(`${url}/doc/help4/doc_build/manual/Introduction.html`)
+      assert.equal(manual.status, 200)
+      assert.match(await manual.text(), /PRSM 4/)
       assert.equal((await fetch(`${url}/__prsm4_local`, { method: 'POST' })).status, 403)
       assert.equal((await fetch(`${url}/not-a-file`)).status, 404)
       const helpRequest = {
