@@ -33,7 +33,8 @@
 		"parcel": "latest"
 	},
 	"overrides": {
-		"tar": "^8.0.2"
+		"tar": "^8.0.2",
+		"@lezer/lr": "1.4.13"
 	},
 	"allowScripts": {
 		"@parcel/watcher@2.6.0": true,
