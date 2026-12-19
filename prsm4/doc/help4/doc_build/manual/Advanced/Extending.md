@@ -6,7 +6,6 @@
 This page has not yet been fully revised for PRSM 4 and may describe the legacy app. See the [PRSM 4 overview](/doc/help4/doc_build/manual/Introduction.md) for current guidance.
 :::
 
-
 _(The following is intended for developers who want to extend PRSM)_
 
 The program code is available on [GitHub](https://github.com/micrology/prsm).

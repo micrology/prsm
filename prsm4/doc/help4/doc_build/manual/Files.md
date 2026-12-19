@@ -18,7 +18,7 @@ two versions use different rooms.
 ## Opening a map
 
 Use **Open** to choose a file. PRSM 4 recognises `.prsm`, `.xlsx`, `.xls`,
-`.csv`, `.graphml`, `.gexf`, `.gml`, `.dot` and `.gv`. Kumu and draw\.io are
+`.csv`, `.graphml`, `.gexf`, `.gml`, `.dot` and `.gv`. Kumu and draw.io are
 not supported.
 
 Opening a file replaces the current room's map **for everyone in the room**.
@@ -33,13 +33,17 @@ displayed. A `.prsm` file saved by PRSM 4 cannot be opened in the legacy app.
 
 ### Excel
 
+Excel import and export, and CSV import, load their supporting code on first
+use. If it is not already cached, a connection to the PRSM server is needed.
+If loading fails, check the connection and reload PRSM before trying again.
+
 An Excel workbook must contain sheets named `Factors` and `Links`. Each needs
 a header row:
 
-| Sheet   | Required columns | Optional columns                                                        |
-| ------- | ---------------- | ----------------------------------------------------------------------- |
-| Factors | `Label`          | `ID`, `Note` or `Description`, `Style`, `X`, `Y`                        |
-| Links   | `From`, `To`     | `ID`, `SourceID`, `TargetID`, `Label`, `Note` or `Description`, `Style` |
+| Sheet | Required columns | Optional columns |
+| - | - | - |
+| Factors | `Label` | `ID`, `Note` or `Description`, `Style`, `X`, `Y` |
+| Links | `From`, `To` | `ID`, `SourceID`, `TargetID`, `Label`, `Note` or `Description`, `Style` |
 
 `From` and `To` identify factors by label. If labels are duplicated, use
 `SourceID` and `TargetID` to identify the relevant factor IDs. Style numbers

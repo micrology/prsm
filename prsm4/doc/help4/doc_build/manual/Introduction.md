@@ -44,7 +44,7 @@ Opening a file to replace a nonempty shared map requires confirmation.
 
 The app also imports Excel, CSV, GraphML, GEXF, GML and Graphviz DOT/GV,
 and exports Excel, GraphML, GEXF, GML and DOT. These interchange formats are
-not complete backups. Kumu and draw\.io are not supported.
+not complete backups. Kumu and draw.io are not supported.
 
 Image export produces an 8192 × 8192 PNG of the visible map, framed around
 selected factors if any. It omits the on-screen legend and legacy background
@@ -53,11 +53,10 @@ factor notes and link notes. See the [files page](/doc/help4/doc_build/manual/Fi
 
 ## See the tour again
 
-Open this manual using the map's **Help**
- button, click
-reset the tour
-,
+Open this manual using the map's **Help** button, click
+reset the tour,
 then reload the map.
+
 The Participatory System Mapper (PRSM for short) is a web app that makes it easy for a group of people working together to draw networks (or 'maps') of systems.
 
 ![Example map: Some factors causing loss of biodiversity](/images/biodiversityImproved.webp)

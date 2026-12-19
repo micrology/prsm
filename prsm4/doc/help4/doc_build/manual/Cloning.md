@@ -41,5 +41,8 @@ the merge is rejected until the ambiguity is resolved.
 For matched factors and links, incoming notes replace differing existing
 notes; existing styles and link labels are retained if they differ. New
 elements are added, and PRSM reports conflicts or omissions. Attribute titles
-must agree between the maps before merging. Clusters and source background
-drawings are not merged. Use **Undo** to undo a merge.
+must agree between the maps before merging. Clusters are not merged. Source
+background drawings are added in front of existing drawings, retaining their
+relative order. If a source Collection would share a factor with another
+Collection, or the destination map is clustered, resolve that first before
+merging. Use **Undo** to undo a merge.

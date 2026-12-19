@@ -13,7 +13,9 @@ All factors and links may have Notes associated with them.  These notes are disp
 The descriptions may be typed in by hand, or they can be generated using a Large Language Model (LLM), a type of artificial intelligence (AI).
 
 To get AI to create a description, select a node or a link and click on the 'sparkle' button  ![Notes Window button](/doc/help4/doc_build/images/SparkleIcon.png) at the top of the Note panel.  After a short pause, the Note panel will be filled with an AI generated description.  This text can be  - and usually should be - edited to provide more detail and correct any mistakes.  The text may be too long for it all to be visible within the Note panel.  You can scroll the text, or click on the New window icon ![Notes Window button](/doc/help4/doc_build/images/newwindow.png) to copy the text into a much larger window.
+
 ![Factor with AI generated Note](/doc/help4/doc_build/images/AIFactorNote.png)
+
 The AI is provided with the factor label (or the 'from' and 'to' factor labels for links) as cues for the description, together with the labels of the factors in the map as context. Hence, factor labels should be precise.
 
 :::tip
@@ -60,6 +62,7 @@ Maximum total output length: 200 words.
 When you open the [map overview](/doc/help4/doc_build/manual/GettingStarted.md#overview) (using the toggle at the middle left edge of the map window), the editing toolbar at the top includes the 'Sparkle' button that can be used to get an AI generated description of the whole map. The AI is provided with the map title and the factor labels. The same cautions should be borne in mind: the text it generates should be treated as fallible and only a starting point for a more expert and more informed description. Do not rely on the accuracy of the text, or on the validity of the web links and academic papers cited. It should be carefully checked.
 
 ![AI generated map description](/doc/help4/doc_build/images/AIMapDescription.png)
+
 :::info
 
 The prompt for the map overview is:
