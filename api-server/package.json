@@ -32,6 +32,9 @@
 	"devDependencies": {
 		"parcel": "latest"
 	},
+	"overrides": {
+		"tar": "^8.0.2"
+	},
 	"allowScripts": {
 		"@parcel/watcher@2.6.0": true,
 		"@swc/core@1.16.22": true,
