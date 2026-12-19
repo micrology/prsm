@@ -10,8 +10,8 @@ See the file LICENSE.md for details.
 Creates room identifiers and determines the collaboration server and document name.
 ********************************************************************************************/
 
-export const PRODUCTION_SERVER = 'wss://www.prsm.uk/wss'
-const LOCAL_SERVER_PORT = 1234
+export const PRODUCTION_SERVER = 'wss://prsm.uk/wss4'
+const LOCAL_SERVER_PORT = 1235
 // version 4 maps use a different schema, so they must never share a room name with older maps
 const ROOM_PREFIX = 'prsm4'
 

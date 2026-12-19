@@ -1,0 +1,21 @@
+[Unit]
+Description=PRSM 4 WebSocket Server
+After=network.target
+
+[Service]
+Type=simple
+User=ec2-user
+WorkingDirectory=/data/prsm
+ExecStart=/usr/bin/node /data/prsm/prsm4/ws-server/src/server.js
+Environment=HOST=127.0.0.1
+Environment=PORT=1235
+Environment=YPERSISTENCE=/data/prsm/dbDir4
+Environment=VERBOSE=1
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=prsm4-websocket-server
+
+[Install]
+WantedBy=multi-user.target

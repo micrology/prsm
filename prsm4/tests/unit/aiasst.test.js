@@ -19,7 +19,7 @@ test('help requests use the local stack proxy without changing other deployments
   )
   assert.equal(
     helpServiceOrigin(new URL('https://prsm.uk/prsm4.html?localApi=1')),
-    'https://prsm.uk'
+    'https://prsm.uk/prsm4'
   )
 })
 

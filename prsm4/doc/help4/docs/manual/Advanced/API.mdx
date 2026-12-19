@@ -2,11 +2,11 @@
 
 PRSM 4 provides an HTTP API for reading and modifying an existing map. The map
 must first be created in the PRSM 4 web app. Its room ID identifies the map; see
-[Sharing](/manual/GettingStarted#sharing). Room IDs are converted to uppercase.
+[Sharing](/manual/Cloning#sharing-a-room). Room IDs are converted to uppercase.
 Encode room and element IDs as URL path components.
 
 The base URL depends on where the PRSM 4 API server is deployed. The examples
-below use `https://prsm.uk/api/map`; this address must be routed to the PRSM 4
+below use `https://prsm.uk/prsm4/api/map`; this address is routed to the PRSM 4
 API server. The local PRSM 4 stack exposes it at
 `http://localhost:3002/api/map` by default.
 
@@ -38,7 +38,7 @@ changes can supersede an API update.
 
 ## Map
 
-| Method | Path after `/api/map` | Result |
+| Method | Path after the base URL | Result |
 | --- | --- | --- |
 | GET | `/{room}` | Room, title, viewOnly, version, background, attributeTitles, and summaries of nodes and edges |
 | PATCH | `/{room}` | Update `title` and/or `background`; returns room, title and background |
@@ -50,9 +50,9 @@ contains `id`, `source`, `target` and, if set, `label`. A map's version is its
 PRSM 4 schema version.
 
 ```bash
-curl https://prsm.uk/api/map/ABC-DEF-GHI-JKL
+curl https://prsm.uk/prsm4/api/map/ABC-DEF-GHI-JKL
 
-curl -X PATCH https://prsm.uk/api/map/ABC-DEF-GHI-JKL \
+curl -X PATCH https://prsm.uk/prsm4/api/map/ABC-DEF-GHI-JKL \
   -H 'Content-Type: application/json' \
   -d '{"update":{"title":"My map","background":"#ffffff"}}'
 ```
@@ -63,7 +63,7 @@ Each factor or link is addressed by its ID. IDs must be unique across factors,
 links and drawing regions. A POST fails rather than replacing an existing
 element. The API returns the created or updated record including its `id`.
 
-| Method | Path after `/api/map` | Body or effect |
+| Method | Path after the base URL | Body or effect |
 | --- | --- | --- |
 | GET | `/{room}/factor/{id}` | Return one factor |
 | POST | `/{room}/factor/{id}` | `{"spec":{"label":"A factor"}}` |
@@ -96,7 +96,7 @@ their previous values. IDs and creation/modification timestamps cannot be
 supplied; the server records timestamps for API edits.
 
 ```bash
-BASE=https://prsm.uk/api/map/ABC-DEF-GHI-JKL
+BASE=https://prsm.uk/prsm4/api/map/ABC-DEF-GHI-JKL
 
 curl -X POST "$BASE/factor/factor-1" -H 'Content-Type: application/json' \
   -d '{"spec":{"label":"Housing","x":100,"y":50}}'
@@ -110,7 +110,7 @@ curl -X PATCH "$BASE/factor/factor-1" -H 'Content-Type: application/json' \
 
 ## Styles
 
-| Method | Path after `/api/map` | Result or body |
+| Method | Path after the base URL | Result or body |
 | --- | --- | --- |
 | GET | `/{room}/styles` | Array of `[id, style]` pairs |
 | GET | `/{room}/styles/{id}` | One `[id, style]` pair |

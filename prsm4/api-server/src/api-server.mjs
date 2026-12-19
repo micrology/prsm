@@ -41,7 +41,7 @@ import {
 process.title = 'api-server'
 
 const websocket = process.env.PRSM4_WEBSOCKET_URL ||
-	(process.env.NODE_ENV === 'dev' ? 'ws://localhost:1235' : 'wss://www.prsm.uk/wss')
+	(process.env.NODE_ENV === 'dev' ? 'ws://localhost:1235' : 'wss://prsm.uk/wss4')
 
 const cacheResults = process.env.DONT_CACHE_HELP !== 'true'
 const ROOM_ID_RE = /^[A-Z]{3}-[A-Z]{3}-[A-Z]{3}-[A-Z]{3}$/

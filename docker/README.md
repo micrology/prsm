@@ -90,11 +90,10 @@ docker build -f docker/docker-httpd/Dockerfile.prsm4 -t prsm4-httpd .
 docker run --rm -p 8080:8080 prsm4-httpd
 ```
 
-Open `http://localhost:8080/prsm/prsm4.html`. Run the websocket service separately
-on port 1234; configure `YPERSISTENCE` if maps must survive server restarts. The
-same websocket service can serve both versions: PRSM 4 uses a separate document
-namespace. The PRSM 4 manual is still a draft and is built without the legacy
-manual's AWS knowledge-base synchronization.
+Open `http://localhost:8080/prsm/prsm4.html`. Run the PRSM 4 websocket service
+separately on port 1235 and configure `YPERSISTENCE` if maps must survive
+restarts. The container does not provide the PRSM 4 API service. The PRSM 4
+manual is built without the legacy manual's AWS knowledge-base synchronization.
 
 Multi-arch publish (maintainers): root `npm run rebuild-docker` runs `build-for-docker` then pushes both images:
 

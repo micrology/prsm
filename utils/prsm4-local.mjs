@@ -248,11 +248,16 @@ async function serve(request, response, token, shutdown) {
   }
   const manualPrefix = '/doc/help4/doc_build/'
   const manual = url.pathname.startsWith(manualPrefix)
+  const assetPrefix = '/dist4/'
   const base = path.join(ROOT, manual ? 'prsm4/doc/help4/doc_build' : 'dist4')
   let name
   try {
     name = decodeURIComponent(
-      manual ? url.pathname.slice(manualPrefix.length) : url.pathname.slice(1)
+      manual
+        ? url.pathname.slice(manualPrefix.length)
+        : url.pathname.startsWith(assetPrefix)
+          ? url.pathname.slice(assetPrefix.length)
+          : url.pathname.slice(1)
     )
   } catch {
     response.writeHead(400).end('Invalid URL')

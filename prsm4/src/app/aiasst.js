@@ -43,7 +43,7 @@ export async function requestHelp(baseUrl, messages, room) {
  */
 export function helpServiceOrigin(url) {
   const isLocal = url.hostname === '127.0.0.1' || url.hostname === 'localhost'
-  if (!isLocal) return 'https://prsm.uk'
+  if (!isLocal) return 'https://prsm.uk/prsm4'
   return url.searchParams.get('localApi') === '1' ? url.origin : `http://${url.hostname}:3001`
 }
 

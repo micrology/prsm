@@ -65,9 +65,6 @@ npm run dev          # Parcel serves src/index.html on port 4000
 npm run build:app    # Build that page into dist/
 ```
 
-The copied `testAPI.sh` modifies legacy-format maps; do not run it against a
-PRSM 4 map.
-
 ## Production (systemd)
 
 Sample unit: [`prsm4-api-server.service`](prsm4-api-server.service). Install under `/etc/systemd/system/`, adjust paths/user and proxy routing, then:
@@ -78,10 +75,8 @@ sudo systemctl enable --now prsm4-api-server
 journalctl -f -u prsm4-api-server
 ```
 
-Typical reverse-proxy setup exposes this service under `https://your-host/api/…` on the same origin as the static app (CORS defaults allow `https://prsm.uk` and localhost).
-The PRSM 4 client still uses the existing public `/api/` URLs. Deploying this
-copy does not change the production proxy: configure routing to the copied
-service separately, taking care not to disrupt legacy PRSM.
+The production reverse proxy exposes this service under `/prsm4/api/`, separate
+from the legacy `/api/`. See the [deployment guide](../deploy/README.md).
 
 ## Secrets and configuration
 
@@ -95,7 +90,7 @@ On start, [`src/secrets.mjs`](src/secrets.mjs) loads secret id **`prsm/api-serve
 | --- | --- | --- |
 | `PORT` | `3001` | HTTP listen port |
 | `NODE_ENV` | — | Set to `dev` to use `ws://localhost:1235` instead of production WSS |
-| `PRSM4_WEBSOCKET_URL` | `wss://www.prsm.uk/wss` (dev: `ws://localhost:1235`) | PRSM 4 websocket server URL |
+| `PRSM4_WEBSOCKET_URL` | `wss://prsm.uk/wss4` (dev: `ws://localhost:1235`) | PRSM 4 websocket server URL |
 | `AWS_REGION` | `eu-west-2` | Bedrock + Secrets Manager region |
 | `BEDROCK_API_KEY` | required for AI | Bearer token for Bedrock Runtime Converse |
 | `MODEL_ID` | `eu.anthropic.claude-haiku-4-5-20251001-v1:0` | Primary (quality) chat / help model |
@@ -129,6 +124,9 @@ Document names on the wire are `prsm4` + room code (same convention as the front
 The AI chat endpoint still requires the standard `AAA-BBB-CCC-DDD` room format.
 See the [API manual](../doc/help4/docs/manual/Advanced/API.mdx) for request
 fields, examples, validation and response formats.
+
+The paths below are the API server's direct paths. In production, prefix them
+with `/prsm4` (for example, `/prsm4/api/map/:room`).
 
 ### AI
 
@@ -205,9 +203,9 @@ See the file header for `CONTEXT`, `MAX_TOKENS`, `DEBUG`, and related env vars. 
 
 ## How the frontend reaches this service
 
-- Production chat: same origin `/api/chat/…` (see `js/ai.js`)
-- Local chat: `http://localhost:3001` when the page uses `debug=local`
-- Help Assistant: `https://prsm.uk` or `http://localhost:3001` when the host is localhost (see `js/aiasst.js`)
+- Production chat: `https://prsm.uk/prsm4/api/chat/…`
+- Production Help Assistant: `https://prsm.uk/prsm4/api/helpAssistant`
+- Local stack: requests go through its HTTP proxy to port 3002.
 
 ## Licence
 

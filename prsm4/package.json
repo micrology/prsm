@@ -15,7 +15,7 @@
   "targets": {
     "prsm4": {
       "distDir": "../dist4",
-      "publicUrl": "."
+      "publicUrl": "/dist4/"
     }
   },
   "browserslist": [

@@ -31,7 +31,7 @@ export function shouldShowWhatsNew(version, storage) {
  */
 export async function showWhatsNew(version) {
   if (!shouldShowWhatsNew(version, localStorage)) return
-  const response = await fetch('./whatsnew.html', { cache: 'no-cache' })
+  const response = await fetch('/dist4/whatsnew.html', { cache: 'no-cache' })
   if (!response.ok) throw new Error(`What's New request failed: ${response.status}`)
   const html = await response.text()
   const dialog = elem('whatsnew')

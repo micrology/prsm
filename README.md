@@ -332,8 +332,8 @@ uses the API's configured knowledge base, which must contain PRSM 4 guidance
 to answer version-specific questions accurately.
 The map-data API is available locally at `http://localhost:3002/api/map` and
 uses the native PRSM 4 map format.
-The public PRSM 4 app still uses the existing `/api/` URLs; deploying the copy
-requires separate production proxy configuration.
+For production coexistence with legacy PRSM, see the
+[PRSM 4 deployment guide](prsm4/deploy/README.md).
 
 Logs and a control file are kept in `${TMPDIR:-/tmp}/prsm4-local/`. Stop
 only this stack with:

@@ -209,7 +209,8 @@ test(
       const html = await fetch(`${url}${redirect.headers.get('location')}`)
       assert.equal(html.status, 200)
       const script = (await html.text()).match(/<script type="module" src="([^"]+)"/)[1]
-      assert.match((await fetch(`${url}/${script}`)).headers.get('content-type'), /javascript/)
+      assert.match((await fetch(new URL(script, url))).headers.get('content-type'), /javascript/)
+      assert.equal((await fetch(`${url}/dist4/whatsnew.html`)).status, 200)
       const manual = await fetch(`${url}/doc/help4/doc_build/manual/Introduction.html`)
       assert.equal(manual.status, 200)
       assert.match(await manual.text(), /PRSM 4/)

@@ -2,7 +2,16 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as Y from 'yjs'
 import { MapStore } from '../../src/graph/store.js'
-import { ensureRoom, generateRoom, roomFromUrl } from '../../src/app/room.js'
+import { ensureRoom, generateRoom, roomFromUrl, serverUrl } from '../../src/app/room.js'
+
+test('PRSM 4 uses its own production and local collaboration servers', () => {
+  assert.equal(serverUrl(new URL('https://prsm.uk/prsm4.html')), 'wss://prsm.uk/wss4')
+  assert.equal(serverUrl(new URL('http://localhost:4174/prsm4.html')), 'ws://localhost:1235')
+  assert.equal(
+    serverUrl(new URL('https://prsm.uk/prsm4.html?ws=ws%3A%2F%2Fexample.test')),
+    'ws://example.test'
+  )
+})
 
 test('generated rooms use the conventional format without rejecting supplied room names', () => {
   for (let i = 0; i < 1000; i++) {
