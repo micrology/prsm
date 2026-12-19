@@ -83,8 +83,8 @@
   },
   "allowScripts": {
     "@parcel/watcher@2.6.0": true,
-    "@swc/core@1.16.22": true,
     "lmdb@2.8.5": true,
-    "msgpackr-extract@3.0.7": true
+    "msgpackr-extract@3.0.7": true,
+    "@swc/core@1.16.31": true
   }
 }

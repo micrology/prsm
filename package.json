@@ -133,11 +133,11 @@
     "lightningcss-linux-arm64-gnu": "^1.30.2"
   },
   "allowScripts": {
-    "@swc/core@1.16.22": true,
-    "canvas@3.2.3": true,
     "classic-level@3.0.0": true,
     "lmdb@2.8.5": true,
     "msgpackr-extract@3.0.7": true,
-    "@parcel/watcher@2.5.1": true
+    "@parcel/watcher@2.6.0": true,
+    "@swc/core@1.16.31": true,
+    "canvas@3.2.5": true
   }
 }
