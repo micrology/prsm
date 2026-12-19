@@ -12,12 +12,13 @@ After=network.target
 [Service]
 Type=simple
 User=ec2-user
-ExecStart=/usr/bin/node /data/prsm/prsm4/api-server/src/api-server.mjs
+WorkingDirectory=/data/prsm4
+ExecStart=/usr/bin/node /data/prsm4/prsm4/api-server/src/api-server.mjs
 Environment='AWS_REGION=eu-west-2'
 Environment='HOST=127.0.0.1'
 Environment='PORT=3002'
 Environment='PRSM4_WEBSOCKET_URL=ws://127.0.0.1:1235'
-Environment='HELP_CACHE_LOCATION=/data/prsm/prsm4/helpCache.db'
+Environment='HELP_CACHE_LOCATION=/data/prsm4/prsm4/helpCache.db'
 Restart=always
 RestartSec=10
 StandardOutput=journal

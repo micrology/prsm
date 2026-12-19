@@ -1,18 +1,21 @@
 # Deploy PRSM 4 alongside legacy PRSM
 
-These instructions assume Apache's HTTPS virtual host serves the repository
-root `/data/prsm` and reads its `.htaccess` (`AllowOverride` permits at least
-`FileInfo`). Confirm the actual `DocumentRoot`, virtual host, service user and
-Node executable on the server before applying them. Do not change the legacy
+Keep the live legacy checkout at `/data/prsm` on its current branch. Deploy
+`cyto` from a **separate clone at `/data/prsm4`**; do not switch branches or
+pull `cyto` in the legacy checkout. The sample Apache configuration serves
+PRSM 4 directly from the separate clone, without changing the legacy
+`.htaccess`. Confirm the actual HTTPS virtual host, service user and Node
+executable before applying these instructions. Do not change the legacy
 `/wss` or `/api/` proxy rules, services, `dist/`, or `dbDir`.
 
 | Component | PRSM 4 | Legacy (unchanged) |
 | --- | --- | --- |
+| Checkout | `/data/prsm4` on `cyto` | `/data/prsm` on its current branch |
 | App | `/prsm4.html`, assets under `/dist4/` | `/prsm.html`, assets under `/dist/` |
 | WebSocket | `/wss4/` → `127.0.0.1:1235` | `/wss` → port 1234 |
 | API | `/prsm4/api/` → `127.0.0.1:3002/api/` | `/api/` → port 3001 |
 | Database | `/data/prsm/dbDir4` | `/data/prsm/dbDir` |
-| Help cache | `/data/prsm/prsm4/helpCache.db` | legacy cache |
+| Help cache | `/data/prsm4/prsm4/helpCache.db` | legacy cache |
 
 These are separate databases. Existing online legacy rooms are **not**
 automatically copied: export a legacy map to a file and import it into PRSM 4.
@@ -21,11 +24,30 @@ database. PRSM 4 changes are independent of the legacy map. PRSM 4 rooms
 previously created through the legacy `/wss` server also remain in the legacy
 database and will not appear automatically in `dbDir4`.
 
-## 1. Build on the server
+## 1. Clone and build on the server
 
-After committing, pushing and pulling the repository, from `/data/prsm`:
+Commit and push the PRSM 4 changes to `origin/cyto` first. On the server,
+create a separate directory and clone **as `ec2-user`**, not as root:
 
 ```bash
+if [ -e /data/prsm4 ]; then
+  echo "STOP: /data/prsm4 already exists; inspect it before proceeding."
+else
+  sudo install -d -o ec2-user -g ec2-user -m 755 /data/prsm4 &&
+    git clone --branch cyto --single-branch https://github.com/micrology/prsm.git /data/prsm4 &&
+    git -C /data/prsm4 branch --show-current &&
+    git -C /data/prsm4 status --short
+fi
+```
+
+The branch must be `cyto`. If `/data/prsm4` already exists, stop and inspect
+it rather than replacing it. The clone command must succeed before continuing.
+For later updates, check for local changes and then use
+`git -C /data/prsm4 pull --ff-only origin cyto`; do not pull in `/data/prsm`.
+After checking the clone, change to `/data/prsm4` and build:
+
+```bash
+cd /data/prsm4
 node --version
 npm ci --prefix prsm4
 npm ci --prefix prsm4/api-server
@@ -34,18 +56,17 @@ npm --prefix prsm4 run deploy
 ```
 
 Use a supported current Node release (Node 24 LTS recommended) with npm and
-enough disk space. These commands build only `dist4/` and the PRSM 4 manual;
-they do not rebuild legacy PRSM. The manual's build output is
-`prsm4/doc/help4/doc_build/`. Keep Apache's existing compression configuration
-enabled; `.htaccess` enables `mod_deflate` when available.
+enough disk space. These commands build only `/data/prsm4/dist4/` and
+`/data/prsm4/prsm4/doc/help4/doc_build/`; they do not rebuild legacy PRSM.
 
 ## 2. Install separate services
 
 The sample units use `/usr/bin/node`, user `ec2-user`, and the paths in the
 table. Check `command -v node` and `/usr/bin/node --version`; if different,
 edit **both installed units** to use the absolute path of the intended Node
-executable. Ensure that user can read the application and write to `dbDir4`
-and `prsm4/` (for the help cache). Check disk space and back up data regularly.
+executable. Ensure that user can read the separate clone and write to
+`/data/prsm/dbDir4` and `/data/prsm4/prsm4/` (for the help cache). Check disk
+space and back up data regularly.
 
 The API retrieves the existing `prsm/api-server/config` secret from AWS
 Secrets Manager at startup. The `ec2-user` service credentials or EC2 instance
@@ -73,20 +94,22 @@ the EC2 security group. They do not restart either legacy service.
 ## 3. Add Apache routing
 
 Back up the active Apache virtual-host configuration. Inside the **HTTPS**
-virtual host, add this line **before** the existing legacy `ProxyPass /wss`
-and `ProxyPass /api/` lines:
+virtual host, add this line **before** the existing legacy `ProxyPass` and
+`Alias` lines:
 
 ```apache
-Include /data/prsm/prsm4/deploy/apache-prsm4.conf
+Include /data/prsm4/prsm4/deploy/apache-prsm4.conf
 ```
 
 Ordering matters: Apache matches proxy rules in order, and `/wss` also matches
 the beginning of `/wss4/`. The included file contains the two PRSM 4 proxy
-rules and an alias for the manual. Adjust the alias path if the checkout is
-elsewhere. Enable Apache modules `proxy`, `proxy_http`, `proxy_wstunnel`,
-`alias`, `rewrite` and `headers`, and verify that the Apache user can read
-`dist4/` and the manual. The root `.htaccess` directs only the PRSM 4 entry
-pages and `/dist4/` assets to the new build; existing legacy rewrites remain.
+rules and aliases for the PRSM 4 entry pages, assets and manual. Adjust all
+paths in the include and both units if the checkout is elsewhere. Enable
+Apache modules `proxy`, `proxy_http`, `proxy_wstunnel`, `alias`, `headers`,
+`mime`, and `deflate`, and verify that the Apache user can traverse
+`/data/prsm4` and read the built files. The include supplies headers and
+compression for PRSM 4 and disables `.htaccess` overrides in the separate
+checkout; the legacy `.htaccess` and its rewrites remain unchanged.
 
 Before a graceful reload, check the configuration. If this fails, correct it
 without reloading:

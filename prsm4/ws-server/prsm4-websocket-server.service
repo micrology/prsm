@@ -5,8 +5,8 @@ After=network.target
 [Service]
 Type=simple
 User=ec2-user
-WorkingDirectory=/data/prsm
-ExecStart=/usr/bin/node /data/prsm/prsm4/ws-server/src/server.js
+WorkingDirectory=/data/prsm4
+ExecStart=/usr/bin/node /data/prsm4/prsm4/ws-server/src/server.js
 Environment=HOST=127.0.0.1
 Environment=PORT=1235
 Environment=YPERSISTENCE=/data/prsm/dbDir4
