@@ -214,6 +214,17 @@ test(
       const manual = await fetch(`${url}/doc/help4/doc_build/manual/Introduction.html`)
       assert.equal(manual.status, 200)
       assert.match(await manual.text(), /PRSM 4/)
+      for (const page of ['Introduction', 'Advanced/API', 'Additional%20help']) {
+        const response = await fetch(`${url}/doc/help4/doc_build/manual/${page}?reload=1`)
+        assert.equal(response.status, 200)
+        assert.match(response.headers.get('content-type'), /text\/html/)
+      }
+      assert.equal(
+        (await fetch(`${url}/doc/help4/doc_build/manual/Introduction`, { method: 'HEAD' })).status,
+        200
+      )
+      assert.equal((await fetch(`${url}/doc/help4/doc_build/manual/Introduction.md`)).status, 200)
+      assert.equal((await fetch(`${url}/doc/help4/doc_build/manual/does-not-exist`)).status, 404)
       assert.equal((await fetch(`${url}/__prsm4_local`, { method: 'POST' })).status, 403)
       assert.equal((await fetch(`${url}/not-a-file`)).status, 404)
       const helpRequest = {

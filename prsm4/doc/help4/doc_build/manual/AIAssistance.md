@@ -59,7 +59,7 @@ Maximum total output length: 200 words.
 
 ## System map overview description
 
-When you open the [map overview](/doc/help4/doc_build/manual/GettingStarted.md#overview) (using the toggle at the middle left edge of the map window), the editing toolbar at the top includes the 'Sparkle' button that can be used to get an AI generated description of the whole map. The AI is provided with the map title and the factor labels. The same cautions should be borne in mind: the text it generates should be treated as fallible and only a starting point for a more expert and more informed description. Do not rely on the accuracy of the text, or on the validity of the web links and academic papers cited. It should be carefully checked.
+When you open the map overview (using the toggle at the middle left edge of the map window), the editing toolbar at the top includes the 'Sparkle' button that can be used to get an AI generated description of the whole map. The AI is provided with the map title and the factor labels. The same cautions should be borne in mind: the text it generates should be treated as fallible and only a starting point for a more expert and more informed description. Do not rely on the accuracy of the text, or on the validity of the web links and academic papers cited. It should be carefully checked.
 
 ![AI generated map description](/doc/help4/doc_build/images/AIMapDescription.png)
 

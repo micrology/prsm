@@ -5,7 +5,7 @@ import http from 'http'
 import * as number from 'lib0/number'
 import { setupWSConnection } from './utils.js'
 
-process.title = 'websocket-server'
+process.title = 'websocket-server4'
 
 const wss = new WebSocketServer({
   noServer: true,

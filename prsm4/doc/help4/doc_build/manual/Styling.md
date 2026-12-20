@@ -20,7 +20,7 @@ Double clicking on any of the 15 styles opens a dialog box to change the style:
 
 ![Factors Style](/doc/help4/doc_build/images/FactorsStyle.png)
 
-There are options to change the colour of the background (the 'fill'), the border and the font, to change the shape, for example to a rectangle or a circle, to change the border from solid to dashed or dotted or none, and to change the font size of the label.  Clicking on the padlock symbol will [lock](/doc/help4/doc_build/manual/GettingStarted.md#notes) all the factors with this style; clicking on it again will unlock them all. The Size slider adjusts the relative size of the factors. Moving the dot on the slider to the far left sets the factors to their normal size, and moving it to the right makes the factors bigger.
+There are options to change the colour of the background (the 'fill'), the border and the font, to change the shape, for example to a rectangle or a circle, to change the border from solid to dashed or dotted or none, and to change the font size of the label.  Clicking on the padlock symbol will lock all the factors with this style; clicking on it again will unlock them all. The Size slider adjusts the relative size of the factors. Moving the dot on the slider to the far left sets the factors to their normal size, and moving it to the right makes the factors bigger.
 
 Clicking on one of the coloured circles ('colour wells') brings up a dialog to choose a colour.
 

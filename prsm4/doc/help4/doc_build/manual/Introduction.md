@@ -9,6 +9,8 @@ describe the legacy app. The overview below describes PRSM 4.
 
 ## Starting and sharing a map
 
+Open this manual using the map's **Help** button, click reset the tour, then reload the map.
+
 Opening PRSM 4 creates a room for your map. Give the map a title at the top
 of the page. Select **Share** to copy its link or show its QR code to other
 participants. People who open that link can work on the same map.

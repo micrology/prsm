@@ -42,7 +42,7 @@ export function selectionMessage(selected) {
   if (nodes.length > 5) parts.push(`${nodes.length} factors`)
   else if (nodes.length) {
     parts.push(
-      `Factor${nodes.length === 1 ? '' : 's'}: ${joinNames(nodes.map((n) => `'${shortLabel(n.data('label'))}'`))}`
+      `Factor${nodes.length === 1 ? '' : 's'} ${joinNames(nodes.map((n) => `'${shortLabel(n.data('label'))}'`))}`
     )
   }
   if (edges.length > 2) parts.push(`${edges.length} links`)

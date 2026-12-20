@@ -31,6 +31,16 @@ export function bindZoomControl(cy) {
   listen('zoom', 'input', () => zoomTo(Math.max(Number(slider.value), cy.minZoom())))
   listen('zoomminus', 'click', () => zoomTo(cy.zoom() / ZOOM_STEP))
   listen('zoomplus', 'click', () => zoomTo(cy.zoom() * ZOOM_STEP))
+  listen('navbar', 'dblclick', (event) => {
+    if (
+      event.target.closest(
+        'button, a, input, select, textarea, summary, [contenteditable], .tooltip, #rooms-menu'
+      )
+    ) {
+      return
+    }
+    fitMap(cy)
+  })
   cy.on('zoom', () => {
     slider.value = cy.zoom()
   })

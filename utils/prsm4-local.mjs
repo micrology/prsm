@@ -263,13 +263,20 @@ async function serve(request, response, token, shutdown) {
     response.writeHead(400).end('Invalid URL')
     return
   }
-  const file = path.resolve(base, name || 'index.html')
+  let file = path.resolve(base, name || 'index.html')
   if (!file.startsWith(`${base}${path.sep}`)) {
     response.writeHead(403).end('Forbidden')
     return
   }
   try {
-    const info = await stat(file)
+    let info
+    try {
+      info = await stat(file)
+    } catch (error) {
+      if (!manual || !['ENOENT', 'ENOTDIR'].includes(error.code)) throw error
+      file += '.html'
+      info = await stat(file)
+    }
     if (!info.isFile()) throw Object.assign(new Error('Not a file'), { code: 'ENOENT' })
     response.writeHead(200, {
       'content-type': MIME_TYPES[path.extname(file).toLowerCase()] || 'application/octet-stream',

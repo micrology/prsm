@@ -106,17 +106,16 @@ the beginning of `/wss4/`. The included file contains the two PRSM 4 proxy
 rules and aliases for the PRSM 4 entry pages, assets and manual. Adjust all
 paths in the include and both units if the checkout is elsewhere. Enable
 Apache modules `proxy`, `proxy_http`, `proxy_wstunnel`, `alias`, `headers`,
-`mime`, and `deflate`, and verify that the Apache user can traverse
-`/data/prsm4` and read the built files. The include supplies headers and
-compression for PRSM 4 and disables `.htaccess` overrides in the separate
+`mime`, `filter`, `deflate`, and `rewrite`, and verify that the Apache user can
+traverse `/data/prsm4` and read the built files. The include supplies headers
+and compression for PRSM 4 and disables `.htaccess` overrides in the separate
 checkout; the legacy `.htaccess` and its rewrites remain unchanged.
 
 Before a graceful reload, check the configuration. If this fails, correct it
 without reloading:
 
 ```bash
-sudo apachectl configtest
-sudo systemctl reload httpd
+sudo apachectl configtest && sudo systemctl reload httpd
 ```
 
 ## 4. Verify and roll back
@@ -126,8 +125,8 @@ then open the same room in another browser. Confirm synchronization, reload,
 and verify the map persisted. Check the browser network panel for assets under
 `/dist4/`, the WebSocket under `/wss4/`, and AI requests under `/prsm4/api/`.
 Try a note and the Help Assistant when AWS access is configured. Open the PRSM 4
-manual and its images. Check `https://prsm.uk/prsm.html` and a legacy room,
-including collaboration and AI, still work as before.
+manual and its images, and reload a manual page. Check `https://prsm.uk/prsm.html`
+and a legacy room, including collaboration and AI, still work as before.
 
 The map API and WebSocket room IDs are not authentication. Anyone with a room
 ID and network access can read it and, unless it is read-only, modify it.

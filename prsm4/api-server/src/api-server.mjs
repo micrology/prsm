@@ -38,7 +38,7 @@ import {
 	normaliseStandaloneQuery,
 } from './help-cache.mjs'
 
-process.title = 'api-server'
+process.title = 'api-server4'
 
 const websocket = process.env.PRSM4_WEBSOCKET_URL ||
 	(process.env.NODE_ENV === 'dev' ? 'ws://localhost:1235' : 'wss://prsm.uk/wss4')

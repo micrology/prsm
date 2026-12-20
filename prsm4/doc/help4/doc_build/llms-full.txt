@@ -107,7 +107,7 @@ Maximum total output length: 200 words.
 
 ## System map overview description
 
-When you open the [map overview](/doc/help4/doc_build/manual/GettingStarted.md#overview) (using the toggle at the middle left edge of the map window), the editing toolbar at the top includes the 'Sparkle' button that can be used to get an AI generated description of the whole map. The AI is provided with the map title and the factor labels. The same cautions should be borne in mind: the text it generates should be treated as fallible and only a starting point for a more expert and more informed description. Do not rely on the accuracy of the text, or on the validity of the web links and academic papers cited. It should be carefully checked.
+When you open the map overview (using the toggle at the middle left edge of the map window), the editing toolbar at the top includes the 'Sparkle' button that can be used to get an AI generated description of the whole map. The AI is provided with the map title and the factor labels. The same cautions should be borne in mind: the text it generates should be treated as fallible and only a starting point for a more expert and more informed description. Do not rely on the accuracy of the text, or on the validity of the web links and academic papers cited. It should be carefully checked.
 
 ![AI generated map description](/doc/help4/doc_build/images/AIMapDescription.png)
 
@@ -234,11 +234,11 @@ url: /doc/help4/doc_build/manual/Advanced/API.md
 
 PRSM 4 provides an HTTP API for reading and modifying an existing map. The map
 must first be created in the PRSM 4 web app. Its room ID identifies the map; see
-[Sharing](/doc/help4/doc_build/manual/GettingStarted.md#sharing). Room IDs are converted to uppercase.
+[Sharing](/doc/help4/doc_build/manual/Cloning.md#sharing-a-room). Room IDs are converted to uppercase.
 Encode room and element IDs as URL path components.
 
 The base URL depends on where the PRSM 4 API server is deployed. The examples
-below use `https://prsm.uk/api/map`; this address must be routed to the PRSM 4
+below use `https://prsm.uk/prsm4/api/map`; this address is routed to the PRSM 4
 API server. The local PRSM 4 stack exposes it at
 `http://localhost:3002/api/map` by default.
 
@@ -270,7 +270,7 @@ changes can supersede an API update.
 
 ## Map
 
-| Method | Path after `/api/map` | Result |
+| Method | Path after the base URL | Result |
 | - | - | - |
 | GET | `/{room}` | Room, title, viewOnly, version, background, attributeTitles, and summaries of nodes and edges |
 | PATCH | `/{room}` | Update `title` and/or `background`; returns room, title and background |
@@ -282,9 +282,9 @@ contains `id`, `source`, `target` and, if set, `label`. A map's version is its
 PRSM 4 schema version.
 
 ```bash
-curl https://prsm.uk/api/map/ABC-DEF-GHI-JKL
+curl https://prsm.uk/prsm4/api/map/ABC-DEF-GHI-JKL
 
-curl -X PATCH https://prsm.uk/api/map/ABC-DEF-GHI-JKL \
+curl -X PATCH https://prsm.uk/prsm4/api/map/ABC-DEF-GHI-JKL \
   -H 'Content-Type: application/json' \
   -d '{"update":{"title":"My map","background":"#ffffff"}}'
 ```
@@ -295,7 +295,7 @@ Each factor or link is addressed by its ID. IDs must be unique across factors,
 links and drawing regions. A POST fails rather than replacing an existing
 element. The API returns the created or updated record including its `id`.
 
-| Method | Path after `/api/map` | Body or effect |
+| Method | Path after the base URL | Body or effect |
 | - | - | - |
 | GET | `/{room}/factor/{id}` | Return one factor |
 | POST | `/{room}/factor/{id}` | `{"spec":{"label":"A factor"}}` |
@@ -328,7 +328,7 @@ their previous values. IDs and creation/modification timestamps cannot be
 supplied; the server records timestamps for API edits.
 
 ```bash
-BASE=https://prsm.uk/api/map/ABC-DEF-GHI-JKL
+BASE=https://prsm.uk/prsm4/api/map/ABC-DEF-GHI-JKL
 
 curl -X POST "$BASE/factor/factor-1" -H 'Content-Type: application/json' \
   -d '{"spec":{"label":"Housing","x":100,"y":50}}'
@@ -342,7 +342,7 @@ curl -X PATCH "$BASE/factor/factor-1" -H 'Content-Type: application/json' \
 
 ## Styles
 
-| Method | Path after `/api/map` | Result or body |
+| Method | Path after the base URL | Result or body |
 | - | - | - |
 | GET | `/{room}/styles` | Array of `[id, style]` pairs |
 | GET | `/{room}/styles/{id}` | One `[id, style]` pair |
@@ -903,45 +903,77 @@ url: /doc/help4/doc_build/manual/Files.md
 
 > For AI agents: the complete documentation index is available at /doc/help4/doc_build/llms.txt, the full documentation bundle is available at /doc/help4/doc_build/llms-full.txt.
 
-# Opening and saving maps
+# Opening and Saving maps
 
-## Recent maps and projects
+## Returning to previous maps
 
-Select the arrow beside the map title to see recently visited maps. Give a map
-a title before adding it to a project. The browser tab shows it after `PRSM |`.
-The menu lets you create projects, add
-the current map, delete a project without deleting its maps, and save or load
-the list as a `.prsml` file.
+There is a list of the maps you have previously accessed in the dropdown that is shown when you click on the small downward arrow on the right of the map title. To return to one of these previous maps, click on the item in the menu.
 
-The list is kept in this browser, separately from the legacy PRSM list. It
-contains room references, not map backups. Save each map as a `.prsm` file if
-you need a backup. A PRSM 4 list cannot import a legacy map list because the
-two versions use different rooms.
+![Map list dropdown](/doc/help4/doc_build/images/Map-list.png)
 
-## Opening a map
 
-Use **Open** to choose a file. PRSM 4 recognises `.prsm`, `.xlsx`, `.xls`,
-`.csv`, `.graphml`, `.gexf`, `.gml`, `.dot` and `.gv`. Kumu and draw.io are
-not supported.
 
-Opening a file replaces the current room's map **for everyone in the room**.
-If the room already contains factors or links, PRSM asks for confirmation.
-Invalid files are rejected before the current map is replaced. To combine
-maps instead, use **Open → Merge** and supply the share link of another
-PRSM 4 room; see [Merging maps](/doc/help4/doc_build/manual/Cloning.md#merging-maps).
+The items are in reverse time order - the last map you viewed is at the top of the list.  If two maps in different rooms have the same title, the newer map is shown with the date and time it was created (See 'ESS NEMO Westminster Map (06/04/2026, 09:59:44)' in the image above as an example).  The list scrolls up and down if you have too many recently visited maps to fit the window.
 
-PRSM 4 reads legacy `.prsm` files and converts them to its own format.
-Legacy background drawings are preserved in saved files but are not yet
-displayed. A `.prsm` file saved by PRSM 4 cannot be opened in the legacy app.
+Clicking the '**New map**' item will give you a blank map.  Clicking '**Save list to file**' will save the list to your local disk.  If you need to reload it later, just drag the file onto the map window.  The list of maps in the file will be merged with any existing list.
+
+Often, you will have a set of maps created for a particular project.  It is convenient to have a list of these easily to hand.  If you slide the mouse to the right over the '**Projects**' item, another menu will be shown that includes '**New Project**'. Clicking this requests the name of your project.  You can then add the maps relating to this project as shown below.
+
+![Map list dropdown shown projects](/doc/help4/doc_build/images/Map-list-with-projects.png)
+
+
+
+## Opening and Importing maps
+
+PRSM can read files in its native format (files with the suffix '.prsm'), and files generated by other software in the following formats
+
+- [GRAPHML](http://graphml.graphdrawing.org/) (`.graphml`),
+- [GEXF](https://gexf.net/primer.html)(`.gexf`),
+- [GML](https://en.wikipedia.org/wiki/Graph_Modelling_Language) (`.gml`),
+- [GraphVix](https://graphviz.org/) (`.gv` or `.dot`),
+- [Microsoft Excel](https://www.microsoft.com/en-us/microsoft-365/excel) (`.xlsx` and `.xls`)
+- Comma Separated Values (CSV) (`.csv`)
+
+Not all features of these formats are supported, only those that match with the capabilities of PRSM. For instance, objects that are images or that have no labels are ignored rather than imported as Factors.  Links that do not have connected source or target Factors are also ignored when importing.  If you have problems importing a map, you may email [prsm@prsm.uk](mailto:prsm@prsm.uk) with a copy of the file you are trying to import and an explanation of the problem.
+
+Excel files need to be formatted in a special way - see [below](#excel).
+
+For example, the map below is the result of importing a GEXF file generated from one of the Gephi sample networks - the relationships between the characters in ['Les Miserables'](https://github.com/gephi/gephi/blob/master/modules/WelcomeScreen/src/main/resources/org/gephi/desktop/welcome/samples/Les%20Miserables.gexf).
+
+![Les Miserables](/doc/help4/doc_build/images/lesmisexportedfromgephiasangexffile.png)
+
+
+
+To read in files any of these format, either use the **Open** button ![Open button](/doc/help4/doc_build/images/Open.png) in the top bar, or drop the file on a PRSM map window.  PRSM will work out from the file extension which type of file it is reading.
+
+On the right of the **Open** button is a small downward pointing triangle.  If you click this, you can choose whether the map to be opened will entirely replace the existing map (the default) or be merged with the current map. For more on merging, see [Merging Maps](/doc/help4/doc_build/manual/Cloning.md#merging-maps).
+
+:::tip
+If you open a map to replace the current map, and then after the new map has loaded, change your mind, you can revert to the previous map by clicking the Rollback icon next to the log entry in the [History panel](/doc/help4/doc_build/manual/Styling.md#network-tab).
+
+However, as a special case, if you replace your map with an empty one (a map with no Factors), there is no Rollback icon in the History panel and the previous map _cannot be recovered_.  This can be useful if, for reasons of security or confidentiality, you want to permanently erase a map: just select '**New map**' from the dropdown menu to the right of the map title.  Be careful to save a copy to your local file storage first if you want to preserve a copy.
+
+:::
 
 ### Excel
 
-Excel import and export, and CSV import, load their supporting code on first
-use. If it is not already cached, a connection to the PRSM server is needed.
-If loading fails, check the connection and reload PRSM before trying again.
+To allow PRSM to read data about a map from Excel, the **Excel** workbook should contain two spreadsheets, one named ‘Factors’ and the other named ‘Links’.  Both should have a Header (i.e. first row) of column names, with the remaining rows containing data about each Factor or Link (in any order).
 
-An Excel workbook must contain sheets named `Factors` and `Links`. Each needs
-a header row:
+The _Factors sheet_ must have a column headed ‘Label’.  This column should contain text that will become the labels of the factors. It may, optionally, have:
+
+- a column labelled `ID`, a unique name (letters and numbers only) for the factor
+- a column headed either 'Note' or ‘Description’.  The contents of this column will become notes for the Factors (i.e. the text shown in the Notes box when you select a Factor).
+- a column headed ‘Style’, with the contents being numbers between 1 and 15, representing the style to be applied to the Factor (the styles are numbered according to the [Factor Styles](/doc/help4/doc_build/manual/Styling.md#factors-tab) tab, from top left to bottom right).
+- two columns headed 'X' and 'Y', holding the numeric coordinates of the Factors in the map.
+
+All other columns are considered to be values of Attributes assigned to Factors and visible in the [Data View](/doc/help4/doc_build/manual/DataView.md#data-view) of the map.
+
+The _Links sheet_ must have a column headed ‘From’ and another headed ‘To’.  The contents of these columns should be text identical to one of the Labels in the Factors sheet.
+It may also, optionally, have:
+
+- a column headed ‘Label’, with text of a label to be applied to the link
+- a column headed either 'Note' or ‘Description’.  The contents of this column will become notes for the Links (i.e. the text shown in the Notes box when you select a Link).
+- a column headed ‘Style’, with the contents being numbers between 1 and 15, representing the link style to be applied to the Link (the styles are numbered according to the [Link Styles](/doc/help4/doc_build/manual/Styling.md#links-tab) tab, from top left to bottom right).
 
 | Sheet | Required columns | Optional columns |
 | - | - | - |
@@ -949,9 +981,8 @@ a header row:
 | Links | `From`, `To` | `ID`, `SourceID`, `TargetID`, `Label`, `Note` or `Description`, `Style` |
 
 `From` and `To` identify factors by label. If labels are duplicated, use
-`SourceID` and `TargetID` to identify the relevant factor IDs. Style numbers
-range from 1 to 15. Other columns become map attributes. Duplicate column
-headings, missing endpoints and ambiguous labels are reported as errors.
+`SourceID` and `TargetID` to identify the relevant factor IDs. Duplicate column
+headings, missing link endpoints and ambiguous labels are reported as errors.
 
 ### CSV
 
@@ -966,18 +997,22 @@ Rain,Flooding,1,2,1
 Flooding,Road closure,2,3,1
 ```
 
-### Graph formats
+## Saving and Exporting maps
 
-GraphML, GEXF, GML and Graphviz imports support common graph data and some
-styling, not every feature of those formats. The app reports warnings where
-data cannot be represented. Undirected links are imported as directed.
-Graphviz HTML labels are not supported.
+To save the map in PRSM's own format that can be easily opened in another copy of the app, click on the **Save** button at the top of the window.
 
-## Saving and exporting
+To save an output file in another format, click on the small downward pointing triangle beside the **Save** button and choose which format you want.
 
-**Save** downloads a native PRSM 4 `.prsm` file. Use it for backups and for
-reopening a map in PRSM 4. The menu beside Save also offers Excel, GraphML,
-GEXF, GML, Graphviz, image and notes exports. The interchange formats are
+![Save button](/doc/help4/doc_build/images/Save.png)
+
+
+
+The map can be saved in the app's own native format, or as a [**GRAPHML**](http://graphml.graphdrawing.org/), [**GEXF**](https://gexf.net/primer.html), [**GML**](https://en.wikipedia.org/wiki/Graph_Modelling_Language) or [**GraphVix**](https://graphviz.org/) file, or as an **Excel** workbook. The Notes can be written into a file readable by **Microsoft Word**. PRSM can also output the map as a high resolution image.  In more detail:
+
+### Graph interchange formats
+
+These formats are used to transfer maps to other network analysis software.  Consult the importing software to see which is he best format for that program.  There are some limitations in what can be transferred:
+The interchange formats are
 not complete backups:
 
 - Excel exports notes as plain text and does not preserve custom styles.
@@ -986,22 +1021,25 @@ not complete backups:
 - GML and Graphviz export notes as plain text and omit attributes, most
   styling, clusters and links to omitted factors.
 
-### Image
+### Image file
 
-Image export produces an **8192 × 8192 pixel PNG**. It frames the visible map,
-or the selected factors if any are selected; other visible elements within
-that frame can appear too. The image includes the background colour but not
-the on-screen legend or retained legacy background drawings. If the browser
-cannot render or encode an image at this size, PRSM reports an error. Choose
-the print resolution in your publication software.
+You can save a high resolution (8192 x 8192 pixels) image of the map as a **Portable Network Graphics** (.png) file.  If no factors or links are selected, the image will show the whole map.  Here is an example of an image of a large map.
 
-### Notes
+![Image Example](/doc/help4/doc_build/images/imageexample.jpg)
 
-Notes export produces a Word `.docx` document with the map title and
-description, factors in alphabetical order, then links. Missing notes are
-shown as `[No note]`. Embedded PNG images are included; other images,
-including externally hosted images, are omitted with a warning. Cluster
-records and links without two ordinary factors are excluded.
+If, however, you want the image to include just a portion of the map, select a factor or factors that you want the image to be centred on.  The image will include those factors and the neighbouring ones.  The example below was created after selecting the factors 'Traffic noise' and 'Socio-demographic Mobility Equity' from the map above.
+
+![Subset Image Example](/doc/help4/doc_build/images/subsetimageexample.jpg)
+
+Unless you change the background colour, the image will have a solid white background.  If you would prefer a transparent background (so that, for example, you can paste the image into a presentation and still see the slide background), go to the Background colour well in the [Network tab](/doc/help4/doc_build/manual/Styling.md#network-tab) of the Settings dialog and move the lower slider to the left, to maximum transparency.
+
+### Notes file
+
+The output is a **Word** file (.docx) containing, in order, the name of the map, the contents of the map description, any Notes attached to Factors and any Notes attached to Links. The file will be formatted as far as possible similarly to the text in the app (e.g. it will retain bold and italic and bullets, and inserted images).
+
+### Exporting the map to other software
+
+To transfer a map into other software, such as [Gephi](https://gephi.org/), export the map data into a file (use the GEXF format for Gephi).  The fle can then be read into the other software (using its Import or Open command) and analysed as a network.
 
 
 
@@ -1013,46 +1051,163 @@ url: /doc/help4/doc_build/manual/GettingStarted.md
 
 # Getting started
 
-When you first open PRSM 4, a short tour introduces the controls. You can
-enter a name or use the suggested name. To see the tour again, open Help from
-the map, use **reset the tour** on the [introduction](/doc/help4/doc_build/manual/Introduction.md#see-the-tour-again),
-then reload the map.
+When the app is started for the first time in your browser, there is an option to type in your name and then to follow a brief tour that shows you the main items on the web page.  If you don't enter your name, one is created for you (a sea creature), so that you can remain anonymous.
 
-Enter a title at the top of the map. The arrow beside it opens the recent maps
-and projects menu. The toolbar provides these actions:
+![Nav Bar icons](/images/start-screen.png)
 
-- **Add factor:** select the button, click the map background, enter a label
-  and click **save**. Use **x** or **Esc** to cancel. Clicking outside the
-  dialog does not cancel the new factor.
-- **Add link:** select the button and drag from one factor to another.
-- **Undo**, **Redo** and **Delete:** reverse or repeat an edit, or delete the
-  selected factors and links.
-- **Share:** invite participants, open the data view, or make a copy.
-- **Open** and **Save:** open or export files. See [Opening and saving
-  maps](/doc/help4/doc_build/manual/Files.md).
-- **Search:** find factors by label.
+:::tip
 
-Returning users see **What's new** once when a new major or minor PRSM 4 version is released.
-Choose **Continue**, press **Esc**, or click outside the panel to dismiss it.
+This introductory tour is only shown the very first time you use PRSM.  If you want to view the tour again, open this manual from the map's Help button, click click this button: reset the tour and then return to the map and reload it.
 
-- **Help** opens this manual; **Settings** opens the side panel.
+:::
 
-Select a factor or link by clicking it. Drag a factor to move it, or drag
-the background to pan the map. Double-click a factor or link to edit its
-properties. A selected link can be dragged to change its curve. Use the
-zoom controls to adjust magnification; double-click the map background to
-centre and fit the map in the window without enlarging it beyond normal size.
+## Buttons
 
-The settings panel has tabs for factor styles, link styles, network settings
-and analysis. It can be moved by dragging its header. Select a factor or
-link to view or edit its notes in the notes panel. A link's notes heading shows
-its label, or its source and target factors if it has no label. Use **Share → Data View**
-to work with factors and links in tables.
+At the top of the window are a row of buttons.
 
-Changes made in a shared room are visible to other participants. Before
-replacing a map with a file, remember that replacement affects everyone in
-that room. [Sharing, copying and merging](/doc/help4/doc_build/manual/Cloning.md) explains how to
-make an independent copy or combine maps.
+![Buttons](/doc/help4/doc_build/images/Buttons.png)
+
+This what they do, from left to right:
+
+- **Add factor**.  Click on the cross and then click somewhere on the blank area below (the 'network pane') to create a factor for the network.  A small dialog box will open for you to type in a label for the factor.
+- **Add link**. To draw a link between two factors, click on the arrow button and then drag from one factor to another to link them. If you wish, you can have two links between a pair of factors: one for each direction.
+
+![Creating factors and links demo](/images/create-link-nodes-ezgif.com-optimize.gif)
+
+- **Undo** Reverses the last action (e.g. if you have just created a new factor, it will be removed).  See also using rollback from the History window, described in the section about the [Network Tab](/doc/help4/doc_build/manual/Styling.md#network-tab).
+- **Redo** Redo the last action (e.g. if you have just undone the creation of a factor, this will return the factor to the network).
+- **Delete** First, select a factor or a link by clicking on it.  Note that the selected factor or link gains a light blue border and is listed in the status bar at the bottom of the window. Then click on the Bin button (or press the backspace or delete keys) - the factor or link is deleted.  The Undo button will restore it if you deleted it by mistake.
+- **Share** Shows a dialog box with a web link that you can copy and send to someone else.  If they then access that link, they will see your network and can edit and add to it. See [Sharing](#sharing) below.
+- **Open** Read in a file containing a network from your computer drive.  See [Reading and Saving](/doc/help4/doc_build/manual/Files.md#opening-and-importing-maps) for supported file formats.  If you hover over the small triangle next to the button, you can choose whether the content of the file replaces the network in the browser or is [merged](/doc/help4/doc_build/manual/Cloning.md#merging-maps) with it (if you click on the button itself, the file replaces the network).
+- **Save**  Save the network in a file on your computer. The file is saved in the app's own format, or if you hover over the small triangle next to the button, you can choose to save an image of the map as a high resolution image (a .PNG file), as a Microsoft Excel file, or the map data in GML (Graph Markup Language) or several other formats. See [Reading and Saving](/doc/help4/doc_build/manual/Files.md#saving-and-exporting-maps) for further details.
+- **Search** Search for factors by name.
+- **Help** Display this user manual in a separate browser tab.
+- **Settings** Opens a panel that allows much more customisation and exploration of the network (see [Styling the map](/doc/help4/doc_build/manual/Styling.md#styling-the-map) and [Analysing the map](/doc/help4/doc_build/manual/Analysing.md#analysing-the-map)).
+
+If you are using a desktop or laptop computer with a mouse or trackpad, to **select** a factor or a link, click on it. If you are using a tablet or phone, tapping on factors will **select** them. To select more than one, click or tap on each of them in turn.  Or if you are using a keyboard, you can hold down the shift key and drag over the map to select all the factors in the selection rectangle that the drag forms.
+
+At the bottom of the window is the status bar that will show which factors and links have been selected. Clicking anywhere on the background will deselect all the factors and links.
+
+Each factor can be moved across the network pane by dragging it.  The whole network can be moved by dragging the background.
+
+Also at the bottom of the window on the right is a slider that will adjust the **magnification**: slide to the right to make the factors and links larger and to the left to make them smaller (or click on the + and - signs).    On a tablet, trackpad or phone, you can zoom by using the 'pinch' gesture.
+
+:::tip
+
+To fit the network neatly in the window without changing the selection, double click an empty part of the dark bar at the top. Double clicking the network background also fits the network, but deselects any selected factors or links.
+
+:::
+
+At the top left, you can enter a **title** for the  map.  Click on 'Untitled map' and type in your title. If you have created or used several maps (and they have titles), a small downward triangle will appear to the right of the title.  Clicking on this shows a list of those previous maps, and clicking on one of those takes you away from the current map and loads the previous one (after you have confirmed that this is what you want to do). See also [Returning to previous maps](/doc/help4/doc_build/manual/Files.md#returning-to-previous-maps).
+
+Holding down the Control (CTRL) key and then moving the mouse pointer will show a **magnifying glass** with an enlarged view of the part of the map under the pointer.  You need to be using a keyboard for this.
+
+## Minimap
+
+If you map is larger than the browser window, so that some factors are not visible, a miniature version of the whole map appears at the bottom right corner.  A rectangular outline shows the portion of the map that you can see.  The 'minimap' only shows when you can't see the whole of the map.
+
+![Minimap](/images/minimap.png)
+
+You can drag the outline rectangle around the minimap and the visible part of the map follows suit.
+
+## AI Help Assistant
+
+If you are not sure how to do something with PRSM, you can ask the AI Assistant, which will endeavour to help you with instructions and guidance.  The AI Assistant knows everything in this User Guide and also some things about Participatory System Mapping and how to go about mapping.
+
+The Assistant with appear if you click on the button at the lower left corner: ![AI HelpAssistant button](/doc/help4/doc_build/images/AIAssistantBtn.png).  The button can be dragged elsewhere on the map if it gets in the way.
+
+For other uses of AI within PRSM, see the section on [AI Assistance](/doc/help4/doc_build/manual/AIAssistance.md).
+
+## Notes
+
+If you select just one factor or one link, a small panel appears.  This shows the factor or link label (if it has one), the time and date  when the factor or link was created, when it was last modified if it has been changed since it was created, and an area where you can type a note to show further information about the factor or link.
+
+If a factor or link has a note, a small 'card' icon is shown next to it.
+
+![Factor with Note](/doc/help4/doc_build/images/FactorWithNote.png)
+
+A basic editor is provided for writing the Notes.  You can format the text with **bold**, _italic_ or underline, create bulleted or numbered lists, and add web links (URLs) to the text.
+
+Clicking the button ![Notes Window button](/doc/help4/doc_build/images/newwindow.png) at the top right of the panel will open a new window that also shows the notes for the factor or link.  Using this window is easier if you have more than a few words to write.  It also provides a more extensive range of editing buttons:  you can style the text, insert images into the text, change the font and so on.  The small panel version of the notes keeps in sync with the larger window, and the text is saved as you write. When you are finished, click on the map background to deselect the factor or link; this also closes the Note Window.
+
+Clicking the 'Sparkle' button  ![Sparkle Button](/doc/help4/doc_build/images/SparkleIcon.png) will get AI to generate a draft descriptive note.  For further details see the [AI Assistance](/doc/help4/doc_build/manual/AIAssistance.md) section.
+
+For factors, there is also a pushpin symbol ![Pushpin](/doc/help4/doc_build/images/PinIcon.png). If this is shown solid white, the factor will be locked into place on the network pane and cannot be dragged elsewhere.  The factor will have a small pushpin symbol at the top left.
+
+:::tip
+
+Locking a factor is useful when you are doing analysis of the map (see the [Analysis](/doc/help4/doc_build/manual/Analysing.md#analysing-the-map) section) and don't want to lose the selection while investigating other factors.
+
+:::
+
+### Overview
+
+On the left edge of the map, half way down, is a small tab with three black dots.  Clicking on this opens an **overview panel** where you can describe the map as a whole and enter notes about it.
+
+![Overview Panel](/doc/help4/doc_build/images/OverviewPanel.png)
+
+At the end of the row of editing buttons is another 'Sparkle' button.  Clicking on this will create an AI generated draft of a description of the map.  For furter details, see [AI Assistance](/doc/help4/doc_build/manual/AIAssistance.md).
+
+Click on the tab again to close the panel.
+
+## Sharing
+
+When you click on the Share button ![Share Button](/doc/help4/doc_build/images/shareButton.png), a dialog box is shown:
+
+![Sharing box](/images/prsm-share.png)
+
+Click the 'Copy to clipboard' button to copy the web link to the clipboard, and then paste the link into an email or a text message, send them a copy of the QR code or take a photo of it, or just tell other participants the name of the room (which is a randomly generated set of 4 groups of three letters separated by hyphens).  When they access the link, they will see whatever is in your browser window.
+
+There are also three buttons on the right.  If you click  the **Clone map** button, a browser tab will open with the same map but in a new room - any changes made to this new map will _not_ appear in the original room.  You can then send the web address to others, confident that they will not disturb the original map.  If you click the **Read only** button, a copy of the map will be made in a new browser tab, but without any of the buttons that would allow one to modify the map. You can use the web link of this map to distribute the map to people whom you want to look at the map, but not change it. If you check the box, 'Allow users to make an editable copy', the map will include a button that will allow them to make a an additional copy which _is_ editable.  For more detail about these and about linking and merging maps, see the section on [Cloning, Linking and Merging Maps](/doc/help4/doc_build/manual/Cloning.md).
+
+If you click the **Data view** button, a new browser tab will open with a spreadsheet-like view of the factors and links in the map (see the section on the [Data view](/doc/help4/doc_build/manual/DataView.md#data-view)).
+
+## Avatars and pointers
+
+When there are others in the room, the initial letters of their names appear in circles at the top left - their _avatars_.  If you hover the mouse pointer over the circle, their full name is shown (their real name or the name they have been given by the app).  If they don't do anything for 15 minutes, the avatar fades and if they close their browser window, it disappears.
+
+The other users' mouse pointers are shown on the map.  As you move your mouse pointer (or finger on a touchscreen), a small disc containing your initials moves on every other users' map correspondingly.  If you are talking with other users by audio or video link, you can use your mouse to point to things of interest, and the other users can see what you are pointing at.
+
+![Avatars](/doc/help4/doc_build/images/avatars.png)
+
+You can 'follow' the mouse movements of another user by clicking on their avatar.  When you do that, if that user moves to another part of the map, your map moves too, following that user's mouse pointer.  This can be very helpful if the other user is showing you something on the map.  To stop following, just click anywhere on the map.
+
+:::tip
+
+If you didn't provide your real name when you first started using PRSM, your nickname is randomly generated.  If you want to change your name, for instance to use your real name, click on your avatar (the left most one), type in your replacement name and press OK.
+
+:::
+
+## Copy and paste
+
+You can copy selected factors to the clipboard and then paste them into either the same map (to duplicate them) or into another map in another browser window or tab.
+
+:::caution
+
+Copy and paste is not available on touchscreens.
+
+:::
+
+To copy, first select the factors that you want copied.  Then hold down the Command ⌘ or
+CTRL ⌃ key and type C.  If you copy more than one factor, all the links that go between the selected factors get copied too.
+
+If you want to copy these factors and links into another map, open the map in a tab in your browser, click on the map and type ⌘V or ⌃V.  Or to duplicate the factors in the same map, just type ⌘V or ⌃V.
+
+## Formatting factors and links
+
+Double clicking on a factor or a link will bring up a small dialog that enables you to change the design of the factor or link - its colour, shape, size or label.
+
+![Editing node](/doc/help4/doc_build/images/Editingnode.png)
+
+See [Styling the map](/doc/help4/doc_build/manual/Styling.md#styling-the-map) for more on changing the look of factors and links.
+
+If the dialog appears in an inconvenient place, you can move it by dragging the top header element.  The same applies to all the dialogs in PRSM: they can be moved by dragging their headers.  If you want to cancel all your changes, click on the small '**x**' in the header, or press ESC.  This also works in other PRSM dialogs.
+
+:::info Privacy and security
+
+The only way to join the room and see the network is by using the randomly generated room name, and the chances of finding that name by trial and error is very, very small.  The network data are stored on a central server in encoded form.  The server is located in Europe.
+
+:::
 
 
 
@@ -1096,6 +1251,8 @@ describe the legacy app. The overview below describes PRSM 4.
 :::
 
 ## Starting and sharing a map
+
+Open this manual using the map's **Help** button, click reset the tour, then reload the map.
 
 Opening PRSM 4 creates a room for your map. Give the map a title at the top
 of the page. Select **Share** to copy its link or show its QR code to other
@@ -1192,10 +1349,11 @@ You can use the following mouse actions (or finger or pencil gestures on a table
 - a _**click**_ on a factor or a link will select it (the factor or link gains a shadow to show it has been selected, and a message appears in the status bar).  Selected factors can be moved by dragging them (hold down and then move the mouse) and can be deleted (click on the dustbin/trashcan icon in the navigation bar). The curvature of a selected link can be changed by dragging the middle of the link.
 - a _**long click**_ on a factor or link extends the selection: that factor or link is added to those already selected.
 - a _**control-click**_ (hold down the control key and click with the mouse) on a factor or link also extends the selection.
-- a _**double-click**_ on a factor or link opens an editing dialog so that you can edit its label, change colors and border widths etc. (see [Formatting factors and links](/doc/help4/doc_build/manual/GettingStarted.md#formatting-factors-and-links)).
+- a _**double-click**_ on a factor or link opens an editing dialog so that you can edit its label, change colors and border widths etc. (see [Styling the map](/doc/help4/doc_build/manual/Styling.md)).
 - a _**click**_ on the background de-selects all factors and links.
 - _**dragging**_ the background moves the whole map. Dragging a factor moves it.  Dragging a link will make it more or less rounded.
 - a _**double-click**_ on the background centres the whole map and zooms out if needed to fit the window. Small maps are not enlarged beyond their normal size. Any selected factors or links are de-selected.
+- a _**double-click**_ on an empty part of the black bar at the top fits the map without changing the selection.
 - holding down the _**shift**_ key and dragging shows a selection rectangle - when you release the mouse, all factors in the rectangle are selected.
 - holding down the _**control**_ key and moving the mouse shows a loupe (a magnifying glass) to see small details of the map.
 - holding down the _**option**_ or _**ALT**_ key and clicking on the background is a shortcut for adding a new factor
@@ -1315,7 +1473,7 @@ Double clicking on any of the 15 styles opens a dialog box to change the style:
 
 ![Factors Style](/doc/help4/doc_build/images/FactorsStyle.png)
 
-There are options to change the colour of the background (the 'fill'), the border and the font, to change the shape, for example to a rectangle or a circle, to change the border from solid to dashed or dotted or none, and to change the font size of the label.  Clicking on the padlock symbol will [lock](/doc/help4/doc_build/manual/GettingStarted.md#notes) all the factors with this style; clicking on it again will unlock them all. The Size slider adjusts the relative size of the factors. Moving the dot on the slider to the far left sets the factors to their normal size, and moving it to the right makes the factors bigger.
+There are options to change the colour of the background (the 'fill'), the border and the font, to change the shape, for example to a rectangle or a circle, to change the border from solid to dashed or dotted or none, and to change the font size of the label.  Clicking on the padlock symbol will lock all the factors with this style; clicking on it again will unlock them all. The Size slider adjusts the relative size of the factors. Moving the dot on the slider to the far left sets the factors to their normal size, and moving it to the right makes the factors bigger.
 
 Clicking on one of the coloured circles ('colour wells') brings up a dialog to choose a colour.
 

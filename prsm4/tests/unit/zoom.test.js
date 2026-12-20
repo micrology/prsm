@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import cytoscape from 'cytoscape'
-import { fitMap } from '../../src/app/zoom.js'
+import { bindZoomControl, fitMap } from '../../src/app/zoom.js'
 
 /** Create a graph with a fixed-sized viewport for fit tests. */
 function graph(distance) {
@@ -46,4 +46,34 @@ test('fitting a large map still zooms out and an empty map is unchanged', () => 
   assert.equal(cy.zoom(), viewport.zoom)
   assert.deepEqual(cy.pan(), viewport.pan)
   cy.destroy()
+})
+
+test('double-clicking the navigation bar fits the map without changing its selection', () => {
+  const cy = graph(2000)
+  const controls = Object.fromEntries(
+    ['navbar', 'zoom', 'zoomminus', 'zoomplus'].map((id) => [
+      id,
+      { addEventListener: (type, handler) => (controls[id][type] = handler) },
+    ])
+  )
+  const originalDocument = globalThis.document
+  globalThis.document = { getElementById: (id) => controls[id] }
+  try {
+    bindZoomControl(cy)
+    cy.$('#a, #ab').select()
+    controls.navbar.dblclick({ target: { closest: () => null } })
+    assert.ok(cy.zoom() < 1)
+    assert.deepEqual(
+      cy.$(':selected').map((element) => element.id()),
+      ['a', 'ab']
+    )
+
+    cy.zoom(2)
+    controls.navbar.dblclick({ target: { closest: () => ({}) } })
+    assert.equal(cy.zoom(), 2)
+  } finally {
+    if (originalDocument === undefined) delete globalThis.document
+    else globalThis.document = originalDocument
+    cy.destroy()
+  }
 })
