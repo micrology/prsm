@@ -18,6 +18,7 @@ import { CP } from '../shared/utils.js'
 import { History } from './history.js'
 import { docName, roomFromUrl, serverUrl } from './room.js'
 import { loadUser } from './user.js'
+import { version as VERSION } from '../../package.json'
 import '../graph/editors.css'
 
 const url = new URL(location.href)
@@ -29,7 +30,7 @@ const container = document.getElementById('table')
 if (!room) {
   status.textContent = 'No map room was specified. Open the data view from a map.'
 } else {
-  const store = new MapStore()
+  const store = new MapStore(undefined, VERSION)
   const provider = new WebsocketProvider(serverUrl(url), docName(room), store.doc)
   store.userName = loadUser(provider.awareness.clientID).name
   const history = new History({ store, room, withUI: false })
@@ -61,6 +62,7 @@ if (!room) {
   }, 8000)
   provider.once('sync', () => {
     clearTimeout(timer)
+    if (store.meta.get('schemaVersion') === 2) store.updateAppVersion()
     history.reset()
     store.undoManager.clear()
     showTitle()

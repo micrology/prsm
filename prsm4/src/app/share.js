@@ -13,7 +13,7 @@ Provides links for sharing maps and opening the data view.
 import QRCode from 'qrcode'
 import { alertMsg, elem, listen } from '../shared/utils.js'
 import { initialiseClone } from './clone.js'
-import { generateRoom, serverUrl } from './room.js'
+import { generateRoom, serverUrl, setServerParameter } from './room.js'
 
 /**
  * Wait until the copy tab has joined its new room.
@@ -93,11 +93,11 @@ export class Share {
     }
     let release
     try {
-      release = await initialiseClone(file, serverUrl(url), room)
+      const server = serverUrl(url)
+      release = await initialiseClone(file, server, room)
       url.search = ''
       url.searchParams.set('room', room)
-      const server = new URL(location.href).searchParams.get('ws')
-      if (server) url.searchParams.set('ws', server)
+      setServerParameter(url, server)
       url.hash = ''
       tab.location.replace(url.href)
       await waitForCopy(tab, room)
@@ -121,6 +121,7 @@ export class Share {
     for (const key of ['room', 'ws']) {
       if (current.searchParams.has(key)) url.searchParams.set(key, current.searchParams.get(key))
     }
+    setServerParameter(url, serverUrl(current))
     if (!window.open(url.href, '_blank')) {
       alertMsg('Could not open the data view. Please allow pop-ups for PRSM.', 'error')
       return
@@ -134,9 +135,11 @@ export class Share {
    */
   async open() {
     const url = new URL(window.location.href)
+    const server = serverUrl(url)
     for (const key of [...url.searchParams.keys()]) {
       if (!['room', 'ws'].includes(key)) url.searchParams.delete(key)
     }
+    setServerParameter(url, server)
     url.hash = ''
     const link = url.href
     elem('text-to-copy').value = link

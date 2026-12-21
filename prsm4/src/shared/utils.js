@@ -13,7 +13,6 @@ See the file LICENSE.md for details.
 This module provides a set of utility functions used widely within the PRSM code.  
 **********************************************************************************************************************/
 
-
 import iro from '@jaames/iro'
 
 /**
@@ -465,6 +464,20 @@ function prepareAlert(status, dontFade = false) {
 export function alertMsg(msg, status, dontFade = false) {
   const errMsgElement = prepareAlert(status, dontFade)
   if (errMsgElement) errMsgElement.textContent = msg
+}
+
+/**
+ * Clear an alert only if it still contains the expected message.
+ * @param {string} msg Message to clear.
+ * @returns {void}
+ */
+export function clearAlert(msg) {
+  const alert = elem('errMsg')
+  if (alert.textContent !== msg) return
+  clearTimeout(alertTimeout)
+  alert.classList.remove('fadeInAndOut')
+  alert.style.opacity = 0
+  alert.textContent = ''
 }
 
 /**

@@ -38,9 +38,11 @@ export class MapStore {
   /**
    * Create a store for a shared map.
    * @param {Y.Doc} [doc] Document to use; a new document is created by default.
+   * @param {string} [appVersion] Version of the application using this store.
    */
-  constructor(doc = new Y.Doc()) {
+  constructor(doc = new Y.Doc(), appVersion) {
     this.doc = doc
+    this.appVersion = appVersion
     this.meta = doc.getMap('meta')
     this.nodes = doc.getMap('nodes')
     this.edges = doc.getMap('edges')
@@ -66,6 +68,16 @@ export class MapStore {
   }
 
   /**
+   * Record the current application version on a writable map.
+   * @returns {void}
+   */
+  updateAppVersion() {
+    if (!this.appVersion || this.meta.get('viewOnly')) return
+    if (this.meta.get('version') === this.appVersion) return
+    this.transact(() => this.meta.set('version', this.appVersion))
+  }
+
+  /**
    * Replace the content of the document with a v2 file (not undoable)
    * @param {object} file v2 file object, as produced by legacyToV2()
    * @param {{replaceHistory?: boolean}} [options] whether to replace the shared history
@@ -82,6 +94,7 @@ export class MapStore {
       this.meta.clear()
       for (const [k, v] of Object.entries(file.meta)) this.meta.set(k, v)
       this.meta.set('schemaVersion', SCHEMA_VERSION)
+      if (this.appVersion) this.meta.set('version', this.appVersion)
       for (const [id, st] of Object.entries(file.styles)) this.styles.set(id, st)
       for (const { id, ...rec } of file.nodes) this.nodes.set(id, rec)
       for (const { id, ...rec } of file.edges) this.edges.set(id, rec)
@@ -103,7 +116,10 @@ export class MapStore {
       format: 'prsm',
       schemaVersion: SCHEMA_VERSION,
       saved: new Date().toISOString(),
-      meta: Object.fromEntries(this.meta.entries()),
+      meta: {
+        ...Object.fromEntries(this.meta.entries()),
+        ...(this.appVersion && { version: this.appVersion }),
+      },
       styles: Object.fromEntries(this.styles.entries()),
       nodes: toRecords(this.nodes),
       edges: toRecords(this.edges),

@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import cytoscape from 'cytoscape'
+import * as Y from 'yjs'
 import { MapStore } from '../../src/graph/store.js'
 import { bindGraph } from '../../src/graph/binding.js'
 import { readMapFile, writeMapFile } from '../../src/app/map-file.js'
@@ -30,6 +31,40 @@ const sample = () => ({
   ],
   edges: [{ id: 'ab', source: 'a', target: 'b', label: 'Link' }],
   history: [{ time: 123, user: 'Tester', action: 'made a map' }],
+})
+
+test('application version is recorded separately from the compatible schema version', () => {
+  const old = new MapStore()
+  old.loadFile(sample())
+  const store = new MapStore(undefined, '4.0.1')
+  Y.applyUpdate(store.doc, Y.encodeStateAsUpdate(old.doc))
+  assert.equal(store.meta.get('version'), undefined)
+  store.updateAppVersion()
+  assert.equal(store.meta.get('version'), '4.0.1')
+  assert.equal(store.meta.get('schemaVersion'), 2)
+  const saved = readMapFile(writeMapFile(store)).file
+  assert.equal(saved.meta.version, '4.0.1')
+  assert.equal(saved.schemaVersion, 2)
+  store.loadFile(sample())
+  assert.equal(store.meta.get('version'), '4.0.1')
+  old.doc.destroy()
+  store.doc.destroy()
+})
+
+test('read-only maps are not stamped, but saved copies record the current version', () => {
+  const old = new MapStore()
+  const file = sample()
+  file.meta.viewOnly = true
+  file.meta.version = '4.0.0'
+  old.loadFile(file)
+  const store = new MapStore(undefined, '4.0.1')
+  Y.applyUpdate(store.doc, Y.encodeStateAsUpdate(old.doc))
+  store.updateAppVersion()
+  assert.equal(store.meta.get('version'), '4.0.0')
+  assert.equal(readMapFile(writeMapFile(store)).file.meta.version, '4.0.1')
+  assert.equal(store.meta.get('version'), '4.0.0')
+  old.doc.destroy()
+  store.doc.destroy()
 })
 
 test('native map and history survive a round trip and its legacy background is converted once', () => {

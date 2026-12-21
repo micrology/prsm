@@ -4,6 +4,7 @@ import cytoscape from 'cytoscape'
 import { alertHtmlMsg, alertMsg, statusMsg } from '../../src/shared/utils.js'
 import { DrawingMode } from '../../src/app/drawing-mode.js'
 import { Analysis } from '../../src/app/analysis.js'
+import { Collaboration } from '../../src/app/collab.js'
 import { MapStore } from '../../src/graph/store.js'
 
 /**
@@ -33,7 +34,7 @@ function installDom(t) {
     configurable: true,
     value: {
       body: {},
-      getElementById: (id) => ({ errMsg, statusBar }[id]),
+      getElementById: (id) => ({ errMsg, statusBar })[id],
     },
   })
   Object.defineProperty(globalThis, 'window', {
@@ -67,6 +68,26 @@ test('alertHtmlMsg strips markup instead of injecting HTML', (t) => {
   alertHtmlMsg('<strong>Saved</strong>', 'info')
   assert.equal(errMsg.textContent, 'Saved')
   assert.equal(errMsg.innerHTML, '')
+})
+
+test('unfollowing clears the follow alert without clearing a newer alert', (t) => {
+  const { errMsg } = installDom(t)
+  const collab = { followed: null, showAvatars() {}, follow() {} }
+  const user = { id: 1, name: 'Another user' }
+  Collaboration.prototype.toggleFollow.call(collab, user)
+  assert.equal(errMsg.textContent, 'Following Another user')
+  Collaboration.prototype.toggleFollow.call(collab, { id: 2, name: 'Third user' })
+  assert.equal(errMsg.textContent, 'Following Third user')
+  Collaboration.prototype.toggleFollow.call(collab, { id: 2 })
+  assert.equal(errMsg.textContent, '')
+  Collaboration.prototype.toggleFollow.call(collab, user)
+  Collaboration.prototype.toggleFollow.call(collab, user)
+  assert.equal(errMsg.textContent, '')
+  assert.equal(errMsg.style.opacity, 0)
+  Collaboration.prototype.toggleFollow.call(collab, user)
+  alertMsg('A different message', 'info')
+  Collaboration.prototype.toggleFollow.call(collab, user)
+  assert.equal(errMsg.textContent, 'A different message')
 })
 
 test('overlapping Collections report every factor in an error alert', (t) => {

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
-import { mkdtemp, rm } from 'node:fs/promises'
+import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { createServer as createHttpServer } from 'node:http'
 import { createServer } from 'node:net'
 import os from 'node:os'
@@ -117,15 +117,23 @@ test('PRSM 4 map API reads and edits a synchronized native map', { timeout: 9000
     file.regions = [
       { id: 'collection', kind: 'collection', memberIds: ['a', 'b'], x: 10, y: 20, label: '' },
     ]
-    const store = new MapStore(writer)
+    const version = JSON.parse(await readFile('prsm4/package.json', 'utf8')).version
+    const store = new MapStore(writer, version)
     store.loadFile(file)
     await waitFor(() => observer.getMap('regions').has('collection'))
 
     let result = await request('api-test')
     assert.equal(result.status, 200)
     assert.equal(result.body.title, 'API test map')
+    assert.equal(result.body.version, version)
+    assert.equal(result.body.schemaVersion, 2)
     assert.deepEqual(result.body.edges[0], { id: 'ab', source: 'a', target: 'b' })
     assert.equal(result.body.nodes[0].id, 'a')
+    store.meta.delete('version')
+    await waitFor(() => !observer.getMap('meta').has('version'))
+    assert.equal((await request('API-TEST')).body.version, null)
+    store.updateAppVersion()
+    await waitFor(() => observer.getMap('meta').get('version') === version)
     assert.equal((await request('MISSING')).status, 404)
     result = await request('API-TEST/allFactorsAndLinks')
     assert.equal(result.body.factors.length, 2)

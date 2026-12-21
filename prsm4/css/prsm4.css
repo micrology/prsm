@@ -664,10 +664,6 @@
   }
 }
 
-#read-only-notice {
-  margin-left: 0.5em;
-}
-
 .tour-dialog[open] {
   position: fixed;
   inset: 0 auto auto 0;

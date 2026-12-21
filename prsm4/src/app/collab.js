@@ -10,7 +10,15 @@ See the file LICENSE.md for details.
 Displays and manages collaboration with other users.
 ********************************************************************************************/
 
-import { alertMsg, clearStatusBar, elem, initials, listen, statusMsg } from '../shared/utils.js'
+import {
+  alertMsg,
+  clearAlert,
+  clearStatusBar,
+  elem,
+  initials,
+  listen,
+  statusMsg,
+} from '../shared/utils.js'
 import { renameUser } from './user.js'
 
 const SLEEP_AFTER_MS = 15 * 60 * 1000
@@ -264,8 +272,13 @@ export class Collaboration {
     const stop = this.followed === user.id
     this.followed = stop ? null : user.id
     this.showAvatars()
-    if (stop) return clearStatusBar()
-    alertMsg(`Following ${user.name}`, 'info')
+    if (stop) {
+      clearAlert(this.followMessage)
+      this.followMessage = null
+      return clearStatusBar()
+    }
+    this.followMessage = `Following ${user.name}`
+    alertMsg(this.followMessage, 'info')
     this.follow()
   }
 

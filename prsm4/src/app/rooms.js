@@ -11,7 +11,7 @@ Manages recently visited maps and project lists.
 ********************************************************************************************/
 
 import { alertMsg, elem, listen } from '../shared/utils.js'
-import { generateRoom } from './room.js'
+import { generateRoom, setServerParameter } from './room.js'
 
 const STORAGE_KEY = 'prsm4MapList'
 const LIST_TYPE = 'PRSM 4 map list'
@@ -245,7 +245,7 @@ export class Rooms {
     const url = new URL(location.href)
     url.search = ''
     url.searchParams.set('room', map.room)
-    url.searchParams.set('ws', map.server)
+    setServerParameter(url, map.server)
     location.assign(url)
   }
 

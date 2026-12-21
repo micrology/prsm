@@ -80,7 +80,7 @@ class App {
     for (const id of ['buttons', 'net-pane', 'panel', 'nodeNotePanel', 'edgeNotePanel']) {
       elem(id).inert = true
     }
-    this.store = new MapStore()
+    this.store = new MapStore(undefined, VERSION)
     this.cy = this.createGraph()
     bindSelectionStatus(this.cy, statusMsg)
     this.unbindClipboard = bindClipboard(
@@ -342,6 +342,7 @@ class App {
             this.initialiseNewMap()
           }
         }
+        this.store.updateAppVersion()
       } catch (error) {
         clearTimeout(this.loadingDelayTimer)
         elem('loading').classList.remove('show')
@@ -384,7 +385,6 @@ class App {
     document.body.classList.toggle('view-only', viewOnly)
     this.cy.autoungrabify(viewOnly)
     elem('maptitle').contentEditable = String(!viewOnly)
-    elem('read-only-notice').hidden = !viewOnly
     elem('copy-map-button').classList.toggle(
       'view-copy-enabled',
       viewOnly && Boolean(this.store.meta.get('allowCopy'))

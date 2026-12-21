@@ -70,6 +70,22 @@ export function serverUrl(url) {
 }
 
 /**
+ * Include a collaboration server only when it differs from the page's default.
+ * @param {URL} url Destination page URL, updated in place.
+ * @param {string} server Collaboration server for the destination.
+ * @returns {void}
+ */
+export function setServerParameter(url, server) {
+  url.searchParams.delete('ws')
+  const normalise = (value) => {
+    const parsed = new URL(value)
+    parsed.pathname = parsed.pathname.replace(/\/+$/, '')
+    return parsed.href
+  }
+  if (normalise(server) !== normalise(serverUrl(url))) url.searchParams.set('ws', server)
+}
+
+/**
  * Get the PRSM 4 document name for a room.
  * @param {string} room The room identifier.
  * @returns {string} The name of the Yjs document.

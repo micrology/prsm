@@ -296,7 +296,8 @@ Returns a JSON string of an object with the properties:
 - room: the roomID
 - title: the title of the map, if any
 - viewOnly:  `true` if the map cannot be altered by the user or through the API
-- version: the version number of PRSM used to create the map
+- version: the PRSM application version that last opened the writable map or saved a copy, or `null` if unknown
+- schemaVersion: the map data format version
 - background: the color of the map background
 - nodes: an array of the factors in the map.  Each consists of an object with properties:
   - id: a unique identifier for the factor
@@ -315,7 +316,8 @@ Returns a JSON string of an object with the properties:
   "room": "ABC-DEF-GHI-JKL",
   "title": "Blank map",
   "viewOnly": false,
-  "version": 4,
+  "version": "4.0.1",
+  "schemaVersion": 2,
   "background": "rgb(255, 255, 255)",
   "attributeTitles": {},
   "nodes": [

@@ -69,7 +69,7 @@ test('a room without disk persistence survives all clients leaving', async () =>
     const reopened = await connect('test-room-a')
     assert.deepEqual(reopened.doc.getMap('nodes').get('factor'), { label: 'loaded factor' })
     const snapshot = {
-      meta: { title: 'Copy test', settings: { sizing: 'Equal' } },
+      meta: { title: 'Copy test', version: '4.0.1', settings: { sizing: 'Equal' } },
       styles: { group1: { kind: 'node', name: 'Example', css: {} } },
       nodes: [{ id: 'factor', label: 'loaded factor', x: 10, y: 20 }],
       edges: [],
@@ -81,6 +81,7 @@ test('a room without disk persistence survives all clients leaving', async () =>
     const clone = await connect(docName('CLONE-TEST'))
     release()
     assert.equal(clone.doc.getMap('meta').get('title'), 'Copy test')
+    assert.equal(clone.doc.getMap('meta').get('version'), '4.0.1')
     assert.deepEqual(clone.doc.getMap('nodes').get('factor'), {
       label: 'loaded factor',
       x: 10,
