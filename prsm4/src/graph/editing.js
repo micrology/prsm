@@ -67,6 +67,7 @@ export class Editor {
    * @param {function} [options.defaultNodeStyle] returns the style id for new factors
    * @param {function} [options.defaultEdgeStyle] returns the style id for new links
    * @param {function} [options.onMessage] called with a message to show the user
+   * @param {function} [options.onError] called when a link cannot be created
    */
   constructor(cy, store, options = {}) {
     this.cy = cy
@@ -186,12 +187,13 @@ export class Editor {
   createEdgeHandles() {
     return this.cy.edgehandles({
       /**
-       * Check whether the store permits a link between two factors.
+       * Allow duplicate previews so an attempted duplicate can be reported on release.
        * @param {cytoscape.NodeSingular} src Source factor.
        * @param {cytoscape.NodeSingular} tgt Target factor.
-       * @returns {boolean} Whether a link may be created.
+       * @returns {boolean} Whether the connection may be previewed.
        */
-      canConnect: (src, tgt) => this.store.canLink(src.id(), tgt.id()),
+      canConnect: (src, tgt) => this.store.canLink(src.id(), tgt.id(), true),
+      hoverDelay: 0,
       snap: false,
       noEdit: true,
       disableBrowserGestures: true,
@@ -276,7 +278,15 @@ export class Editor {
   onLinkDrawn(source, target, ghost) {
     ghost.remove()
     const style = this.options.defaultEdgeStyle?.() ?? 'edge0'
-    this.store.addEdge({ source: source.id(), target: target.id(), label: '', style })
+    const sourceId = source.id()
+    const targetId = target.id()
+    const id = this.store.addEdge({ source: sourceId, target: targetId, label: '', style })
+    if (!id) {
+      const message = this.store.canLink(sourceId, targetId, true)
+        ? 'A link in this direction already exists between these factors.'
+        : 'Could not create the link between these factors.'
+      this.options.onError?.(message)
+    }
     this.setMode('select')
   }
 

@@ -119,6 +119,7 @@ class App {
        */
       onAddingFactor: (pos) => this.collab?.setAddingFactor(pos),
       onMessage: statusMsg,
+      onError: (message) => alertMsg(message, 'error'),
       /**
        * Check whether the current map is unavailable for editing.
        * @returns {boolean} Whether editing is disabled.

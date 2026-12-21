@@ -97,7 +97,7 @@ On the left edge of the map, half way down, is a small tab with three black dots
 
 ![Overview Panel](/doc/help4/doc_build/images/OverviewPanel.png)
 
-At the end of the row of editing buttons is another 'Sparkle' button.  Clicking on this will create an AI generated draft of a description of the map.  For furter details, see [AI Assistance](/doc/help4/doc_build/manual/AIAssistance.md).
+At the end of the row of editing buttons is another 'Sparkle' button.  Clicking on this will create an AI generated draft of a description of the map.  For further details, see [AI Assistance](/doc/help4/doc_build/manual/AIAssistance.md).
 
 Click on the tab again to close the panel.
 

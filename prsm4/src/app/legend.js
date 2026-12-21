@@ -86,6 +86,9 @@ export class Legend {
         const node = graph.nodes()
         node.data('label', node.numericStyle('background-opacity') === 0 ? 'T' : '')
         node.style({ width: 18, height: 18, padding: 0 })
+      } else if (style.kind === 'edge') {
+        const end = graph.getElementById('b')
+        end.position('x', end.position('x') * 0.8)
       }
       this.palette.redraw(graph, style.kind)
       this.graphs.push(graph)

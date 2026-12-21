@@ -148,12 +148,26 @@ function syncEdge(cy, id, rec) {
  */
 function applyChanges(cy, store, changed, full = false) {
   const changedEdges = []
+  const addedNodes = new Set()
   let clustering = full
   cy.batch(() => {
     for (const id of full ? store.nodes.keys() : (changed.nodes ?? [])) {
+      if (store.nodes.has(id) && cy.getElementById(id).empty()) addedNodes.add(id)
       if (syncNode(cy, id, store.nodes.get(id))) clustering = true
     }
-    for (const id of full || clustering ? store.edges.keys() : (changed.edges ?? [])) {
+    const edgeIds = new Set(full || clustering ? store.edges.keys() : (changed.edges ?? []))
+    if (addedNodes.size && !full && !clustering) {
+      // Links received before an endpoint could not yet be added to Cytoscape.
+      for (const [id, edge] of store.edges) {
+        if (
+          (addedNodes.has(edge.source) || addedNodes.has(edge.target)) &&
+          cy.getElementById(id).empty()
+        ) {
+          edgeIds.add(id)
+        }
+      }
+    }
+    for (const id of edgeIds) {
       const e = syncEdge(cy, id, store.edges.get(id))
       if (e) changedEdges.push(e)
     }

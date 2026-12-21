@@ -400,11 +400,13 @@ export class MapStore {
    * A link is allowed between two existing, different factors if there isn't one already
    * @param {string} source node id
    * @param {string} target node id
+   * @param {boolean} [allowExisting] permit an existing link for gesture preview
    * @returns {boolean}
    */
-  canLink(source, target) {
+  canLink(source, target, allowExisting = false) {
     if (source === target || !this.nodes.has(source) || !this.nodes.has(target)) return false
     if (this.nodes.get(source).cluster || this.nodes.get(target).cluster) return false
+    if (allowExisting) return true
     for (const e of this.edges.values()) {
       if (e.source === source && e.target === target) return false
     }

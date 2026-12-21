@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import cytoscape from 'cytoscape'
+import * as Y from 'yjs'
 import { MapStore } from '../../src/graph/store.js'
 import { bindGraph } from '../../src/graph/binding.js'
 import { nodeStyleToCss } from '../../src/graph/legacy.js'
@@ -12,6 +13,117 @@ import { suspendBoxSelection } from '../../src/graph/box-selection.js'
 globalThis.window = {}
 const { Palette } = await import('../../src/app/palette.js')
 const { Editor } = await import('../../src/graph/editing.js')
+const { Legend } = await import('../../src/app/legend.js')
+
+test('links arriving before their factors appear when both factors have arrived', () => {
+  const store = new MapStore()
+  const author = new MapStore()
+  const peer = new MapStore()
+  const cy = cytoscape({ headless: true, styleEnabled: true })
+  const unbind = bindGraph(cy, store)
+  const updates = []
+  author.doc.on('update', (update) => updates.push(update))
+  author.nodes.set('a', { label: 'A', x: 0, y: 0, style: 'group0' })
+  author.nodes.set('b', { label: 'B', x: 100, y: 0, style: 'group0' })
+  Y.applyUpdate(peer.doc, Y.encodeStateAsUpdate(author.doc))
+  peer.edges.set('ab', { source: 'a', target: 'b', style: 'edge0' })
+  peer.edges.set('ba', { source: 'b', target: 'a', style: 'edge0' })
+  Y.applyUpdate(store.doc, Y.encodeStateAsUpdate(peer.doc, Y.encodeStateVector(author.doc)))
+  assert.equal(store.edges.size, 2)
+  Y.applyUpdate(store.doc, updates[0])
+  assert.equal(cy.edges().length, 0)
+  Y.applyUpdate(store.doc, updates[1])
+  assert.equal(cy.getElementById('ab').nonempty(), true)
+  assert.equal(cy.getElementById('ba').nonempty(), true)
+  store.update('nodes', 'a', { label: 'Updated A' })
+  assert.equal(cy.edges().length, 2)
+  unbind()
+  cy.destroy()
+  store.doc.destroy()
+  author.doc.destroy()
+  peer.doc.destroy()
+})
+
+test('duplicate link gestures report an error without adding a link', () => {
+  const store = new MapStore()
+  const a = store.addNode({ label: 'A' })
+  const b = store.addNode({ label: 'B' })
+  store.addEdge({ source: a, target: b })
+  const cy = cytoscape({ headless: true, elements: [{ data: { id: a } }, { data: { id: b } }] })
+  const messages = []
+  const editor = {
+    store,
+    options: { onError: (message) => messages.push(message) },
+    setMode() {},
+  }
+  let handles
+  Editor.prototype.createEdgeHandles.call({
+    store,
+    cy: { edgehandles: (options) => (handles = options) },
+  })
+  const source = cy.getElementById(a)
+  const target = cy.getElementById(b)
+  assert.equal(handles.canConnect(source, source), false)
+  assert.equal(handles.canConnect(source, target), true)
+  Editor.prototype.onLinkDrawn.call(editor, source, target, { remove() {} })
+  assert.equal(store.edges.size, 1)
+  assert.match(messages[0], /already exists/i)
+  Editor.prototype.onLinkDrawn.call(editor, target, source, { remove() {} })
+  assert.equal(store.edges.size, 2)
+  assert.equal(messages.length, 1)
+  cy.destroy()
+  store.doc.destroy()
+})
+
+test('legend links are shorter than palette links and centred in their column', () => {
+  const store = new MapStore()
+  store.setStyle('edge0', { kind: 'edge', name: 'Link', css: { 'target-arrow-shape': 'none' } })
+  store.setSetting('legend', true)
+  const originalLength = 44
+  const elements = [
+    { data: { id: 'a' }, position: { x: 0, y: 0 } },
+    { data: { id: 'b' }, position: { x: originalLength, y: 0 } },
+    { data: { id: 'e', source: 'a', target: 'b' } },
+  ]
+  const palette = {
+    miniGraph: () => {
+      const graph = cytoscape({
+        headless: true,
+        styleEnabled: true,
+        elements,
+        layout: { name: 'preset', fit: false },
+      })
+      graph.width = () => 50
+      graph.height = () => 30
+      return graph
+    },
+    redraw: Palette.prototype.redraw,
+    fitSample: Palette.prototype.fitSample,
+  }
+  const legend = {
+    store,
+    palette,
+    graphs: [],
+    box: {},
+    body: { replaceChildren() {}, append() {} },
+    namedStyles: Legend.prototype.namedStyles,
+  }
+  const originalDocument = globalThis.document
+  globalThis.document = { getElementById: () => ({}), createElement: () => ({}) }
+  try {
+    Legend.prototype.render.call(legend)
+    const graph = legend.graphs[0]
+    const left = graph.getElementById('a').renderedPosition('x')
+    const right = graph.getElementById('b').renderedPosition('x')
+    assert.ok(Math.abs(right - left - originalLength * 0.8) < 0.001)
+    assert.ok(Math.abs((left + right) / 2 - graph.width() / 2) < 0.001)
+  } finally {
+    for (const graph of legend.graphs) graph.destroy()
+    if (originalDocument === undefined) delete globalThis.document
+    else globalThis.document = originalDocument
+    store.doc.destroy()
+  }
+})
 
 test('palette applies factor and link styles, clears overrides and can be undone', () => {
   const store = new MapStore()
