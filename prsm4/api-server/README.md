@@ -124,6 +124,7 @@ Document names on the wire are `prsm4` + room code (same convention as the front
 The AI chat endpoint still requires the standard `AAA-BBB-CCC-DDD` room format.
 See the [API manual](../doc/help4/docs/manual/Advanced/API.mdx) for request
 fields, examples, validation and response formats.
+The [OpenAPI 3.2 specification](openapi.yaml) describes the map and AI endpoints.
 
 The paths below are the API server's direct paths. In production, prefix them
 with `/prsm4` (for example, `/prsm4/api/map/:room`).

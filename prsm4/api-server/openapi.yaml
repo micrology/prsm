@@ -1,0 +1,667 @@
+openapi: 3.2.0
+info:
+  title: PRSM 4 API
+  version: 4.0.1
+  description: |
+    HTTP API for existing PRSM 4 maps and the application's AI assistants.
+    Map room IDs are case-insensitive and normalized to uppercase. A room ID
+    is not authentication: anyone who knows it and can reach the API can read
+    or modify the map. Read-only maps reject API writes, but their read-only
+    flag is not an access-control mechanism.
+
+    The global limit is 20 requests per second per IP; AI endpoints are also
+    limited to 5 requests per minute per IP. After a write timeout or
+    disconnect, the change may already have reached the server. Read the map
+    before retrying. Concurrent edits can supersede API updates.
+servers:
+  - url: https://prsm.uk/prsm4/api
+    description: Production
+  - url: http://localhost:3002/api
+    description: Default local PRSM 4 stack
+tags:
+  - name: Map
+  - name: Factors
+  - name: Links
+  - name: Styles
+  - name: AI
+paths:
+  /map/{room}:
+    parameters:
+      - $ref: '#/components/parameters/Room'
+    get:
+      tags: [Map]
+      operationId: getMap
+      summary: Get map information and factor and link summaries
+      responses:
+        '200':
+          description: Map summary
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MapSummary'
+        '404': {$ref: '#/components/responses/MapError'}
+        '429': {$ref: '#/components/responses/MapError'}
+        '500': {$ref: '#/components/responses/MapError'}
+        '504': {$ref: '#/components/responses/MapError'}
+        default:
+          $ref: '#/components/responses/MapError'
+    patch:
+      tags: [Map]
+      operationId: updateMap
+      summary: Update the map title or background
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [update]
+              properties:
+                update:
+                  type: object
+                  minProperties: 1
+                  additionalProperties: false
+                  properties:
+                    title: {type: string}
+                    background: {type: string}
+            example:
+              update: {title: My map, background: '#ffffff'}
+      responses:
+        '200':
+          description: Updated map metadata
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [room]
+                properties:
+                  room: {type: string}
+                  title: {type: string}
+                  background: {type: string}
+        '400': {$ref: '#/components/responses/MapError'}
+        '403': {$ref: '#/components/responses/MapError'}
+        '404': {$ref: '#/components/responses/MapError'}
+        '429': {$ref: '#/components/responses/MapError'}
+        '500': {$ref: '#/components/responses/MapError'}
+        '503': {$ref: '#/components/responses/MapError'}
+        '504': {$ref: '#/components/responses/MapError'}
+        default:
+          $ref: '#/components/responses/MapError'
+  /map/{room}/allFactorsAndLinks:
+    parameters:
+      - $ref: '#/components/parameters/Room'
+    get:
+      tags: [Map]
+      operationId: getAllFactorsAndLinks
+      summary: Get complete factor and link records
+      responses:
+        '200':
+          description: Full records, including IDs and per-element overrides
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [factors, links]
+                properties:
+                  factors:
+                    type: array
+                    items: {$ref: '#/components/schemas/Factor'}
+                  links:
+                    type: array
+                    items: {$ref: '#/components/schemas/Link'}
+        '404': {$ref: '#/components/responses/MapError'}
+        '429': {$ref: '#/components/responses/MapError'}
+        '500': {$ref: '#/components/responses/MapError'}
+        '504': {$ref: '#/components/responses/MapError'}
+        default:
+          $ref: '#/components/responses/MapError'
+  /map/{room}/factor/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Room'
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Factors]
+      operationId: getFactor
+      summary: Get a factor
+      responses:
+        '200': {$ref: '#/components/responses/Factor'}
+        '404': {$ref: '#/components/responses/MapError'}
+        '429': {$ref: '#/components/responses/MapError'}
+        '500': {$ref: '#/components/responses/MapError'}
+        '504': {$ref: '#/components/responses/MapError'}
+        default: {$ref: '#/components/responses/MapError'}
+    post:
+      tags: [Factors]
+      operationId: createFactor
+      summary: Create a factor with the specified ID
+      description: IDs must be unique across factors, links and drawing regions.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [spec]
+              properties:
+                spec:
+                  allOf:
+                    - $ref: '#/components/schemas/FactorInput'
+                    - type: object
+                      required: [label]
+                      properties:
+                        label: {type: string, pattern: '\S'}
+            example:
+              spec: {label: Housing, x: 100, y: 50}
+      responses:
+        '200': {$ref: '#/components/responses/Factor'}
+        '400': {$ref: '#/components/responses/MapError'}
+        '403': {$ref: '#/components/responses/MapError'}
+        '404': {$ref: '#/components/responses/MapError'}
+        '409': {$ref: '#/components/responses/MapError'}
+        '429': {$ref: '#/components/responses/MapError'}
+        '500': {$ref: '#/components/responses/MapError'}
+        '503': {$ref: '#/components/responses/MapError'}
+        '504': {$ref: '#/components/responses/MapError'}
+        default: {$ref: '#/components/responses/MapError'}
+    patch:
+      tags: [Factors]
+      operationId: updateFactor
+      summary: Update a factor
+      description: Overrides are merged; set a property to null to remove it.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [update]
+              properties:
+                update: {$ref: '#/components/schemas/FactorInput'}
+            example:
+              update:
+                overrides: {background-color: red}
+      responses:
+        '200': {$ref: '#/components/responses/Factor'}
+        '400': {$ref: '#/components/responses/MapError'}
+        '403': {$ref: '#/components/responses/MapError'}
+        '404': {$ref: '#/components/responses/MapError'}
+        '429': {$ref: '#/components/responses/MapError'}
+        '500': {$ref: '#/components/responses/MapError'}
+        '503': {$ref: '#/components/responses/MapError'}
+        '504': {$ref: '#/components/responses/MapError'}
+        default: {$ref: '#/components/responses/MapError'}
+    delete:
+      tags: [Factors]
+      operationId: deleteFactor
+      summary: Delete a factor, its incident links and Collection membership
+      responses:
+        '200': {$ref: '#/components/responses/Deleted'}
+        '403': {$ref: '#/components/responses/MapError'}
+        '404': {$ref: '#/components/responses/MapError'}
+        '429': {$ref: '#/components/responses/MapError'}
+        '500': {$ref: '#/components/responses/MapError'}
+        '503': {$ref: '#/components/responses/MapError'}
+        '504': {$ref: '#/components/responses/MapError'}
+        default: {$ref: '#/components/responses/MapError'}
+  /map/{room}/link/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Room'
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Links]
+      operationId: getLink
+      summary: Get a link
+      responses:
+        '200': {$ref: '#/components/responses/Link'}
+        '404': {$ref: '#/components/responses/MapError'}
+        '429': {$ref: '#/components/responses/MapError'}
+        '500': {$ref: '#/components/responses/MapError'}
+        '504': {$ref: '#/components/responses/MapError'}
+        default: {$ref: '#/components/responses/MapError'}
+    post:
+      tags: [Links]
+      operationId: createLink
+      summary: Create a link with the specified ID
+      description: |
+        Source and target must be distinct existing factors, not clusters.
+        Duplicate directed links and IDs already in use are rejected.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [spec]
+              properties:
+                spec:
+                  allOf:
+                    - $ref: '#/components/schemas/LinkInput'
+                    - required: [source, target]
+            example:
+              spec: {source: factor-1, target: factor-2, label: influences}
+      responses:
+        '200': {$ref: '#/components/responses/Link'}
+        '400': {$ref: '#/components/responses/MapError'}
+        '403': {$ref: '#/components/responses/MapError'}
+        '404': {$ref: '#/components/responses/MapError'}
+        '409': {$ref: '#/components/responses/MapError'}
+        '429': {$ref: '#/components/responses/MapError'}
+        '500': {$ref: '#/components/responses/MapError'}
+        '503': {$ref: '#/components/responses/MapError'}
+        '504': {$ref: '#/components/responses/MapError'}
+        default: {$ref: '#/components/responses/MapError'}
+    patch:
+      tags: [Links]
+      operationId: updateLink
+      summary: Update a link
+      description: Overrides are merged; set a property to null to remove it.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [update]
+              properties:
+                update: {$ref: '#/components/schemas/LinkInput'}
+            example:
+              update: {label: reinforces}
+      responses:
+        '200': {$ref: '#/components/responses/Link'}
+        '400': {$ref: '#/components/responses/MapError'}
+        '403': {$ref: '#/components/responses/MapError'}
+        '404': {$ref: '#/components/responses/MapError'}
+        '409': {$ref: '#/components/responses/MapError'}
+        '429': {$ref: '#/components/responses/MapError'}
+        '500': {$ref: '#/components/responses/MapError'}
+        '503': {$ref: '#/components/responses/MapError'}
+        '504': {$ref: '#/components/responses/MapError'}
+        default: {$ref: '#/components/responses/MapError'}
+    delete:
+      tags: [Links]
+      operationId: deleteLink
+      summary: Delete a link
+      responses:
+        '200': {$ref: '#/components/responses/Deleted'}
+        '403': {$ref: '#/components/responses/MapError'}
+        '404': {$ref: '#/components/responses/MapError'}
+        '429': {$ref: '#/components/responses/MapError'}
+        '500': {$ref: '#/components/responses/MapError'}
+        '503': {$ref: '#/components/responses/MapError'}
+        '504': {$ref: '#/components/responses/MapError'}
+        default: {$ref: '#/components/responses/MapError'}
+  /map/{room}/styles:
+    parameters:
+      - $ref: '#/components/parameters/Room'
+    get:
+      tags: [Styles]
+      operationId: getStyles
+      summary: Get all factor and link styles
+      responses:
+        '200':
+          description: Array of style ID and style pairs
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/StylePair'}
+        '404': {$ref: '#/components/responses/MapError'}
+        '429': {$ref: '#/components/responses/MapError'}
+        '500': {$ref: '#/components/responses/MapError'}
+        '504': {$ref: '#/components/responses/MapError'}
+        default: {$ref: '#/components/responses/MapError'}
+  /map/{room}/styles/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Room'
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Styles]
+      operationId: getStyle
+      summary: Get one style
+      responses:
+        '200': {$ref: '#/components/responses/Style'}
+        '404': {$ref: '#/components/responses/MapError'}
+        '429': {$ref: '#/components/responses/MapError'}
+        '500': {$ref: '#/components/responses/MapError'}
+        '504': {$ref: '#/components/responses/MapError'}
+        default: {$ref: '#/components/responses/MapError'}
+    patch:
+      tags: [Styles]
+      operationId: updateStyle
+      summary: Update a style's name or CSS properties
+      description: CSS properties are merged; set a property to null to remove it.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [update]
+              properties:
+                update:
+                  type: object
+                  minProperties: 1
+                  additionalProperties: false
+                  properties:
+                    name: {type: string}
+                    css: {$ref: '#/components/schemas/CssPatch'}
+            example:
+              update:
+                css: {background-color: '#ffcccc'}
+      responses:
+        '200': {$ref: '#/components/responses/Style'}
+        '400': {$ref: '#/components/responses/MapError'}
+        '403': {$ref: '#/components/responses/MapError'}
+        '404': {$ref: '#/components/responses/MapError'}
+        '429': {$ref: '#/components/responses/MapError'}
+        '500': {$ref: '#/components/responses/MapError'}
+        '503': {$ref: '#/components/responses/MapError'}
+        '504': {$ref: '#/components/responses/MapError'}
+        default: {$ref: '#/components/responses/MapError'}
+  /chat/{room}:
+    parameters:
+      - name: room
+        in: path
+        required: true
+        description: Unlike map endpoints, chat requires the conventional uppercase room format.
+        schema: {type: string, pattern: '^[A-Z]{3}-[A-Z]{3}-[A-Z]{3}-[A-Z]{3}$'}
+        example: ABC-DEF-GHI-JKL
+    post:
+      tags: [AI]
+      operationId: chat
+      summary: Ask the AI chat assistant
+      description: Requires configured Bedrock access; subject to the AI rate limit.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [message]
+              properties:
+                message: {type: string, minLength: 1}
+                systemPrompt: {type: [string, 'null']}
+      responses:
+        '200':
+          description: AI-generated response
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [response]
+                properties:
+                  response: {type: string}
+        '400': {$ref: '#/components/responses/AiError'}
+        '429': {$ref: '#/components/responses/AiError'}
+        '500': {$ref: '#/components/responses/AiError'}
+        '503': {$ref: '#/components/responses/AiError'}
+        default: {$ref: '#/components/responses/AiError'}
+  /helpAssistant:
+    post:
+      tags: [AI]
+      operationId: helpAssistant
+      summary: Ask the AI help assistant
+      description: Requires configured Bedrock access; subject to the AI rate limit.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [messages]
+              properties:
+                room:
+                  type: string
+                  description: Optional room for cache metadata; invalid values are ignored.
+                messages:
+                  type: array
+                  minItems: 1
+                  description: Bedrock-style conversation turns; the last turn must contain text.
+                  items:
+                    type: object
+                    required: [role, content]
+                    properties:
+                      role: {type: string, enum: [user, assistant]}
+                      content:
+                        type: array
+                        minItems: 1
+                        items:
+                          type: object
+                          properties:
+                            text: {type: string}
+            example:
+              messages:
+                - role: user
+                  content:
+                    - text: How do I add a factor?
+      responses:
+        '200':
+          description: AI-generated response and available research sources
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [response, sources]
+                properties:
+                  response: {type: string}
+                  sources:
+                    type: array
+                    items:
+                      type: object
+                      required: [name, url]
+                      properties:
+                        name: {type: string}
+                        url: {type: string, format: uri}
+        '400': {$ref: '#/components/responses/AiError'}
+        '429': {$ref: '#/components/responses/AiError'}
+        '500': {$ref: '#/components/responses/AiError'}
+        default: {$ref: '#/components/responses/AiError'}
+components:
+  parameters:
+    Room:
+      name: room
+      in: path
+      required: true
+      description: Existing map room ID; supplied IDs need not follow the conventional format.
+      schema: {type: string}
+      example: ABC-DEF-GHI-JKL
+    Id:
+      name: id
+      in: path
+      required: true
+      description: Factor, link or style ID; URL-encode it as a path component.
+      schema: {type: string}
+  responses:
+    MapError:
+      description: |
+        Error: 400 invalid request, 403 read-only, 404 not found, 409 duplicate
+        ID or link, 429 rate limited, 500 server error, 503 disconnected before
+        write confirmation, or 504 synchronization or write confirmation timeout.
+        Some middleware errors can return HTML rather than JSON.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    AiError:
+      description: |
+        Error, including 400 invalid input, 429 rate limited, 500 configuration
+        or server error, 503 busy, or an upstream Bedrock error. The response
+        may be a JSON string or HTML for some errors.
+      content:
+        application/json:
+          schema:
+            oneOf:
+              - $ref: '#/components/schemas/Error'
+              - type: string
+    Factor:
+      description: Full factor record
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Factor'}
+    Link:
+      description: Full link record
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Link'}
+    Style:
+      description: Style ID and style pair
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/StylePair'}
+    Deleted:
+      description: Deletion confirmed
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [message]
+            properties:
+              message: {type: string}
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: {type: string}
+    MapSummary:
+      type: object
+      required: [room, viewOnly, version, schemaVersion, attributeTitles, nodes, edges]
+      properties:
+        room: {type: string}
+        title: {type: string}
+        viewOnly: {type: boolean}
+        version:
+          type: [string, 'null']
+          description: Application version last recorded for the map; null if unknown.
+        schemaVersion: {type: integer, const: 2}
+        background: {type: string}
+        attributeTitles: {type: object}
+        nodes:
+          type: array
+          items:
+            type: object
+            required: [id]
+            properties:
+              id: {type: string}
+              label: {type: string}
+              x: {type: number}
+              y: {type: number}
+        edges:
+          type: array
+          items:
+            type: object
+            required: [id]
+            properties:
+              id: {type: string}
+              source: {type: string}
+              target: {type: string}
+              label: {type: string}
+    CssPatch:
+      type: object
+      description: Cytoscape properties; null removes a property.
+      propertyNames:
+        not: {enum: [__proto__, constructor, prototype]}
+      additionalProperties:
+        oneOf:
+          - type: string
+          - type: number
+          - type: 'null'
+          - type: array
+            items: {type: number}
+    Note:
+      description: Plain text, a Quill delta, or null.
+      oneOf:
+        - type: string
+        - type: 'null'
+        - type: object
+          required: [ops]
+          properties:
+            ops: {type: array, items: {}}
+    FactorInput:
+      type: object
+      minProperties: 1
+      additionalProperties: false
+      patternProperties:
+        '^att\d+$': {}
+      properties:
+        label: {type: string}
+        x: {type: number, description: Defaults to 0 on creation.}
+        y: {type: number, description: Defaults to 0 on creation.}
+        style: {type: string, description: Existing node style; defaults to group0 on creation.}
+        overrides: {$ref: '#/components/schemas/CssPatch'}
+        note: {$ref: '#/components/schemas/Note'}
+        value: {type: number}
+        hidden: {type: boolean}
+        locked: {type: boolean}
+    LinkInput:
+      type: object
+      minProperties: 1
+      additionalProperties: false
+      patternProperties:
+        '^att\d+$': {}
+      properties:
+        label: {type: string}
+        source: {type: string}
+        target: {type: string}
+        style: {type: string, description: Existing edge style; defaults to edge0 on creation.}
+        overrides: {$ref: '#/components/schemas/CssPatch'}
+        note: {$ref: '#/components/schemas/Note'}
+        hidden: {type: boolean}
+        curve:
+          type: object
+          required: [side, roundness]
+          properties:
+            side: {type: integer, enum: [-1, 1]}
+            roundness: {type: number}
+    Factor:
+      type: object
+      description: Native factor record; additional map-specific properties may be present.
+      required: [id]
+      properties:
+        id: {type: string}
+        label: {type: string}
+        x: {type: number}
+        y: {type: number}
+        style: {type: string}
+        overrides: {type: object}
+        note: {$ref: '#/components/schemas/Note'}
+        value: {type: number}
+        hidden: {type: boolean}
+        locked: {type: boolean}
+        created: {$ref: '#/components/schemas/Timestamp'}
+        modified: {$ref: '#/components/schemas/Timestamp'}
+    Link:
+      type: object
+      description: Native link record; additional map-specific properties may be present.
+      required: [id]
+      properties:
+        id: {type: string}
+        label: {type: string}
+        source: {type: string}
+        target: {type: string}
+        style: {type: string}
+        overrides: {type: object}
+        note: {$ref: '#/components/schemas/Note'}
+        hidden: {type: boolean}
+        curve: {type: object}
+        created: {$ref: '#/components/schemas/Timestamp'}
+        modified: {$ref: '#/components/schemas/Timestamp'}
+    Timestamp:
+      type: object
+      properties:
+        time: {type: number, description: Unix time in milliseconds.}
+        user: {type: string}
+    StylePair:
+      type: array
+      description: A two-element array containing the style ID and style object.
+      minItems: 2
+      maxItems: 2
+      prefixItems:
+        - type: string
+        - $ref: '#/components/schemas/Style'
+      items: false
+    Style:
+      type: object
+      properties:
+        kind: {type: string, enum: [node, edge]}
+        name: {type: string}
+        css: {type: object, description: Cytoscape style properties.}
