@@ -6,40 +6,46 @@
 		"dev": "parcel src/index.html --port 4000",
 		"serve": "PORT=3001 node src/api-server.mjs",
 		"local": "PORT=3001 NODE_ENV=\"dev\" node src/api-server.mjs",
-		"test": "echo \"Error: no test specified\" && exit 1"
+		"test": "echo \"Error: no test specified\" && exit 1",
+		"deps:outdated": "npm outdated --long",
+		"deps:update": "npm update",
+		"deps:upgrade": "npx npm-check-updates -u && npm install"
 	},
 	"keywords": [],
 	"author": "prsm@prsm.uk",
 	"license": "ISC",
 	"description": "PRSM API Server",
 	"dependencies": {
-		"@aws-sdk/client-bedrock-agent-runtime": "^3.1041.0",
-		"@aws-sdk/client-bedrock-runtime": "^3.726.1",
-		"@aws-sdk/client-cognito-identity": "^3.726.1",
-		"@aws-sdk/client-secrets-manager": "^3.974.0",
-		"@aws-sdk/client-sts": "^3.726.1",
+		"@aws-sdk/client-bedrock-agent-runtime": "^3.1195.0",
+		"@aws-sdk/client-bedrock-runtime": "^3.1195.0",
+		"@aws-sdk/client-cognito-identity": "^3.1195.0",
+		"@aws-sdk/client-secrets-manager": "^3.1195.0",
+		"@aws-sdk/client-sts": "^3.1195.0",
 		"classic-level": "^3.0.0",
-		"cors": "^2.8.5",
-		"dotenv": "^16.4.7",
-		"express": "^4.21.2",
-		"express-rate-limit": "^8.2.2",
+		"cors": "^2.8.6",
+		"dotenv": "^18.0.10",
+		"express": "^5.3.0",
+		"express-rate-limit": "^8.7.6",
 		"http-terminator": "^3.2.0",
-		"lib0": "^0.2.99",
-		"marked": "^17.0.1",
+		"lib0": "^0.2.121",
+		"marked": "^18.4.4",
 		"sqlite3": "^6.0.1",
-		"ws": "^8.18.0",
-		"y-websocket": "^3.0.0",
-		"yjs": "^13.6.29"
+		"ws": "^8.23.4",
+		"y-websocket": "^3.1.0",
+		"yjs": "^13.6.33"
 	},
 	"devDependencies": {
 		"parcel": "latest"
 	},
+	"overrides": {
+		"tar": "^8.1.12"
+	},
 	"allowScripts": {
 		"@parcel/watcher@2.6.0": true,
-		"@swc/core@1.16.22": true,
 		"classic-level@3.0.0": true,
 		"lmdb@2.8.5": true,
 		"msgpackr-extract@3.0.7": true,
-		"sqlite3@6.0.1": true
+		"sqlite3@6.0.1": true,
+		"@swc/core@1.16.32": true
 	}
 }

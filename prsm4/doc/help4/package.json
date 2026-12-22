@@ -4,14 +4,20 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "rspress build"
+    "build": "rspress build",
+    "deps:outdated": "npm outdated --long",
+    "deps:update": "npm update",
+    "deps:upgrade": "npx npm-check-updates -u && npm install"
   },
   "dependencies": {
-    "@rspress/core": "^2.0.10",
-    "rspress-language-tabs": "^1.1.0"
+    "@rspress/core": "^2.2.0",
+    "rspress-language-tabs": "^1.1.2"
   },
   "devDependencies": {
-    "@types/node": "^22.0.0"
+    "@types/node": "^26.6.12"
+  },
+  "overrides": {
+    "parse5": "^8.1.1"
   },
   "engines": {
     "node": ">=20.9.0"
