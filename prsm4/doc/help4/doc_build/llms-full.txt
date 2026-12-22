@@ -520,7 +520,8 @@ Returns a JSON string of an object with the properties:
 - room: the roomID
 - title: the title of the map, if any
 - viewOnly:  `true` if the map cannot be altered by the user or through the API
-- version: the version number of PRSM used to create the map
+- version: the PRSM application version that last opened the writable map or saved a copy, or `null` if unknown
+- schemaVersion: the map data format version
 - background: the color of the map background
 - nodes: an array of the factors in the map.  Each consists of an object with properties:
   - id: a unique identifier for the factor
@@ -539,7 +540,8 @@ Returns a JSON string of an object with the properties:
   "room": "ABC-DEF-GHI-JKL",
   "title": "Blank map",
   "viewOnly": false,
-  "version": 4,
+  "version": "4.0.1",
+  "schemaVersion": 2,
   "background": "rgb(255, 255, 255)",
   "attributeTitles": {},
   "nodes": [
@@ -598,6 +600,26 @@ The body must include an `update` object with the properties to update: the new 
 
 Returns a JSON string of an object with the new title and background properties.
 
+### Get details of all factors and links
+
+**Description:**
+
+Returns an object incuding lists of all the factors and all the links in the map.  Each factor and link includes its full description .
+
+**Parameters:**
+
+- `roomID`: The room identifier for the map
+
+**Response:**
+
+Returns JSON string of an object with properties: factors, a list of factors, and links, a list of links.  For an explanation of the data provided for each factor and link, see [Get the details of a factor](#get-the-details-of-a-factor) and [Get the details of a link](#get-the-details-about-a-link).
+
+**Example output:**
+
+```json
+{"factors":[{"created":{"time":1797928792879,"user":"Nigel"},"modified":{"time":1797929233711,"user":"Nigel"},"label":"A","style":"group0","x":-3530.6750297023136,"y":-500.28801774751446,"id":"5296480a-c917-4113-8d69-c09771d8a84c"},{"created":{"time":1797928799224,"user":"Nigel"},"modified":{"time":1797928848853,"user":"Nigel"},"label":"B","style":"group1","x":-3273.7307366029277,"y":-597.8774367612236,"id":"92d7de9c-53d6-4411-836d-2f854eb244ad"},{"created":{"time":1797928805174,"user":"Nigel"},"modified":{"time":1797928864242,"user":"Nigel"},"label":"C","style":"group0","x":-3022.962989010739,"y":-691.7609284706144,"overrides":{"background-opacity":1,"background-color":"rgb(0, 0, 0)","text-opacity":1,"color":"rgb(255, 255, 255)"},"id":"00e80320-737e-4e18-92e8-e760d94ece0e"},{"created":{"time":1797928817152,"user":"Nigel"},"modified":{"time":1797929233711,"user":"Nigel"},"label":"D","style":"group0","x":-2838.901932896275,"y":-492.8761631388783,"id":"51e44bac-14ae-4250-b40c-639eee904cac"},{"created":{"time":1797928875155,"user":"Nigel"},"modified":{"time":1797929233711,"user":"Nigel"},"label":"E","style":"group0","x":-3164.7884812992943,"y":-359.31854580474646,"id":"6d2ee2ec-2ae1-4d5c-b3ef-792c59ea2295"}],"links":[{"created":{"time":1797928821063,"user":"Nigel"},"modified":{"time":1797928821063,"user":"Nigel"},"source":"5296480a-c917-4113-8d69-c09771d8a84c","target":"92d7de9c-53d6-4411-836d-2f854eb244ad","label":"","style":"edge0","id":"26a5a909-77fb-4be8-9086-d1660a4b2895"},{"created":{"time":1797928824502,"user":"Nigel"},"modified":{"time":1797928824502,"user":"Nigel"},"source":"92d7de9c-53d6-4411-836d-2f854eb244ad","target":"00e80320-737e-4e18-92e8-e760d94ece0e","label":"","style":"edge0","id":"a93f40ed-cf28-4021-b0a9-ae28ccc13a25"},{"created":{"time":1797928827238,"user":"Nigel"},"modified":{"time":1797928827238,"user":"Nigel"},"source":"00e80320-737e-4e18-92e8-e760d94ece0e","target":"51e44bac-14ae-4250-b40c-639eee904cac","label":"","style":"edge0","id":"6251a215-3943-48fa-965c-e6fe236193e8"},{"created":{"time":1797928834067,"user":"Nigel"},"modified":{"time":1797928834067,"user":"Nigel"},"source":"51e44bac-14ae-4250-b40c-639eee904cac","target":"5296480a-c917-4113-8d69-c09771d8a84c","label":"","style":"edge0","id":"f11ee3c2-5784-4217-9a7b-853703088672"}]}
+```
+
 ### Get the details of a factor
 
 `GET https://prsm.uk/prsm4/api/map{roomID}/factor/{factorID}`
@@ -615,7 +637,7 @@ Returns full details about a specific factor in the map.
 
 Returns a JSON string of an object with the properties:
 
-- created: an object with time (timestamp) and user name ('API' if the factor was crested through the API)
+- created: an object with time (timestamp) and user name ('API' if the factor was created through the API)
 - modified: an object with time (timestamp) and user name
 - id: a unique identifier for the factor
 - label: the label of the factor (the text that is visible on the factor)
@@ -780,7 +802,7 @@ Returns a success message.
 {"message": "Factor deleted"}
 ```
 
-### Get details about a link
+### Get the details about a link
 
 `GET https://prsm.uk/prsm4/api/map{roomID}/link/{linkID}`
 
@@ -891,7 +913,7 @@ Returns the updated link object with all its properties (same format as GET /map
 
 ```json
 {
-    "created": { "time": 1797850939854, "user": "debug" },
+    "created": { "time": 1797850939854, "user": "Nigel" },
     "modified": { "time": 1797860713010, "user": "API" },
     "source": "d4a66b88-993f-420f-beda-f2e6ffa0fec3",
     "target": "80cff832-291c-45b7-aa63-6e54f93861a7",
@@ -1060,13 +1082,30 @@ Returns a JSON string of an object describing the style.  For the properties of 
 The following shows what is returned from the default styles for the factor style, `group0` after updating the background colour to red (`rgb(255,0,0)`).
 
 ```json
-{"node":{"groupLabel":"Sample","borderWidth":0,"borderWidthSelected":4,
-"color":{"background":"rgb(255,0,0)"},"fixed":false,
-"font":{"face":"Oxygen","color":"rgb(0, 0, 0)","size":14},
-"labelHighlightBold":true,"margin":20,"shape":"box",
-"shapeProperties":{"borderDashes":false},
-"scaling":{"min":10,"max":40,"label":{"enabled":false,"min":10,"max":40}},
-"size":25,"heightConstraint":false,"widthConstraint":false}}
+[
+    "group0",
+    {
+      "kind": "node",
+      "name": "My new style label",
+      "css": {
+        "shape": "round-rectangle",
+        "text-valign": "center",
+        "width": "label",
+        "height": "label",
+        "background-color": "rgb(255,0,0)",
+        "border-color": "rgb(154, 219, 180)",
+        "border-width": 0,
+        "border-style": "solid",
+        "color": "rgb(0, 0, 0)",
+        "font-size": 14,
+        "font-family": "Oxygen, sans-serif",
+        "font-style": "normal",
+        "font-weight": "normal",
+        "padding": 20,
+        "background-opacity": 1
+      }
+    }
+  ]
 ```
 
 ## Example
@@ -1076,346 +1115,400 @@ To show how one might put these endpoints together, the following complete progr
 **JavaScriptjavascript**
 
 ```javascript
-/**
- * Update factor colors in a PRSM map
- * Finds all factors with a specific background color and updates them to a new color
- */
-
 const ROOM_ID = 'ABC-DEF-GHI-JKL'
 const BASE_URL = 'https://prsm.uk/prsm4/api/map'
 const OLD_COLOR = 'rgb(154, 219, 180)'
 const NEW_COLOR = 'rgb(255, 0, 0)'
+const MAP_URL = `${BASE_URL}/${encodeURIComponent(ROOM_ID)}`
 
-async function main() {
+let lastRequestTime = 0
+
+// Make sequential requests at least 100 ms apart to respect the API rate limit.
+async function request(path, options = {}) {
+  const wait = Math.max(0, 100 - (Date.now() - lastRequestTime))
+  if (wait) await new Promise((resolve) => setTimeout(resolve, wait))
+  lastRequestTime = Date.now()
+
+  const response = await fetch(`${MAP_URL}${path}`, {
+    ...options,
+    signal: AbortSignal.timeout(30000),
+  })
+  const text = await response.text()
+
+  let data
   try {
-    console.log(`Fetching map data for room ${ROOM_ID}...`)
-
-    // Get the map data to retrieve all factor IDs
-    const mapResponse = await fetch(`${BASE_URL}/${ROOM_ID}`, {
-      method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-      }
-    })
-
-    if (!mapResponse.ok) {
-      const errorData = await mapResponse.json()
-      throw new Error(`HTTP ${mapResponse.status}: ${errorData.error || 'Unknown error'}`)
-    }
-
-    const mapData = await mapResponse.json()
-    const factorIds = mapData.nodes.map(node => node.id).filter(id => id) // filter out any null/undefined ids
-
-    console.log(`Found ${factorIds.length} factors in the map`)
-
-    // Fetch details for each factor to check its background color
-    const factorsToUpdate = []
-
-    for (const factorId of factorIds) {
-      console.log(`Checking factor ${factorId}...`)
-
-      const factorResponse = await fetch(`${BASE_URL}/${ROOM_ID}/factor/${factorId}`, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-        }
-      })
-
-      if (!factorResponse.ok) {
-        console.warn(`Failed to fetch factor ${factorId}, skipping...`)
-        continue
-      }
-
-      const factorData = await factorResponse.json()
-
-      // Check if the background color matches the old color
-      // Note: colors may have spaces after commas, so we normalize them
-      const normalizeColor = (color) => color.replace(/\s+/g, '')
-
-      if (factorData.color && factorData.color.background) {
-        const currentColor = normalizeColor(factorData.color.background)
-        const targetColor = normalizeColor(OLD_COLOR)
-
-        if (currentColor === targetColor) {
-          factorsToUpdate.push({
-            id: factorId,
-            label: factorData.label
-          })
-        }
-      }
-    }
-
-    console.log(`\nFound ${factorsToUpdate.length} factors with background color ${OLD_COLOR}`)
-
-    // Update each matching factor
-    for (const factor of factorsToUpdate) {
-      console.log(`Updating factor "${factor.label}" (${factor.id})...`)
-
-      const updateResponse = await fetch(`${BASE_URL}/${ROOM_ID}/factor/${factor.id}`, {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          update: {
-            color: {
-              background: NEW_COLOR
-            }
-          }
-        })
-      })
-
-      if (!updateResponse.ok) {
-        const errorData = await updateResponse.json()
-        console.error(`Failed to update factor ${factor.id}: ${errorData.error}`)
-        continue
-      }
-
-      const updatedFactor = await updateResponse.json()
-      console.log(`✓ Updated "${updatedFactor.label}" to ${NEW_COLOR}`)
-    }
-
-    console.log(`\nComplete! Updated ${factorsToUpdate.length} factors.`)
-
-  } catch (error) {
-    console.error('Error:', error.message)
-    process.exit(1)
+    data = JSON.parse(text)
+  } catch {
+    throw new Error(`HTTP ${response.status}: invalid JSON response: ${text.slice(0, 200)}`)
   }
+
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status}: ${data?.error ?? response.statusText}`)
+  }
+  return data
 }
 
-main()
+// Ignore differences in case and spacing when comparing colour strings.
+function normalizeColor(color) {
+  return color.replace(/\s+/g, '').toLowerCase()
+}
+
+// Overrides take precedence over the factor's style, then the base style.
+function backgroundColor(factor, styles) {
+  const color =
+    factor.overrides?.['background-color'] ??
+    styles.get(factor.style)?.css?.['background-color'] ??
+    styles.get('nodeBase')?.css?.['background-color']
+
+  if (typeof color !== 'string') {
+    throw new Error(`Cannot determine the background colour of factor ${factor.id}`)
+  }
+  return color
+}
+
+async function main() {
+  console.log(`Reading room ${ROOM_ID}...`)
+
+  // This endpoint returns complete factor records, including styles and overrides.
+  const map = await request('/allFactorsAndLinks')
+  if (!Array.isArray(map.factors)) {
+    throw new Error('The API response does not contain a factors array')
+  }
+  console.log(`Found ${map.factors.length} factors.`)
+
+  // Fetch styles once, rather than making a separate request for every factor.
+  const styleEntries = await request('/styles')
+  if (!Array.isArray(styleEntries)) {
+    throw new Error('The API response does not contain a styles array')
+  }
+  const styles = new Map(styleEntries)
+
+  // Resolve every colour before making any changes.
+  const matches = map.factors.filter((factor) => {
+    if (!factor || typeof factor.id !== 'string') {
+      throw new Error('A factor has no valid ID')
+    }
+    return normalizeColor(backgroundColor(factor, styles)) === normalizeColor(OLD_COLOR)
+  })
+  console.log(`Found ${matches.length} factors with background colour ${OLD_COLOR}.`)
+
+  let updated = 0
+  for (const factor of matches) {
+    try {
+      // An override changes this factor without changing its shared style.
+      await request(`/factor/${encodeURIComponent(factor.id)}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          update: { overrides: { 'background-color': NEW_COLOR } },
+        }),
+      })
+      updated++
+      console.log(`Updated "${factor.label ?? ''}" (${factor.id}).`)
+    } catch (error) {
+      console.error(`Could not confirm update of factor ${factor.id}: ${error.message}`)
+      console.error(`${updated} updates were confirmed before the program stopped.`)
+      console.error('The last update may have succeeded; check the map before retrying.')
+      process.exitCode = 1
+      return
+    }
+  }
+
+  console.log(`Complete: ${updated} factors updated to ${NEW_COLOR}.`)
+}
+
+main().catch((error) => {
+  console.error(`Error: ${error.message}`)
+  process.exitCode = 1
+})
 ```
 
 **Pythonpython**
 
 ```python
-import requests
+"""Change matching factor background colours using the PRSM 4 API.
+
+Run with Python 3; no additional packages are needed.
+"""
+
+import json
 import sys
+import time
+from urllib.error import HTTPError
+from urllib.parse import quote
+from urllib.request import Request, urlopen
 
-# Constants
-ROOM_ID = 'ABC-DEF-GHI-JKL'
-BASE_URL = 'https://prsm.uk/prsm4/api/map'
-OLD_COLOR = 'rgb(154, 219, 180)'
-NEW_COLOR = 'rgb(255, 0, 0)'
+ROOM_ID = "ABC-DEF-GHI-JKL"
+BASE_URL = "https://prsm.uk/prsm4/api/map"
+OLD_COLOR = "rgb(154, 219, 180)"
+NEW_COLOR = "rgb(255, 0, 0)"
+MAP_URL = f"{BASE_URL}/{quote(ROOM_ID, safe='')}"
 
-def normalize_color(color_str):
-    """Removes all whitespace to allow for accurate color comparison."""
-    return color_str.replace(" ", "")
+last_request_time = 0.0
+
+
+def request(path, method="GET", body=None):
+    """Make sequential requests at least 100 ms apart and parse the JSON response."""
+    global last_request_time
+    wait = max(0, 0.1 - (time.monotonic() - last_request_time))
+    if wait:
+        time.sleep(wait)
+    last_request_time = time.monotonic()
+
+    data = json.dumps(body).encode("utf-8") if body is not None else None
+    headers = {"Content-Type": "application/json"} if body is not None else {}
+    http_request = Request(f"{MAP_URL}{path}", data=data, headers=headers, method=method)
+    try:
+        response = urlopen(http_request, timeout=30)
+    except HTTPError as error:
+        response = error
+
+    with response:
+        status = response.status
+        reason = response.reason
+        text = response.read().decode("utf-8", errors="replace")
+    try:
+        result = json.loads(text)
+    except json.JSONDecodeError as error:
+        raise RuntimeError(f"HTTP {status}: invalid JSON response: {text[:200]}") from error
+    if not 200 <= status < 300:
+        message = result.get("error", reason) if isinstance(result, dict) else reason
+        raise RuntimeError(f"HTTP {status}: {message}")
+    return result
+
+
+def normalize_color(color):
+    """Ignore differences in case and spacing when comparing colour strings."""
+    return "".join(color.split()).lower()
+
+
+def background_color(factor, styles):
+    """Resolve the override before the factor's shared style."""
+    overrides = factor.get("overrides")
+    if overrides is None:
+        overrides = {}
+    if not isinstance(overrides, dict):
+        raise ValueError(f"Invalid overrides for factor {factor['id']}")
+    color = overrides.get("background-color")
+    if color is None:
+        style = styles.get(factor.get("style"))
+        if style is None:
+            style = {}
+        if not isinstance(style, dict) or not isinstance(style.get("css", {}), dict):
+            raise ValueError(f"Invalid style for factor {factor['id']}")
+        color = style.get("css", {}).get("background-color")
+    if not isinstance(color, str):
+        raise ValueError(f"Cannot determine the background colour of factor {factor['id']}")
+    return color
+
 
 def main():
-    headers = {'Content-Type': 'application/json'}
-    
-    try:
-        print(f"Fetching map data for room {ROOM_ID}...")
+    """Find matching factors and update their individual background overrides."""
+    print(f"Reading room {ROOM_ID}...")
 
-        # 1. Get the map data
-        map_response = requests.get(f"{BASE_URL}/{ROOM_ID}", headers=headers)
-        
-        if not map_response.ok:
-            error_data = map_response.json()
-            error_msg = error_data.get('error', 'Unknown error')
-            raise Exception(f"HTTP {map_response.status_code}: {error_msg}")
+    # This endpoint returns complete factor records, including styles and overrides.
+    map_data = request("/allFactorsAndLinks")
+    if not isinstance(map_data, dict) or not isinstance(map_data.get("factors"), list):
+        raise ValueError("The API response does not contain a factors array")
+    factors = map_data["factors"]
+    print(f"Found {len(factors)} factors.")
 
-        map_data = map_response.json()
-        # Extract IDs using a list comprehension
-        factor_ids = [node['id'] for node in map_data.get('nodes', []) if node.get('id')]
+    # Fetch styles once, rather than making a separate request for every factor.
+    style_entries = request("/styles")
+    if not isinstance(style_entries, list):
+        raise ValueError("The API response does not contain a styles array")
+    styles = dict(style_entries)
 
-        print(f"Found {len(factor_ids)} factors in the map")
+    # Resolve every colour before making any changes.
+    matches = []
+    for factor in factors:
+        if not isinstance(factor, dict) or not isinstance(factor.get("id"), str):
+            raise ValueError("A factor has no valid ID")
+        if normalize_color(background_color(factor, styles)) == normalize_color(OLD_COLOR):
+            matches.append(factor)
+    print(f"Found {len(matches)} factors with background colour {OLD_COLOR}.")
 
-        # 2. Fetch details for each factor
-        factors_to_update = []
-        target_color_normalized = normalize_color(OLD_COLOR)
-
-        for factor_id in factor_ids:
-            print(f"Checking factor {factor_id}...")
-            
-            factor_response = requests.get(f"{BASE_URL}/{ROOM_ID}/factor/{factor_id}", headers=headers)
-
-            if not factor_response.ok:
-                print(f"Warning: Failed to fetch factor {factor_id}, skipping...")
-                continue
-
-            factor_data = factor_response.json()
-
-            # Check nested dictionary for background color
-            color_config = factor_data.get('color', {})
-            current_bg = color_config.get('background')
-
-            if current_bg:
-                if normalize_color(current_bg) == target_color_normalized:
-                    factors_to_update.append({
-                        'id': factor_id,
-                        'label': factor_data.get('label', 'Unknown')
-                    })
-
-        print(f"\nFound {len(factors_to_update)} factors with background color {OLD_COLOR}")
-
-        # 3. Update each matching factor
-        for factor in factors_to_update:
-            print(f"Updating factor \"{factor['label']}\" ({factor['id']})...")
-
-            payload = {
-                "update": {
-                    "color": {
-                        "background": NEW_COLOR
-                    }
-                }
-            }
-
-            # Use the 'json' parameter to automatically set headers and stringify
-            update_response = requests.patch(
-                f"{BASE_URL}/{ROOM_ID}/factor/{factor['id']}", 
-                json=payload
+    updated = 0
+    for factor in matches:
+        try:
+            # An override changes this factor without changing its shared style.
+            request(
+                f"/factor/{quote(factor['id'], safe='')}",
+                method="PATCH",
+                body={"update": {"overrides": {"background-color": NEW_COLOR}}},
             )
+        except (OSError, ValueError, TypeError, RuntimeError) as error:
+            print(f"Could not confirm update of factor {factor['id']}: {error}", file=sys.stderr)
+            print(f"{updated} updates were confirmed before the program stopped.", file=sys.stderr)
+            print("The last update may have succeeded; check the map before retrying.", file=sys.stderr)
+            return 1
+        updated += 1
+        print(f"Updated \"{factor.get('label') or ''}\" ({factor['id']}).")
 
-            if not update_response.ok:
-                error_data = update_response.json()
-                print(f"Error: Failed to update factor {factor['id']}: {error_data.get('error')}")
-                continue
+    print(f"Complete: {updated} factors updated to {NEW_COLOR}.")
+    return 0
 
-            updated_data = update_response.json()
-            print(f"✓ Updated \"{updated_data.get('label')}\" to {NEW_COLOR}")
-
-        print(f"\nComplete! Updated {len(factors_to_update)} factors.")
-
-    except Exception as e:
-        print(f"Error: {e}")
-        sys.exit(1)
 
 if __name__ == "__main__":
-    main()
+    try:
+        sys.exit(main())
+    except (OSError, ValueError, TypeError, RuntimeError) as error:
+        print(f"Error: {error}", file=sys.stderr)
+        sys.exit(1)
 ```
 
 **PHPphp**
 
 ```php
 <?php
-/**
- * Update factor colors in a PRSM map
- * Finds all factors with a specific background color and updates them to a new color
- */
 
+// Run with PHP 7.3 or later and the cURL extension.
 const ROOM_ID = 'ABC-DEF-GHI-JKL';
 const BASE_URL = 'https://prsm.uk/prsm4/api/map';
 const OLD_COLOR = 'rgb(154, 219, 180)';
 const NEW_COLOR = 'rgb(255, 0, 0)';
 
 /**
- * Normalize color string by removing all whitespace
+ * Make sequential requests at least 100 ms apart and parse the JSON response.
  */
-function normalizeColor($color) {
-    return preg_replace('/\s+/', '', $color);
+function request($mapUrl, $path, $method = 'GET', $body = null)
+{
+    static $lastRequestTime = 0;
+    $wait = max(0, 100000000 - (hrtime(true) - $lastRequestTime));
+    if ($wait > 0) {
+        usleep((int) ceil($wait / 1000));
+    }
+    $lastRequestTime = hrtime(true);
+
+    $handle = curl_init($mapUrl . $path);
+    if ($handle === false) {
+        throw new RuntimeException('Could not initialise cURL');
+    }
+    $options = [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_CUSTOMREQUEST => $method,
+        CURLOPT_TIMEOUT => 30,
+    ];
+    if ($body !== null) {
+        $options[CURLOPT_HTTPHEADER] = ['Content-Type: application/json'];
+        $options[CURLOPT_POSTFIELDS] = json_encode($body, JSON_THROW_ON_ERROR);
+    }
+    if (!curl_setopt_array($handle, $options)) {
+        throw new RuntimeException('Could not configure cURL');
+    }
+    $response = curl_exec($handle);
+    if ($response === false) {
+        throw new RuntimeException('cURL error: ' . curl_error($handle));
+    }
+    $status = curl_getinfo($handle, CURLINFO_HTTP_CODE);
+
+    try {
+        $data = json_decode($response, false, 512, JSON_THROW_ON_ERROR);
+    } catch (JsonException $error) {
+        throw new RuntimeException(
+            "HTTP $status: invalid JSON response: " . substr($response, 0, 200),
+            0,
+            $error
+        );
+    }
+    if ($status < 200 || $status >= 300) {
+        $message = is_object($data) ? ($data->error ?? 'Unknown error') : 'Unknown error';
+        throw new RuntimeException("HTTP $status: $message");
+    }
+    return $data;
 }
 
 /**
- * Make an HTTP request using cURL
+ * Ignore differences in case and spacing when comparing colour strings.
  */
-function makeRequest($url, $method = 'GET', $data = null) {
-    $ch = curl_init();
-    
-    curl_setopt($ch, CURLOPT_URL, $url);
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    curl_setopt($ch, CURLOPT_CUSTOMREQUEST, $method);
-    curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
-    
-    if ($data !== null) {
-        curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($data));
-    }
-    
-    $response = curl_exec($ch);
-    $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    $error = curl_error($ch);
-    
-    if ($error) {
-        throw new Exception("cURL error: $error");
-    }
-    
-    $decoded = json_decode($response, true);
-    
-    if ($httpCode >= 400) {
-        $errorMsg = isset($decoded['error']) ? $decoded['error'] : 'Unknown error';
-        throw new Exception("HTTP $httpCode: $errorMsg");
-    }
-    
-    return $decoded;
+function normalizeColor($color)
+{
+    return strtolower(preg_replace('/\s+/', '', $color));
 }
 
-function main() {
+/**
+ * Resolve the factor's override before its shared style.
+ */
+function backgroundColor($factor, $styles)
+{
+    $color = $factor->overrides->{'background-color'}
+        ?? $styles[$factor->style ?? '']->css->{'background-color'}
+        ?? null;
+    if (!is_string($color)) {
+        throw new RuntimeException("Cannot determine the background colour of factor {$factor->id}");
+    }
+    return $color;
+}
+
+/**
+ * Find matching factors and update their individual background overrides.
+ */
+function main($mapUrl)
+{
+    echo 'Reading room ' . ROOM_ID . "...\n";
+
+    // This endpoint returns complete factor records, including styles and overrides.
+    $map = request($mapUrl, '/allFactorsAndLinks');
+    if (!is_object($map) || !isset($map->factors) || !is_array($map->factors)) {
+        throw new RuntimeException('The API response does not contain a factors array');
+    }
+    echo 'Found ' . count($map->factors) . " factors.\n";
+
+    // Fetch styles once, rather than making a separate request for every factor.
+    $styleEntries = request($mapUrl, '/styles');
+    if (!is_array($styleEntries)) {
+        throw new RuntimeException('The API response does not contain a styles array');
+    }
+    $styles = [];
+    foreach ($styleEntries as $entry) {
+        if (!is_array($entry) || count($entry) !== 2 || !is_string($entry[0])) {
+            throw new RuntimeException('The API response contains an invalid style entry');
+        }
+        $styles[$entry[0]] = $entry[1];
+    }
+
+    // Resolve every colour before making any changes.
+    $matches = [];
+    foreach ($map->factors as $factor) {
+        if (!is_object($factor) || !isset($factor->id) || !is_string($factor->id)) {
+            throw new RuntimeException('A factor has no valid ID');
+        }
+        if (normalizeColor(backgroundColor($factor, $styles)) === normalizeColor(OLD_COLOR)) {
+            $matches[] = $factor;
+        }
+    }
+    echo 'Found ' . count($matches) . ' factors with background colour ' . OLD_COLOR . ".\n";
+
+    $updated = 0;
+    foreach ($matches as $factor) {
+        try {
+            // An override changes this factor without changing its shared style.
+            request($mapUrl, '/factor/' . rawurlencode($factor->id), 'PATCH', [
+                'update' => ['overrides' => ['background-color' => NEW_COLOR]],
+            ]);
+        } catch (Throwable $error) {
+            fwrite(STDERR, "Could not confirm update of factor {$factor->id}: {$error->getMessage()}\n");
+            fwrite(STDERR, "$updated updates were confirmed before the program stopped.\n");
+            fwrite(STDERR, "The last update may have succeeded; check the map before retrying.\n");
+            return 1;
+        }
+        $updated++;
+        $label = $factor->label ?? '';
+        echo "Updated \"$label\" ({$factor->id}).\n";
+    }
+
+    echo "Complete: $updated factors updated to " . NEW_COLOR . ".\n";
+    return 0;
+}
+
+if (isset($_SERVER['SCRIPT_FILENAME']) && realpath($_SERVER['SCRIPT_FILENAME']) === __FILE__) {
     try {
-        echo "Fetching map data for room " . ROOM_ID . "...\n";
-        
-        // Get the map data to retrieve all factor IDs
-        $mapData = makeRequest(BASE_URL . '/' . ROOM_ID);
-        
-        $factorIds = array_filter(
-            array_map(function($node) { return isset($node['id']) ? $node['id'] : null; }, $mapData['nodes']),
-            function($id) { return !empty($id); }
-        );
-        
-        echo "Found " . count($factorIds) . " factors in the map\n";
-        
-        // Fetch details for each factor to check its background color
-        $factorsToUpdate = [];
-        
-        foreach ($factorIds as $factorId) {
-            echo "Checking factor $factorId...\n";
-            
-            try {
-                $factorData = makeRequest(BASE_URL . '/' . ROOM_ID . '/factor/' . $factorId);
-                
-                // Check if the background color matches the old color
-                if (isset($factorData['color']['background'])) {
-                    $currentColor = normalizeColor($factorData['color']['background']);
-                    $targetColor = normalizeColor(OLD_COLOR);
-                    
-                    if ($currentColor === $targetColor) {
-                        $factorsToUpdate[] = [
-                            'id' => $factorId,
-                            'label' => $factorData['label']
-                        ];
-                    }
-                }
-            } catch (Exception $e) {
-                echo "Failed to fetch factor $factorId, skipping...\n";
-                continue;
-            }
-        }
-        
-        echo "\nFound " . count($factorsToUpdate) . " factors with background color " . OLD_COLOR . "\n";
-        
-        // Update each matching factor
-        foreach ($factorsToUpdate as $factor) {
-            echo "Updating factor \"{$factor['label']}\" ({$factor['id']})...\n";
-            
-            try {
-                $updatedFactor = makeRequest(
-                    BASE_URL . '/' . ROOM_ID . '/factor/' . $factor['id'],
-                    'PATCH',
-                    [
-                        'update' => [
-                            'color' => [
-                                'background' => NEW_COLOR
-                            ]
-                        ]
-                    ]
-                );
-                
-                echo "✓ Updated \"{$updatedFactor['label']}\" to " . NEW_COLOR . "\n";
-            } catch (Exception $e) {
-                echo "Failed to update factor {$factor['id']}: {$e->getMessage()}\n";
-                continue;
-            }
-        }
-        
-        echo "\nComplete! Updated " . count($factorsToUpdate) . " factors.\n";
-        
-    } catch (Exception $e) {
-        echo "Error: {$e->getMessage()}\n";
+        exit(main(BASE_URL . '/' . rawurlencode(ROOM_ID)));
+    } catch (Throwable $error) {
+        fwrite(STDERR, "Error: {$error->getMessage()}\n");
         exit(1);
     }
 }
-
-main();
 ```
 
 
