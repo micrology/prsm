@@ -14,6 +14,7 @@ executable before applying these instructions. Do not change the legacy
 | App | `/prsm4.html`, assets under `/dist4/` | `/prsm.html`, assets under `/dist/` |
 | WebSocket | `/wss4/` → `127.0.0.1:1235` | `/wss` → port 1234 |
 | API | `/prsm4/api/` → `127.0.0.1:3002/api/` | `/api/` → port 3001 |
+| API specification | `/prsm4/openapi.yaml` | — |
 | Database | `/data/prsm/dbDir4` | `/data/prsm/dbDir` |
 | Help cache | `/data/prsm4/prsm4/helpCache.db` | legacy cache |
 
@@ -103,7 +104,7 @@ Include /data/prsm4/prsm4/deploy/apache-prsm4.conf
 
 Ordering matters: Apache matches proxy rules in order, and `/wss` also matches
 the beginning of `/wss4/`. The included file contains the two PRSM 4 proxy
-rules and aliases for the PRSM 4 entry pages, assets and manual. Adjust all
+rules and aliases for the PRSM 4 entry pages, assets, manual and OpenAPI specification. Adjust all
 paths in the include and both units if the checkout is elsewhere. Enable
 Apache modules `proxy`, `proxy_http`, `proxy_wstunnel`, `alias`, `headers`,
 `mime`, `filter`, `deflate`, and `rewrite`, and verify that the Apache user can
@@ -118,6 +119,9 @@ without reloading:
 sudo apachectl configtest && sudo systemctl reload httpd
 ```
 
+For an existing installation using this include, pull the updated file and run
+the same config test and reload; `npm run deploy` does not reload Apache.
+
 ## 4. Verify and roll back
 
 Open `https://prsm.uk/prsm4.html`, create a test map, add a factor and link,
@@ -127,6 +131,11 @@ and verify the map persisted. Check the browser network panel for assets under
 Try a note and the Help Assistant when AWS access is configured. Open the PRSM 4
 manual and its images, and reload a manual page. Check `https://prsm.uk/prsm.html`
 and a legacy room, including collaboration and AI, still work as before.
+Verify that the public OpenAPI specification matches the checked-out file:
+
+```bash
+curl -fsS https://prsm.uk/prsm4/openapi.yaml | cmp - /data/prsm4/prsm4/api-server/openapi.yaml
+```
 
 The map API and WebSocket room IDs are not authentication. Anyone with a room
 ID and network access can read it and, unless it is read-only, modify it.
