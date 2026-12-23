@@ -2,10 +2,6 @@
 
 # AI Assistance
 
-:::warning Draft
-This page has not yet been fully revised for PRSM 4 and may describe the legacy app. See the [PRSM 4 overview](/doc/help4/doc_build/manual/Introduction.md) for current guidance.
-:::
-
 ## AI generated Factor and Link descriptions
 
 All factors and links may have Notes associated with them.  These notes are displayed when a factor or link is selected.  They describe the factors and links in more detail than can be accommodated in a label.

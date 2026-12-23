@@ -1035,6 +1035,8 @@ def request(path, method="GET", body=None):
 
     with response:
         status = response.status
+        if not isinstance(status, int):
+            raise RuntimeError(f"Expected an HTTP status code, got {status!r}")
         reason = response.reason
         text = response.read().decode("utf-8", errors="replace")
     try:

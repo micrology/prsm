@@ -2,12 +2,6 @@
 
 # Introduction
 
-:::warning Draft
-This manual is being revised for PRSM 4. Some pages and screenshots still describe
-the legacy version; check the app for the currently available controls. Start with
-the [PRSM 4 overview](/doc/help4/doc_build/manual/Introduction.md).
-:::
-
 The Participatory System Mapper (PRSM for short) is a web app that makes it easy for a group of people working together to draw networks (or 'maps') of systems.
 
 ![Example map: Some factors causing loss of biodiversity](/images/biodiversityImproved.webp)
