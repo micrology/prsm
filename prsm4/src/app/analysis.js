@@ -16,6 +16,7 @@ import { hasCollections } from '../graph/regions-model.js'
 import { computeStats } from '../graph/stats.js'
 import { alertMsg, elem, listen, statusMsg } from '../shared/utils.js'
 import { PathSearchLimitError, pathsBetween, reachable } from './analysis-graph.js'
+import { shortLabel } from './selection-status.js'
 
 const METRICS = {
   Inputs: 'inDegree',
@@ -24,6 +25,45 @@ const METRICS = {
   Centrality: 'betweenness',
 }
 const MODES = ['radius', 'stream', 'paths']
+
+/**
+ * Join analysis roots into a readable list.
+ * @param {cytoscape.NodeCollection} roots Selected factors.
+ * @returns {string} Factor names.
+ */
+function rootNames(roots) {
+  const names = roots.map((node) => shortLabel(node.data('label')) || node.id())
+  if (names.length < 2) return names[0] ?? ''
+  return `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`
+}
+
+/**
+ * Describe the active analysis filters for the status bar.
+ * @param {object} values Active filter values.
+ * @param {cytoscape.NodeCollection} roots Selected factors.
+ * @returns {string} Human-readable analysis status.
+ */
+export function analysisStatus(values, roots) {
+  const names = rootNames(roots)
+  const messages = []
+  if (values.radius !== 'All') {
+    const distance = Number(values.radius)
+    messages.push(
+      `Showing factors ${distance} ${distance === 1 ? 'link' : 'links'} away from ${names}`
+    )
+  }
+  if (values.stream !== 'All') {
+    messages.push(`showing factors ${values.stream} from ${names}`)
+  }
+  if (values.paths !== 'All') {
+    messages.push(
+      `${values.paths === 'shortestPath' ? 'showing shortest path' : 'showing all paths'} between ${names}`
+    )
+  }
+  return messages
+    .map((message, index) => (index ? message : message[0].toUpperCase() + message.slice(1)))
+    .join('; ')
+}
 
 /** Analysis filters are local; sizing and clusters are shared map settings. */
 export class Analysis {
@@ -37,11 +77,14 @@ export class Analysis {
     this.store = store
     this.cy = cy
     this.roots = []
+    this.selectionPending = false
+    this.showingStatus = false
     for (const mode of MODES) {
       for (const radio of document.querySelectorAll(`input[name="${mode}"]`)) {
         radio.addEventListener('change', () => this.choose())
       }
     }
+    cy.on('select unselect', 'node', () => this.onSelectionChange())
     listen('sizing', 'change', (e) => store.setSetting('sizing', e.target.value))
     listen('clustering', 'change', (e) => this.cluster(e.target.value))
     store.doc.on('afterTransaction', (tr) => this.onChange(tr))
@@ -88,6 +131,36 @@ export class Analysis {
     }
     this.roots = nodes.map((n) => n.id())
     this.filter()
+  }
+
+  /**
+   * Reapply active filters after the selected factors change.
+   * @returns {void}
+   */
+  onSelectionChange() {
+    if (this.selectionPending) return
+    if (Object.values(this.values()).every((value) => value === 'All')) return
+    this.selectionPending = true
+    queueMicrotask(() => {
+      this.selectionPending = false
+      this.choose()
+    })
+  }
+
+  /**
+   * Update the status bar with the active analysis description.
+   * @param {cytoscape.NodeCollection} roots Visible selected factors.
+   * @returns {void}
+   */
+  showStatus(roots) {
+    const message = analysisStatus(this.values(), roots)
+    if (message) {
+      statusMsg(message)
+      this.showingStatus = true
+    } else if (this.showingStatus) {
+      statusMsg('')
+      this.showingStatus = false
+    }
   }
 
   /**
@@ -143,6 +216,7 @@ export class Analysis {
         graph.difference(nodes.union(edges)).addClass('analysisHidden')
       }
     })
+    this.showStatus(roots)
   }
 
   /**

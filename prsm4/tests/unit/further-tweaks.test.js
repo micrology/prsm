@@ -7,7 +7,7 @@ import { bindRegions } from '../../src/graph/regions-binding.js'
 import { clusterBy } from '../../src/graph/cluster.js'
 
 globalThis.window = {}
-const { Analysis } = await import('../../src/app/analysis.js')
+const { Analysis, analysisStatus } = await import('../../src/app/analysis.js')
 const { History, describeRecords } = await import('../../src/app/history.js')
 const { StyleEditor } = await import('../../src/graph/styleeditor.js')
 globalThis.Path2D = class {}
@@ -53,6 +53,103 @@ test('factor sizing and clustering do not change drawing regions', () => {
   unbind()
   cy.destroy()
   store.doc.destroy()
+})
+
+test('active analysis follows selection and clears when no starting factor remains', async (t) => {
+  const originals = new Map([
+    ['document', Object.getOwnPropertyDescriptor(globalThis, 'document')],
+    ['window', Object.getOwnPropertyDescriptor(globalThis, 'window')],
+  ])
+  t.after(() => {
+    for (const [name, descriptor] of originals) {
+      if (descriptor) Object.defineProperty(globalThis, name, descriptor)
+      else delete globalThis[name]
+    }
+  })
+  const radios = {
+    radius: [
+      { value: 'All', checked: false },
+      { value: '1', checked: true },
+    ],
+    stream: [{ value: 'All', checked: true }],
+    paths: [{ value: 'All', checked: true }],
+  }
+  const errMsg = {
+    style: {},
+    classList: { add() {}, remove() {} },
+    addEventListener() {},
+    textContent: '',
+  }
+  const statusBar = { textContent: '' }
+  globalThis.document = {
+    body: {},
+    querySelector(selector) {
+      const name = selector.match(/name="([^"]+)"/)?.[1]
+      const mode = radios[name]
+      if (!mode) return null
+      if (selector.includes(':checked')) return mode.find((radio) => radio.checked)
+      const value = selector.match(/value="([^"]+)"/)?.[1]
+      return mode.find((radio) => radio.value === value)
+    },
+    querySelectorAll: () => [],
+    getElementById: (id) => ({ errMsg, statusBar })[id],
+  }
+  globalThis.window = {
+    getComputedStyle: () => ({
+      getPropertyValue: () => '#fc0',
+    }),
+  }
+  const cy = cytoscape({ headless: true, styleEnabled: true })
+  t.after(() => cy.destroy())
+  const a = cy.add({ data: { id: 'a', label: 'Alpha' } })
+  const b = cy.add({ data: { id: 'b', label: 'Beta' } })
+  const c = cy.add({ data: { id: 'c', label: 'Gamma' } })
+  cy.add([
+    { data: { id: 'ab', source: a.id(), target: b.id() } },
+    { data: { id: 'bc', source: b.id(), target: c.id() } },
+  ])
+  a.select()
+  const analysis = {
+    cy,
+    roots: [],
+    selectionPending: false,
+    showingStatus: false,
+    values: Analysis.prototype.values,
+    choose: Analysis.prototype.choose,
+    filter: Analysis.prototype.filter,
+    showStatus: Analysis.prototype.showStatus,
+    onSelectionChange: Analysis.prototype.onSelectionChange,
+  }
+  analysis.choose()
+  assert.equal(c.hasClass('analysisHidden'), true)
+  b.select()
+  analysis.onSelectionChange()
+  await new Promise((resolve) => setImmediate(resolve))
+  assert.equal(c.hasClass('analysisHidden'), false)
+  assert.equal(statusBar.textContent, 'Showing factors 1 link away from Alpha and Beta')
+  a.unselect()
+  b.unselect()
+  analysis.onSelectionChange()
+  await new Promise((resolve) => setImmediate(resolve))
+  assert.equal(radios.radius.find((radio) => radio.value === 'All').checked, true)
+  assert.equal(errMsg.textContent, 'A factor needs to be selected')
+  assert.equal(statusBar.textContent, '')
+  assert.equal(c.hasClass('analysisHidden'), false)
+})
+
+test('analysis status describes each active radio set', () => {
+  const cy = cytoscape({
+    headless: true,
+    styleEnabled: true,
+    elements: [{ data: { id: 'a', label: 'Alpha' } }, { data: { id: 'b', label: 'Beta' } }],
+  })
+  const roots = cy.nodes()
+  assert.equal(
+    analysisStatus({ radius: '2', stream: 'upstream', paths: 'shortestPath' }, roots),
+    'Showing factors 2 links away from Alpha and Beta; showing factors upstream from Alpha and Beta; showing shortest path between Alpha and Beta'
+  )
+  assert.equal(analysisStatus({ radius: 'All', stream: 'All', paths: 'All' }, roots), '')
+  cy.destroy()
 })
 
 test('history records reactions but not position-only changes', () => {

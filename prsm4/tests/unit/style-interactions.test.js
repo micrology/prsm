@@ -104,7 +104,13 @@ test('legend links are shorter than palette links and centred in their column', 
     store,
     palette,
     graphs: [],
-    box: {},
+    box: {
+      hidden: false,
+      isConnected: true,
+      remove() {
+        this.isConnected = false
+      },
+    },
     body: { replaceChildren() {}, append() {} },
     namedStyles: Legend.prototype.namedStyles,
   }
@@ -119,6 +125,40 @@ test('legend links are shorter than palette links and centred in their column', 
     assert.ok(Math.abs((left + right) / 2 - graph.width() / 2) < 0.001)
   } finally {
     for (const graph of legend.graphs) graph.destroy()
+    if (originalDocument === undefined) delete globalThis.document
+    else globalThis.document = originalDocument
+    store.doc.destroy()
+  }
+})
+
+test('legend detaches and hides its switch when the map has no named styles', () => {
+  const store = new MapStore()
+  const switchElement = { checked: true }
+  const box = {
+    hidden: false,
+    isConnected: true,
+    remove() {
+      this.isConnected = false
+    },
+  }
+  const legend = {
+    store,
+    graphs: [],
+    box,
+    body: { replaceChildren() {} },
+    namedStyles: Legend.prototype.namedStyles,
+    reset: Legend.prototype.reset,
+  }
+  const originalDocument = globalThis.document
+  globalThis.document = {
+    getElementById: (id) => (id === 'showLegendSwitch' ? switchElement : {}),
+  }
+  try {
+    Legend.prototype.render.call(legend)
+    assert.equal(box.isConnected, false)
+    assert.equal(box.hidden, true)
+    assert.equal(switchElement.checked, false)
+  } finally {
     if (originalDocument === undefined) delete globalThis.document
     else globalThis.document = originalDocument
     store.doc.destroy()

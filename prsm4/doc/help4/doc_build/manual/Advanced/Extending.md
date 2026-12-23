@@ -8,12 +8,6 @@ PRSM 4. For an end-user overview of the application, see the
 
 ## Source code
 
-PRSM 4 is developed in the same
-[GitHub repository](https://github.com/micrology/prsm) as the legacy
-application, but has its own code, dependencies, build output and services
-under `prsm4/`. Do not assume that a legacy file with a similar name is used by
-PRSM 4.
-
 Clone the repository with:
 
 ```bash

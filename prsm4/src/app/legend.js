@@ -61,19 +61,38 @@ export class Legend {
   }
 
   /**
+   * Remove the old map's previews and detach its legend from the page.
+   * @returns {void}
+   */
+  reset() {
+    for (const graph of this.graphs) graph.destroy()
+    this.graphs = []
+    this.body.replaceChildren()
+    this.box.hidden = true
+    this.box.remove()
+  }
+
+  /**
    * Rebuild the legend previews from the current shared styles.
    * @returns {void}
    */
   render() {
+    const namedStyles = this.namedStyles()
+    if (!namedStyles.length) {
+      elem('showLegendSwitch').checked = false
+      this.reset()
+      return
+    }
     const show = Boolean(this.store.meta.get('settings')?.legend)
     elem('showLegendSwitch').checked = show
     this.box.hidden = !show
+    if (!this.box.isConnected) elem('main').append(this.box)
     for (const graph of this.graphs) graph.destroy()
     this.graphs = []
     this.body.replaceChildren()
     if (!show) return
     const sheet = compileStylesheet(Object.fromEntries(this.store.styles.entries()))
-    for (const [id, style] of this.namedStyles()) {
+    for (const [id, style] of namedStyles) {
       const sample = document.createElement('div')
       sample.className = 'legendCanvas'
       const label = document.createElement('div')

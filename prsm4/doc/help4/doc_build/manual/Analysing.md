@@ -2,10 +2,6 @@
 
 # Analysing the map
 
-:::warning Draft
-This page has not yet been fully revised for PRSM 4 and may describe the legacy app. See the [PRSM 4 overview](/doc/help4/doc_build/manual/Introduction.md) for current guidance.
-:::
-
 Once you have a map, you may want to examine it for themes and patterns. This is easiest if you examine portions of the map, or 'sub-maps', one at a time.  PRSM includes several features to make this easier. These are located on the Analysis tab of the Settings dialog.
 
 ![Analysis Panel](/doc/help4/doc_build/images/AnalysisPanel.png)
@@ -78,14 +74,20 @@ The panel is divided into sections:
 
 ### Focusing on parts of the map
 
-- **Show only neighbouring Factors** If you first select a factor (or several factors) and then one of these options, all factors in the network will be hidden, except for those 1, 2, or 3 links away from the selected factor(s).  This is useful when you want to focus on just one part of a large network.
-- **Show only up or downstream Factors**  If you first select a factor (or several factors) and then one of these options, all factors in the network will be hidden, except for those 'downstream' (i.e. linked to the selected factor(s) by following links directed _away_ from those factor(s)), or those 'upstream' (i.e. linked to the selected factor(s) by following links directed _towards_ those factor(s)).
+- **Show only neighbouring Factors** If you first select a factor (or several factors) and then one of these options, all factors in the network will be faded, except for those 1, 2, or 3 links away from the selected factor(s).  This is useful when you want to focus on just one part of a large network.
+- **Show only up or downstream Factors**  If you first select a factor (or several factors) and then one of these options, all factors in the network will be faded, except for those 'downstream' (i.e. linked to the selected factor(s) by following links directed _away_ from those factor(s)), or those 'upstream' (i.e. linked to the selected factor(s) by following links directed _towards_ those factor(s)).
 - **Show paths between** If you first select at least two factors, and then
 
-  - **Show all paths between**, only those links that lie on a path between the selected factors will be shown.  A 'path' is a set of links that, following the direction of the arrows, connects two factors.  There may be several ways of getting from one factor to another; if so, all the paths are shown.  All factors that do not lie on the connecting paths are hidden.
+  - **Show all paths between**, only those links that lie on a path between the selected factors will be shown.  A 'path' is a set of links that, following the direction of the arrows, connects two factors.  There may be several ways of getting from one factor to another; if so, all the paths are shown.  All factors that do not lie on the connecting paths are faded.
   - **Show shortest path between** displays only the path with the fewest links between the selected factors (if there are two shortest paths with same number of links, only one, chosen arbitrarily, is shown).
 
   For both these options, all the selected factors in turn are used as the starting point for the paths, and all other factors are used as the end points.  For example, if factors A, B and C are selected, paths from A to B, A, to C, B to A, B to C , C to A and C to B will be shown (if they exist).  This has the incidental use of identifying 'loops' that could indicate feedbacks.  If there is a path from A to B _and_ a path from B to A, the effect of A on B will feedback on A.
+
+The visible sub-map follows changes to the selected factors. Add a factor to the
+selection and its neighbours or upstream/downstream factors are included
+automatically. If you unselect all starting factors, PRSM returns the analysis
+controls to **Show all**. The status bar names the active analysis and its
+selected starting factors.
 
 Here is an example.  The first is the original network.
 
@@ -95,11 +97,11 @@ The second is the same network with **Show all paths** between Factors 1 and 7. 
 
 ![Show All paths example](/doc/help4/doc_build/images/ShowAllPaths.png)
 
-The third is the same network with **Show shortest path** between Factors 1 and 7.
+The third is the same network with **Show shortest path** between Factors 1 and 7. Notice that two paths are shown, one from 1 to 7 and the other from 7 to 1.  Because there are two paths going in opposite directions, the whole set of paths traces out a feedback loop.
 
 ![Shortest Paths example](/doc/help4/doc_build/images/ShowShortestPath.png)
 
-The above three options can be combined.  For example, the shortest path between two Factors option may display two paths: one with a couple of links and another feedback path going in the reverse direction that winds around the map and includes many links.  Because it consists of many links, the latter path may not be of much interest.  Choosing both **Show Shortest path** and **Show only Factors 2 links away** will display just the direct path.
+The above three options can be combined.  For example, there may be several paths between two Factors: one with a couple of links and others that wind around the map and include many links.  Because they consist of many links, some of the latter paths may not be of much interest.  Choosing both **Show Shortest path** and **Show only Factors 2 (or 3) links away** will display just the shorter paths.
 
 ### Emphasising important factors
 

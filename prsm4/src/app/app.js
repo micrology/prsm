@@ -20,6 +20,7 @@ import { Editor } from '../graph/editing.js'
 import { bindClipboard } from '../graph/clipboard.js'
 import {
   alertMsg,
+  bindAlertDismissal,
   dragElement,
   elem,
   listen,
@@ -75,6 +76,7 @@ class App {
   /** Initialize the map, collaboration and user interface for the current room. */
   constructor() {
     setAlertDuration(15000)
+    bindAlertDismissal()
     const url = new URL(document.location)
     this.room = ensureRoom(url, window.history)
     for (const id of ['buttons', 'net-pane', 'panel', 'nodeNotePanel', 'edgeNotePanel']) {
@@ -705,6 +707,7 @@ class App {
     await document.fonts.load('14px Oxygen')
     delete file.meta.viewOnly
     delete file.meta.allowCopy
+    this.legend.reset()
     this.store.loadFile(file, { replaceHistory: true })
     this.rooms.remember()
     this.history.reset()

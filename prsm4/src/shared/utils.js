@@ -397,6 +397,30 @@ let alertTimeout = null
 
 let alertDuration = null
 
+let activeAlertStatus = null
+
+/**
+ * Hide the current warning or error immediately.
+ * @returns {void}
+ */
+export function dismissAlertOnClick() {
+  if (!['warn', 'error'].includes(activeAlertStatus)) return
+  const alert = elem('errMsg')
+  clearTimeout(alertTimeout)
+  alert.classList.remove('fadeInAndOut')
+  alert.style.opacity = 0
+  alert.textContent = ''
+  activeAlertStatus = null
+}
+
+/**
+ * Dismiss an existing warning or error before handling the next click.
+ * @returns {void}
+ */
+export function bindAlertDismissal() {
+  document.addEventListener('click', dismissAlertOnClick, true)
+}
+
 /**
  * Set an automatic expiry for alerts in the current application.
  * @param {number} duration Duration in milliseconds.
@@ -431,6 +455,7 @@ function prepareAlert(status, dontFade = false) {
       console.log('Unknown status in alertMsg: ' + status)
       return null
   }
+  activeAlertStatus = status
   if (alertDuration !== null) {
     clearTimeout(alertTimeout)
     errMsgElement.classList.remove('fadeInAndOut')
@@ -478,6 +503,7 @@ export function clearAlert(msg) {
   alert.classList.remove('fadeInAndOut')
   alert.style.opacity = 0
   alert.textContent = ''
+  activeAlertStatus = null
 }
 
 /**

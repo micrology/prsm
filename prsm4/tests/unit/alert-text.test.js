@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import cytoscape from 'cytoscape'
-import { alertHtmlMsg, alertMsg, statusMsg } from '../../src/shared/utils.js'
+import { alertHtmlMsg, alertMsg, bindAlertDismissal, statusMsg } from '../../src/shared/utils.js'
 import { DrawingMode } from '../../src/app/drawing-mode.js'
 import { Analysis } from '../../src/app/analysis.js'
 import { Collaboration } from '../../src/app/collab.js'
@@ -30,11 +30,15 @@ function installDom(t) {
     innerHTML: '',
   }
   const statusBar = { textContent: '' }
+  let clickListener
   Object.defineProperty(globalThis, 'document', {
     configurable: true,
     value: {
       body: {},
       getElementById: (id) => ({ errMsg, statusBar })[id],
+      addEventListener: (name, callback) => {
+        if (name === 'click') clickListener = callback
+      },
     },
   })
   Object.defineProperty(globalThis, 'window', {
@@ -50,7 +54,7 @@ function installDom(t) {
       }),
     },
   })
-  return { errMsg, statusBar }
+  return { errMsg, statusBar, click: () => clickListener?.() }
 }
 
 test('alertMsg and statusMsg render collaborator text without HTML injection', (t) => {
@@ -68,6 +72,18 @@ test('alertHtmlMsg strips markup instead of injecting HTML', (t) => {
   alertHtmlMsg('<strong>Saved</strong>', 'info')
   assert.equal(errMsg.textContent, 'Saved')
   assert.equal(errMsg.innerHTML, '')
+})
+
+test('clicking dismisses an existing warning or error but not informational alerts', (t) => {
+  const { errMsg, click } = installDom(t)
+  bindAlertDismissal()
+  alertMsg('A warning', 'warn')
+  click()
+  assert.equal(errMsg.textContent, '')
+  assert.equal(errMsg.style.opacity, 0)
+  alertMsg('Information', 'info')
+  click()
+  assert.equal(errMsg.textContent, 'Information')
 })
 
 test('unfollowing clears the follow alert without clearing a newer alert', (t) => {
