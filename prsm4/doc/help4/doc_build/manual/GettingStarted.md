@@ -8,7 +8,7 @@ When the app is started for the first time in your browser, there is an option t
 
 :::tip
 
-This introductory tour is only shown the very first time you use PRSM.  If you want to view the tour again, open this manual from the map's Help button, click click this button: reset the tour and then return to the map and reload it.
+This introductory tour is only shown the very first time you use PRSM.  If you want to view the tour again, open this manual from the map's Help button, click this button: reset the tour and then return to the map and reload it.
 
 :::
 
@@ -65,13 +65,13 @@ You can drag the outline rectangle around the minimap and the visible part of th
 
 If you are not sure how to do something with PRSM, you can ask the AI Assistant, which will endeavour to help you with instructions and guidance.  The AI Assistant knows everything in this User Guide and also some things about Participatory System Mapping and how to go about mapping.
 
-The Assistant with appear if you click on the button at the lower left corner: ![AI HelpAssistant button](/doc/help4/doc_build/images/AIAssistantBtn.png).  The button can be dragged elsewhere on the map if it gets in the way.
+The Assistant will appear if you click on the button at the lower left corner: ![AI HelpAssistant button](/doc/help4/doc_build/images/AIAssistantBtn.png).  The button can be dragged elsewhere on the map if it gets in the way.
 
 For other uses of AI within PRSM, see the section on [AI Assistance](/doc/help4/doc_build/manual/AIAssistance.md).
 
 ## Notes
 
-If you select just one factor or one link, a small panel appears.  This shows the factor or link label (if it has one), the time and date  when the factor or link was created, when it was last modified if it has been changed since it was created, and an area where you can type a note to show further information about the factor or link.
+If you select just one factor or one link, a small panel appears at th bottom right.  This shows the factor or link label (if it has one), the time and date  when the factor or link was created, when it was last modified if it has been changed since it was created, and an area where you can type a note to show further information about the factor or link.
 
 If a factor or link has a note, a small 'card' icon is shown next to it.
 
@@ -84,12 +84,6 @@ Clicking the button ![Notes Window button](/doc/help4/doc_build/images/newwindow
 Clicking the 'Sparkle' button  ![Sparkle Button](/doc/help4/doc_build/images/SparkleIcon.png) will get AI to generate a draft descriptive note.  For further details see the [AI Assistance](/doc/help4/doc_build/manual/AIAssistance.md) section.
 
 For factors, there is also a pushpin symbol ![Pushpin](/doc/help4/doc_build/images/PinIcon.png). If this is shown solid white, the factor will be locked into place on the network pane and cannot be dragged elsewhere.  The factor will have a small pushpin symbol at the top left.
-
-:::tip
-
-Locking a factor is useful when you are doing analysis of the map (see the [Analysis](/doc/help4/doc_build/manual/Analysing.md#analysing-the-map) section) and don't want to lose the selection while investigating other factors.
-
-:::
 
 ### Overview
 
@@ -109,7 +103,7 @@ When you click on the Share button ![Share Button](/doc/help4/doc_build/images/s
 
 Click the 'Copy to clipboard' button to copy the web link to the clipboard, and then paste the link into an email or a text message, send them a copy of the QR code or take a photo of it, or just tell other participants the name of the room (which is a randomly generated set of 4 groups of three letters separated by hyphens).  When they access the link, they will see whatever is in your browser window.
 
-There are also three buttons on the right.  If you click  the **Clone map** button, a browser tab will open with the same map but in a new room - any changes made to this new map will _not_ appear in the original room.  You can then send the web address to others, confident that they will not disturb the original map.  If you click the **Read only** button, a copy of the map will be made in a new browser tab, but without any of the buttons that would allow one to modify the map. You can use the web link of this map to distribute the map to people whom you want to look at the map, but not change it. If you check the box, 'Allow users to make an editable copy', the map will include a button that will allow them to make a an additional copy which _is_ editable.  For more detail about these and about linking and merging maps, see the section on [Sharing, Linking and Merging Maps](/doc/help4/doc_build/manual/Sharing.md).
+There are also three buttons on the right.  If you click  the **Clone map** button, a browser tab will open with the same map but in a new room - any changes made to this new map will _not_ appear in the original room.  You can then send the web address to others, confident that they will not disturb the original map.  If you click the **Read only** button, a copy of the map will be made in a new browser tab, but without any of the buttons that would allow one to modify the map. You can use the web link of this map to distribute the map to people whom you want to look at the map, but not change it. If you check the box, 'Allow users to make an editable copy', the map will include a button that will allow them to make a an additional copy which _is_ editable.  For more detail about these and about linking and merging maps, see the section on [Sharing, Cloning and Merging Maps](/doc/help4/doc_build/manual/Sharing.md).
 
 If you click the **Table view** button, a new browser tab will open with a spreadsheet-like view of the factors and links in the map (see the section on the [Table view](/doc/help4/doc_build/manual/TableView.md#table-view)).
 
@@ -125,7 +119,7 @@ You can 'follow' the mouse movements of another user by clicking on their avatar
 
 :::tip
 
-If you didn't provide your real name when you first started using PRSM, your nickname is randomly generated.  If you want to change your name, for instance to use your real name, click on your avatar (the left most one), type in your replacement name and press OK.
+If you didn't provide your real name when you first started using PRSM, your nickname is randomly generated.  If you want to change your name, for instance to use your real name, click on your own avatar (the left most one), type in your replacement name and press OK.
 
 :::
 

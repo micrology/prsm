@@ -2,10 +2,6 @@
 
 # Examples
 
-:::warning Draft
-This page has not yet been fully revised for PRSM 4 and may describe the legacy app. See the [PRSM 4 overview](/doc/help4/doc_build/manual/Introduction.md) for current guidance.
-:::
-
 Here are a few examples of what you can do with the app:
 
 The first is a theory of change adapted from an [NPC report](https://www.thinknpc.org/resource-hub/ten-steps/).

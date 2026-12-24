@@ -1994,7 +1994,7 @@ url: /doc/help4/doc_build/manual/Drawing.md
 
 # Drawing Mode
 
-In the Settings panel, on the Network tab, switching 'Switch drawing layer' ON reveals a group of buttons on the left that enables you to draw shapes, write text, and import images onto the network background.
+In the Settings panel, on the Network tab, setting the 'Switch drawing layer' to ON reveals a group of buttons on the left that enables you to draw shapes, write text, and import images onto the network background.
 
 ![Drawing layer](/images/drawingLayer.png)
 
@@ -2008,7 +2008,24 @@ Click a drawing tool to show its options beside the button. Adjust them before d
 
 ![Drawing layer samples](/images/drawingLayerSamples.png)
 
-The handle above the buttons moves the toolbox. Drag it, use the arrow keys while it has focus, or click it and then click the desired location.
+The handle above the buttons moves the toolbox. Drag it or click it and then click the desired location.
+
+## The drawing tools
+
+The drawing tools are, in order from top to bottom:
+
+- **Line** draws straight lines.  There are options for the line width, the colour of the line, whether it is solid or dashed, and whether the line can be at any angle or must be either exactly horizontal or vertical.  To use the tool, first adjust the options, for example, set the colour of the line, then click on the background at the desired start position and drag across to where you want the line to end.  When the line has been drawn, you can select it by clicking on it.  This redisplays the options so that you can modify the line, for example to make it thicker. Checking **Vert/Horiz?** on an existing line aligns it to the nearest axis without moving its centre.
+- **Rectangle** The options are the colour of the inside of the rectangle (the 'fill' colour), the width and colour of the border and whether it is dashed, and whether it should have rounded or sharp corners. To draw a rectangle, click where one corner should be, then drag to where the opposite corner should be.
+- **Collection** Drag a rectangle around factors to enclose them in a region. A factor is included if the rectangular bounds of its shape intersect the dragged rectangle; its label is not included in the test. The Collection fits its factors and follows them when they move. Its colours, border and corners can be changed like a rectangle, but it cannot be moved, resized, grouped or copied. Deleting it leaves its factors and links intact. A factor can belong to only one Collection. Deleting the last factor removes its Collection. Collections and [clustering](/doc/help4/doc_build/manual/Analysing.md#clustering-factors-to-reduce-complexity) cannot be used at the same time.
+
+  If collaborators create overlapping Collections at the same time, both are kept and a warning appears. Shared factors are assigned to one Collection consistently until the conflict is resolved.
+- **Ellipse** draws an ellipse by dragging between opposite corners. Check **Border dashed?** for a dashed border, and **Circle?** to draw a circle or make a selected ellipse circular.
+- **Text**  Use this tool to add text to the background. The options are the size of the text and its colour.  Click on the background to position a text box into which you can type.  Then type your text (to replace the selected sample _Text_). Click the background to finish and select the text for resizing or other changes. The text can continue over several lines, press Enter to start a new line. Double-click existing text to edit it again.
+- **Image** Clicking on this tool gives you a file chooser to select an image file (picture) from your computer - JPG, PNG and GIF formats are accepted. When the image has been placed on the background, you can drag it to where you want it, and resize it using the control points (small blue dots at the corners).  Click anywhere outside the image when you have got it into the right location.
+- **Group** This groups objects so that they move together (see [below](#grouping-objects) for details).
+- **Delete** Deletes (erases) the selected object(s). The Delete key on the keyboard can also be used.
+- **Undo** This tool will undo the effect of the last action (e.g. if you have just placed an image on the background, it will remove the image;  if you have drawn a line, it will undo that line, or if you have moved a rectangle, it will undo the move).  Each click of the Undo button removes one previous drawing action. ⌘Z or ⌃Z can also be used.
+- **Redo** Reverses the action of the previous Undo, e.g. restores the removed image. ⌘Y or ⌃Y can also be used.
 
 ## Moving and modifying objects
 
@@ -2018,39 +2035,22 @@ Once you have drawn an object, select it by clicking on it. Drag it to move it. 
 
 Once an object has been selected, you can change its size, colour and other characteristics using its options panel. Pure white fill is transparent; choose a slightly different shade for an opaque near-white fill. Coloured shapes are shown as slightly translucent in drawing mode. When you exit drawing mode, the shapes regain their full colours and the network appears in front of them.
 
-Double-click a rectangle, ellipse or Collection to add or edit its description. Save it (or press Enter) to show it above the region; clear the text and save to remove the label.
+Double-click a rectangle, ellipse or Collection to add or edit a textual description as a label above the shape. Clear the text and Save to remove the label.
 
-Drag a resize handle to change the selection's height or width. Text changes size proportionally. Alternatively, focus a handle and use the arrow keys, or click a handle and then click its new position. Handles are spaced out around very small objects. Rotation is not currently supported.
+Drag a resize handle to change the selection's height or width. Text changes size proportionally. Alternatively, click a handle and then click its new position. Handles are spaced out around very small objects.
 
 Click on the background to deselect the object.
 
-## The drawing tools
-
-The drawing tools are, in order from top to bottom:
-
-- **Line** draws straight lines.  There are options for the line width, the colour of the line, whether it is solid or dashed, and whether the line can be at any angle or must be either exactly horizontal or vertical.  To use the tool, first adjust the options, for example, set the colour of the line, then click on the background at the desired start position and drag across to where you want the line to end.  When the line has been drawn, you can select it by clicking on it.  This redisplays the options so that you can modify the line, for example to make it thicker. Checking **Vert/Horiz?** on an existing line aligns it to the nearest axis without moving its centre.
-- **Rectangle** The options are the width and colour of the border, whether it is dashed, the colour of the inside of the rectangle (the 'fill' colour) and whether it should have rounded or sharp corners. To draw a rectangle, click where one corner should be, then drag to where the opposite corner should be.
-- **Collection** Drag a rectangle around factors to enclose them in a region. A factor is included if the rectangular bounds of its shape intersect the dragged rectangle; its label is not included in the test. The Collection fits its factors and follows them when they move. Its colours, border and corners can be changed like a rectangle, but it cannot be moved, resized, grouped or copied. Deleting it leaves its factors and links intact. A factor can belong to only one Collection; an empty selection is not created, and deleting the last factor removes its Collection. Collections and clustering cannot be used at the same time.
-
-  If collaborators create overlapping Collections at the same time, both are kept and a warning appears. Shared factors are assigned to one Collection consistently until the conflict is resolved.
-- **Ellipse** draws an ellipse by dragging between opposite corners. Check **Border dashed?** for a dashed border, or **Circle?** to draw a circle or make a selected ellipse circular.
-- **Text**  Use this tool to add text to the background. The options are the colour and size of the text.  Click on the background to position a text box into which you can type.  Then type your text (to replace the selected sample _Text_). Click the background to finish and select the text for resizing or other changes. The text can continue over several lines; double-click existing text to edit it again.
-- **Image** Clicking on this tool gives you a file chooser to select an image file (picture) from your computer - JPG, PNG and GIF formats are accepted. When the image has been placed on the background, you can drag it to where you want it, and resize it using the control points (small blue dots at the corners).  Click anywhere outside the image when you have got it into the right location.
-- **Group** This groups objects so that they move together (see [below](#grouping-objects) for details).
-- **Delete** Deletes (erases) the selected object(s). The Delete key on the keyboard can also be used.
-- **Undo** This tool will undo the effect of the last action (e.g. if you have just placed an image on the background, it will remove the image,  if you have drawn a line with the pencil, it will undo that line, or if you have moved a rectangle, it will undo the move).  Each click of the Undo button removes one previous drawing action. ⌘Z or ⌃Z can also be used.
-- **Redo** Reverses the action of the previous Undo, e.g. restore the removed image. ⌘Y or ⌃Y can also be used.
-
 ## Grouping objects
 
-A single object can be selected by clicking on it.  To select more than one object hold down the Shift key and click on each object to be included in the selection.
+A single object can be selected by clicking on it.  To select more than one object hold down the Shift key and click on each object to be included in the selection, or drag over the objects holding down the Shift key.
 
 You can then move, expand or shrink the selected objects together.
 
 The grouping only lasts until you click on the background to cancel the selection. To make the group permanent, select the objects and then click on the Group button ![Grouping Button](/doc/help4/doc_build/images/groupButton.png). To ungroup a group, select the group and click on the Group button again.
 
 :::tip
-Grouping is often useful to combine a textual label with a shape, for example:
+Grouping is useful to place a label inside a shape, for example:
 
 ![Labelled Shape](/doc/help4/doc_build/images/labelledShape.png)
 
@@ -2058,7 +2058,7 @@ Grouping is often useful to combine a textual label with a shape, for example:
 
 ## Moving shapes to the front or back
 
-If two shapes overlap, you can move one to be in the front of the other. Right clicking on an object brings up a popup menu: 'Send to back ' and 'Bring to front'.  Choose one to alter which shape is in front.
+If two shapes overlap, you can move one to be in the front of the other. Right clicking (or tapping with two fingers on a tablet) on an object brings up a popup menu: 'Send to back ' and 'Bring to front'.  Choose one to alter which shape is in front.
 
 ![Send to Back/Front menu](/doc/help4/doc_build/images/send-to-back.png)
 
@@ -2070,10 +2070,6 @@ url: /doc/help4/doc_build/manual/Examples.md
 > For AI agents: the complete documentation index is available at /doc/help4/doc_build/llms.txt, the full documentation bundle is available at /doc/help4/doc_build/llms-full.txt.
 
 # Examples
-
-:::warning Draft
-This page has not yet been fully revised for PRSM 4 and may describe the legacy app. See the [PRSM 4 overview](/doc/help4/doc_build/manual/Introduction.md) for current guidance.
-:::
 
 Here are a few examples of what you can do with the app:
 
@@ -2261,7 +2257,7 @@ When the app is started for the first time in your browser, there is an option t
 
 :::tip
 
-This introductory tour is only shown the very first time you use PRSM.  If you want to view the tour again, open this manual from the map's Help button, click click this button: reset the tour and then return to the map and reload it.
+This introductory tour is only shown the very first time you use PRSM.  If you want to view the tour again, open this manual from the map's Help button, click this button: reset the tour and then return to the map and reload it.
 
 :::
 
@@ -2318,13 +2314,13 @@ You can drag the outline rectangle around the minimap and the visible part of th
 
 If you are not sure how to do something with PRSM, you can ask the AI Assistant, which will endeavour to help you with instructions and guidance.  The AI Assistant knows everything in this User Guide and also some things about Participatory System Mapping and how to go about mapping.
 
-The Assistant with appear if you click on the button at the lower left corner: ![AI HelpAssistant button](/doc/help4/doc_build/images/AIAssistantBtn.png).  The button can be dragged elsewhere on the map if it gets in the way.
+The Assistant will appear if you click on the button at the lower left corner: ![AI HelpAssistant button](/doc/help4/doc_build/images/AIAssistantBtn.png).  The button can be dragged elsewhere on the map if it gets in the way.
 
 For other uses of AI within PRSM, see the section on [AI Assistance](/doc/help4/doc_build/manual/AIAssistance.md).
 
 ## Notes
 
-If you select just one factor or one link, a small panel appears.  This shows the factor or link label (if it has one), the time and date  when the factor or link was created, when it was last modified if it has been changed since it was created, and an area where you can type a note to show further information about the factor or link.
+If you select just one factor or one link, a small panel appears at th bottom right.  This shows the factor or link label (if it has one), the time and date  when the factor or link was created, when it was last modified if it has been changed since it was created, and an area where you can type a note to show further information about the factor or link.
 
 If a factor or link has a note, a small 'card' icon is shown next to it.
 
@@ -2337,12 +2333,6 @@ Clicking the button ![Notes Window button](/doc/help4/doc_build/images/newwindow
 Clicking the 'Sparkle' button  ![Sparkle Button](/doc/help4/doc_build/images/SparkleIcon.png) will get AI to generate a draft descriptive note.  For further details see the [AI Assistance](/doc/help4/doc_build/manual/AIAssistance.md) section.
 
 For factors, there is also a pushpin symbol ![Pushpin](/doc/help4/doc_build/images/PinIcon.png). If this is shown solid white, the factor will be locked into place on the network pane and cannot be dragged elsewhere.  The factor will have a small pushpin symbol at the top left.
-
-:::tip
-
-Locking a factor is useful when you are doing analysis of the map (see the [Analysis](/doc/help4/doc_build/manual/Analysing.md#analysing-the-map) section) and don't want to lose the selection while investigating other factors.
-
-:::
 
 ### Overview
 
@@ -2362,7 +2352,7 @@ When you click on the Share button ![Share Button](/doc/help4/doc_build/images/s
 
 Click the 'Copy to clipboard' button to copy the web link to the clipboard, and then paste the link into an email or a text message, send them a copy of the QR code or take a photo of it, or just tell other participants the name of the room (which is a randomly generated set of 4 groups of three letters separated by hyphens).  When they access the link, they will see whatever is in your browser window.
 
-There are also three buttons on the right.  If you click  the **Clone map** button, a browser tab will open with the same map but in a new room - any changes made to this new map will _not_ appear in the original room.  You can then send the web address to others, confident that they will not disturb the original map.  If you click the **Read only** button, a copy of the map will be made in a new browser tab, but without any of the buttons that would allow one to modify the map. You can use the web link of this map to distribute the map to people whom you want to look at the map, but not change it. If you check the box, 'Allow users to make an editable copy', the map will include a button that will allow them to make a an additional copy which _is_ editable.  For more detail about these and about linking and merging maps, see the section on [Sharing, Linking and Merging Maps](/doc/help4/doc_build/manual/Sharing.md).
+There are also three buttons on the right.  If you click  the **Clone map** button, a browser tab will open with the same map but in a new room - any changes made to this new map will _not_ appear in the original room.  You can then send the web address to others, confident that they will not disturb the original map.  If you click the **Read only** button, a copy of the map will be made in a new browser tab, but without any of the buttons that would allow one to modify the map. You can use the web link of this map to distribute the map to people whom you want to look at the map, but not change it. If you check the box, 'Allow users to make an editable copy', the map will include a button that will allow them to make a an additional copy which _is_ editable.  For more detail about these and about linking and merging maps, see the section on [Sharing, Cloning and Merging Maps](/doc/help4/doc_build/manual/Sharing.md).
 
 If you click the **Table view** button, a new browser tab will open with a spreadsheet-like view of the factors and links in the map (see the section on the [Table view](/doc/help4/doc_build/manual/TableView.md#table-view)).
 
@@ -2378,7 +2368,7 @@ You can 'follow' the mouse movements of another user by clicking on their avatar
 
 :::tip
 
-If you didn't provide your real name when you first started using PRSM, your nickname is randomly generated.  If you want to change your name, for instance to use your real name, click on your avatar (the left most one), type in your replacement name and press OK.
+If you didn't provide your real name when you first started using PRSM, your nickname is randomly generated.  If you want to change your name, for instance to use your real name, click on your own avatar (the left most one), type in your replacement name and press OK.
 
 :::
 
@@ -2416,43 +2406,12 @@ The only way to join the room and see the network is by using the randomly gener
 
 
 ---
-url: /doc/help4/doc_build/manual/Installation.md
----
-
-> For AI agents: the complete documentation index is available at /doc/help4/doc_build/llms.txt, the full documentation bundle is available at /doc/help4/doc_build/llms-full.txt.
-
-# Installation
-
-:::warning Draft
-This page has not yet been fully revised for PRSM 4 and may describe the legacy app. See the [PRSM 4 overview](/doc/help4/doc_build/manual/Introduction.md) for current guidance.
-:::
-
-**No installation** on your computer is needed.  The software is a web app, which means that it can be accessed using a web browser by pasting this link into its address bar:
-
-[https://prsm.uk/prsm.html](https://prsm.uk/prsm.html)
-
-:::info
-
-You need a modern web browser such as Chrome, Firefox, Microsoft Edge or Safari.  It will not work with Internet Explorer. You can use a monitor and keyboard with a mouse or a trackpad, or a touchscreen on a phone, tablet or interactive display.
-
-:::
-
-The software is free and available under an [MIT](https://choosealicense.com/licenses/mit/) license.
-
-
-
----
 url: /doc/help4/doc_build/manual/Introduction.md
 ---
 
 > For AI agents: the complete documentation index is available at /doc/help4/doc_build/llms.txt, the full documentation bundle is available at /doc/help4/doc_build/llms-full.txt.
 
 # Introduction
-
-:::warning Draft
-This guide is being revised for PRSM 4. Other pages and screenshots may still
-describe the legacy app. The overview below describes PRSM 4.
-:::
 
 The Participatory System Mapper (PRSM for short) is a web app that makes it easy for a group of people working together to draw networks (or 'maps') of systems.
 
@@ -2478,9 +2437,18 @@ The software is aimed at people who are interested in understanding whole system
 
 ## Participatory system mapping
 
-The app is designed to enable groups of people, each using their own computer (or tablet) to collaborate in the drawing of a map.  They may be sitting around a table, discussing the map as it is created face to face, or working remotely, using audio or video conferencing.  Everyone can participate because every edit (creating nodes and links, arranging them and so on) is broadcast to all the other participants as the changes are made.
+The app is designed to enable groups of people, each using their own computer (or tablet) to collaborate in the drawing of a map.  They may be sitting around a table, discussing the map as it is created face to face, or working remotely, using audio or video conferencing.  Everyone can participate because every edit (creating factors and links, arranging them and so on) is broadcast to all the other participants as the changes are made.
 
 When you start the app in your browser, a 'room' is created for you in which to draw your network.  You can add other users to this room to share the work.  Only those with access to the room can see what is being created.
+
+There are several guides that describe how to do Participatory System Mapping, including:
+
+- Barbrook-Johnson, P., & Penn, A. S. (2022). Systems Mapping: How to Build and Use Causal Models of Systems. Palgrave Macmillan / Springer Nature. \[[https://doi.org/10.1007/978-3-031-01919-7](https://doi.org/10.1007/978-3-031-01919-7)] The definitive textbook on causal systems mapping; Chapter 5 walks through running PSM sessions, choosing multiple focal factors, and analyzing networks.
+- Centre for the Evaluation of Complexity Across the Nexus (CECAN). (2023). The Participatory Systems Mapping Toolkit. \[[https://www.cecan.ac.uk/resources/toolkits/the-participatory-systems-mapping-toolkit/](https://www.cecan.ac.uk/resources/toolkits/the-participatory-systems-mapping-toolkit/)]  A live web portal bundling downloadable guides, guidance on using LLMs to support mapping,
+- Penn, A. S., & Barbrook-Johnson, P. (2019). Participatory Systems Mapping: A Practical Guide \[CECAN Toolkit / Practical Guide PDF]. Centre for the Evaluation of Complexity Across the Nexus (CECAN). \[[https://www.cecan.ac.uk/wp-content/uploads/2020/09/PSM-Workshop-method.pdf](https://www.cecan.ac.uk/wp-content/uploads/2020/09/PSM-Workshop-method.pdf)] A hands-on manual breaking down "within-workshop" facilitation into 11 concrete steps.
+- Penn, A. S., & Barbrook-Johnson, P. (2022). How to Design a Participatory Systems Mapping Process \[CECAN Report PDF]. Centre for the Evaluation of Complexity Across the Nexus (CECAN). \[[https://www.cecan.ac.uk/wp-content/uploads/2022/03/How-to-design-a-PSM-process-Final.pdf](https://www.cecan.ac.uk/wp-content/uploads/2022/03/How-to-design-a-PSM-process-Final.pdf)] Focuses on the wider project lifecycle—setting boundaries, selecting diverse stakeholders, and tailoring post-workshop analysis.
+- Sedlacko, M., Martinuzzi, A., Røpke, I., Videira, N., & Antunes, P. (2014). Participatory Systems Mapping for Sustainable Consumption: Discussion of a Method Promoting Systemic Insights. Ecological Economics, 106, 33–43. \[[https://doi.org/10.1016/j.ecolecon.2014.07.002](https://doi.org/10.1016/j.ecolecon.2014.07.002)] Outlines an earlier causal loop diagram–based PSM workshop procedure, useful if your approach leans toward system dynamics feedback loops.
+- Wilkinson, H., Hills, D., Penn, A., & Barbrook-Johnson, P. (2021). Building a Systems-Based Theory of Change Using Participatory Systems Mapping. Evaluation, 27(1), 80–101. \[[https://doi.org/10.1177/1356389020980493](https://doi.org/10.1177/1356389020980493)] Shows how to facilitate PSM specifically to build a systems-based Theory of Change and compares software options.
 
 
 
@@ -2631,7 +2599,7 @@ You may not want users to be able to change this read-only map, but nevertheless
 
 ## The Table View
 
-If you press the third button, **Table View**, a new browser tab is created and wil show the map as a spreadsheet like table, with one row for each factor and link.  For more details see [Table View](/doc/help4/doc_build/manual/TableView.md).
+If you press the third button, **Table View**, a new browser tab is created and will show the map as a spreadsheet-like table, with one row for each factor and link.  For more details see [Table View](/doc/help4/doc_build/manual/TableView.md).
 
 ## Merging maps
 
@@ -2655,7 +2623,7 @@ Let's call the map that is receiving the merge, map A, and the map that is being
 
 Background drawings in map B are added in front of existing drawings in map A, retaining their relative order.
 
-All the changes made to map A are recorded in its [History](/doc/help4/doc_build/manual/Styling.md#network-tab).  the Undo button can be used to undo the effects of a merge.
+All the changes made to map A are recorded in its [History](/doc/help4/doc_build/manual/Styling.md#network-tab).  The Undo button can be used to undo the effects of a merge.
 
 
 
