@@ -144,6 +144,7 @@ test('invalid files and unsupported schemas are rejected before replacing a map'
     JSON.stringify({ ...sample(), edges: [{ id: 'a', source: 'a', target: 'b' }] }),
     JSON.stringify({ ...sample(), styles: { broken: null } }),
     JSON.stringify({ ...sample(), history: [null] }),
+    JSON.stringify({ ...sample(), clusterArchive: [{ id: 'broken', record: null }] }),
   ]) {
     assert.throws(() => readMapFile(input))
   }

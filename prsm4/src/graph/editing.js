@@ -334,15 +334,14 @@ export class Editor {
   }
 
   /**
-   * Double-click edits a factor or link, except for cluster boundaries.
+   * Double-click edits a factor, cluster or link.
    * @param {cytoscape.SingularElementReturnValue} ele
    * @returns {void}
    */
   onDoubleTap(ele) {
     if (this.options.isReadOnly?.()) return
     if (ele.hasClass('meta') || ele.hasClass('region')) return
-    const cluster = ele.data('cluster')
-    if (!cluster) this.elementEditor.open(ele)
+    this.elementEditor.open(ele)
   }
 
   /**

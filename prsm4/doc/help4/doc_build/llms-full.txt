@@ -1952,9 +1952,13 @@ The third is the same network with **Show shortest path** between Factors 1 and 
 
 The above three options can be combined.  For example, there may be several paths between two Factors: one with a couple of links and others that wind around the map and include many links.  Because they consist of many links, some of the latter paths may not be of much interest.  Choosing both **Show Shortest path** and **Show only Factors 2 (or 3) links away** will display just the shorter paths.
 
+:::info
+These three options only change what is shown on your own map.  Other users' map do not change.  However, the next two options (Sizing and Clustering) _do_ affect other users' maps.
+:::
+
 ### Emphasising important factors
 
-- **Size Factors to** This is used to change the size of the factors to be proportional to one of a set of metrics: the number of inputs (the 'in-degree'), the number of outputs (the 'out-degree'), the leverage (ratio of outputs to inputs), or the [betweenness centrality](https://en.wikipedia.org/wiki/Betweenness_centrality).  Note that the factors are always drawn large enough to accommodate their labels, and so the size may not be exactly proportional to the metric.  The  values of leverage and betweenness centrality of a factor are shown in its Notes panel.
+- **Size Factors to** This is used to change the size of the factors to be proportional to one of a set of metrics: the number of inputs (the 'in-degree'), the number of outputs (the 'out-degree'), the leverage (ratio of outputs to inputs), or the [betweenness centrality](https://en.wikipedia.org/wiki/Betweenness_centrality).  Note that the factors are always drawn large enough to accommodate their labels, and so the size may not be exactly proportional to the metric.  The  values of all the metrics are listed for each factor in the [Table View](/doc/help4/doc_build/manual/TableView.md#table-view).
 
 ### Clustering factors to reduce complexity
 
@@ -1972,68 +1976,13 @@ Links to and from cluster factors are labelled with the number of links that the
 
 Clustering is done according to the values of  the clustering attribute - all factors with the same value for this attribute are joined into the same cluster.  The **Cluster** pull-down menu offers **Style** (i.e. the factors' style as set in the [Factors tab](/doc/help4/doc_build/manual/Styling.md#factors-tab)) **Colour** (i.e. the colour of the factors' backgrounds) and **Community** (see below) as possible attributes with which to cluster.  In addition, bespoke attributes can be used by creating a new column in the Table View and giving each factor a value there (see the section on the [Table View](/doc/help4/doc_build/manual/TableView.md#table-view) for how to create attributes).  These additional attributes are automatically added to the Cluster pull-down menu when they are created.
 
-A cluster factor must include more than one ordinary factor, so if the clustering attribute for a factor is is unique to that factor (no other factor has the same value for the attribute) it will remain outside any cluster.  If the value of the clustering attribute in the Table View is blank for a factor, that factor will also remain unclustered.
+A cluster factor must include more than one ordinary factor, so if the clustering attribute for a factor is unique to that factor (no other factor has the same value for the attribute) it will remain outside any cluster.  If the value of the clustering attribute in the Table View is blank for a factor, that factor will also remain unclustered.
 
 In addition to these ways of clustering by factor attributes, one can also cluster factors into 'communities'.  Communities are defined by the strength of their links to other factors using the [Louvain cluster detection algorithm](https://arxiv.org/pdf/0803.0476).  The strength of a link is assumed to be 1 unless a numerical attribute called 'weight' has been defined (in the [Table View](/doc/help4/doc_build/manual/TableView.md#table-view)), in which case the strengths are those given by this attribute.
 
-Once the map has been clustered, a cluster factor can be 'unclustered' (its component factors revealed) by right (CTRL) clicking it, and reclustered by right (CTRL) clicking any of the component factors.  To uncluster the map as a whole, select None from the Cluster pull-down menu.
+Once the map has been clustered, a cluster factor can be 'unclustered' (its component factors revealed) by right (CTRL) clicking it, and reclustered by right (CTRL) clicking any of the component factors.  On a tablet or phone with no keyboard, you can do the same by tapping with two fingers. To uncluster the map as a whole, select None from the Cluster pull-down menu.
 
-Cluster factors can be edited just like ordinary factors, by double clicking them, for example to change their shape, label or border.
-
-
-
----
-url: /doc/help4/doc_build/manual/Cloning.md
----
-
-> For AI agents: the complete documentation index is available at /doc/help4/doc_build/llms.txt, the full documentation bundle is available at /doc/help4/doc_build/llms-full.txt.
-
-# Sharing, copying and merging maps
-
-## Sharing a room
-
-Select **Share** to copy the current map link or show its QR code. People who
-open it join the same room and see changes made by participants. The Share
-dialog also opens the **Data View** in a separate tab for the same room.
-
-Anyone with the room link and access to the collaboration server may be able
-to access its map. Treat the link accordingly.
-
-## Creating a copy
-
-The Share dialog can create a **copy** in a new room. Changes to the copy do
-not change the original. It can also create a **view-only copy**, with an
-option to let viewers make their own editable copies. The original remains
-editable.
-
-View-only is a restriction in the PRSM interface, **not server-enforced
-access control**. It is not a way to protect confidential information from
-someone who can access the room. Creating a copy requires a working
-collaboration connection and permission to open a new browser tab.
-
-## Merging maps
-
-To merge another PRSM 4 map into the current one:
-
-1. Open the source map and copy its Share link.
-2. Return to the destination map, select **Open → Merge**, and paste the link.
-3. Select **Merge**. The resulting changes are shared with everyone in the
-   destination room; the source map is not modified.
-
-Factors are matched first by ID and then by a unique matching label, ignoring
-whitespace. A factor whose ID matches but whose label differs is added as a
-separate factor and marked with a red dashed border. Links connected to such
-factors are similarly marked. If a label matches several destination factors,
-the merge is rejected until the ambiguity is resolved.
-
-For matched factors and links, incoming notes replace differing existing
-notes; existing styles and link labels are retained if they differ. New
-elements are added, and PRSM reports conflicts or omissions. Attribute titles
-must agree between the maps before merging. Clusters are not merged. Source
-background drawings are added in front of existing drawings, retaining their
-relative order. If a source Collection would share a factor with another
-Collection, or the destination map is clustered, resolve that first before
-merging. Use **Undo** to undo a merge.
+Cluster factors can be edited just like ordinary factors, by double clicking them, for example to change their shape, label or border. Select a cluster to add a note. These edits and notes are retained when a cluster is expanded and collapsed, or when clustering is removed and the same clusters are created again. Save the map in [PRSM format](/doc/help4/doc_build/manual/Files.md#saving-and-exporting-maps) to retain this clustering information when you open it later; other export formats do not preserve it.
 
 
 
@@ -2201,7 +2150,7 @@ For example, the map below is the result of importing a GEXF file generated from
 
 To read in files any of these format, either use the **Open** button ![Open button](/doc/help4/doc_build/images/Open.png) in the top bar, or drop the file on a PRSM map window.  PRSM will work out from the file extension which type of file it is reading.
 
-On the right of the **Open** button is a small downward pointing triangle.  If you click this, you can choose whether the map to be opened will entirely replace the existing map (the default) or be merged with the current map. For more on merging, see [Merging Maps](/doc/help4/doc_build/manual/Cloning.md#merging-maps).
+On the right of the **Open** button is a small downward pointing triangle.  If you click this, you can choose whether the map to be opened will entirely replace the existing map (the default) or be merged with the current map. For more on merging, see [Merging Maps](/doc/help4/doc_build/manual/Sharing.md#merging-maps).
 
 :::tip
 If you open a map to replace the current map, and then after the new map has loaded, change your mind, you can revert to the previous map by clicking the Rollback icon next to the log entry in the [History panel](/doc/help4/doc_build/manual/Styling.md#network-tab).
@@ -2333,7 +2282,7 @@ This what they do, from left to right:
 - **Redo** Redo the last action (e.g. if you have just undone the creation of a factor, this will return the factor to the network).
 - **Delete** First, select a factor or a link by clicking on it.  Note that the selected factor or link gains a light blue border and is listed in the status bar at the bottom of the window. Then click on the Bin button (or press the backspace or delete keys) - the factor or link is deleted.  The Undo button will restore it if you deleted it by mistake.
 - **Share** Shows a dialog box with a web link that you can copy and send to someone else.  If they then access that link, they will see your network and can edit and add to it. See [Sharing](#sharing) below.
-- **Open** Read in a file containing a network from your computer drive.  See [Reading and Saving](/doc/help4/doc_build/manual/Files.md#opening-and-importing-maps) for supported file formats.  If you hover over the small triangle next to the button, you can choose whether the content of the file replaces the network in the browser or is [merged](/doc/help4/doc_build/manual/Cloning.md#merging-maps) with it (if you click on the button itself, the file replaces the network).
+- **Open** Read in a file containing a network from your computer drive.  See [Reading and Saving](/doc/help4/doc_build/manual/Files.md#opening-and-importing-maps) for supported file formats.  If you hover over the small triangle next to the button, you can choose whether the content of the file replaces the network in the browser or is [merged](/doc/help4/doc_build/manual/Sharing.md#merging-maps) with it (if you click on the button itself, the file replaces the network).
 - **Save**  Save the network in a file on your computer. The file is saved in the app's own format, or if you hover over the small triangle next to the button, you can choose to save an image of the map as a high resolution image (a .PNG file), as a Microsoft Excel file, or the map data in GML (Graph Markup Language) or several other formats. See [Reading and Saving](/doc/help4/doc_build/manual/Files.md#saving-and-exporting-maps) for further details.
 - **Search** Search for factors by name.
 - **Help** Display this user manual in a separate browser tab.
@@ -2413,7 +2362,7 @@ When you click on the Share button ![Share Button](/doc/help4/doc_build/images/s
 
 Click the 'Copy to clipboard' button to copy the web link to the clipboard, and then paste the link into an email or a text message, send them a copy of the QR code or take a photo of it, or just tell other participants the name of the room (which is a randomly generated set of 4 groups of three letters separated by hyphens).  When they access the link, they will see whatever is in your browser window.
 
-There are also three buttons on the right.  If you click  the **Clone map** button, a browser tab will open with the same map but in a new room - any changes made to this new map will _not_ appear in the original room.  You can then send the web address to others, confident that they will not disturb the original map.  If you click the **Read only** button, a copy of the map will be made in a new browser tab, but without any of the buttons that would allow one to modify the map. You can use the web link of this map to distribute the map to people whom you want to look at the map, but not change it. If you check the box, 'Allow users to make an editable copy', the map will include a button that will allow them to make a an additional copy which _is_ editable.  For more detail about these and about linking and merging maps, see the section on [Cloning, Linking and Merging Maps](/doc/help4/doc_build/manual/Cloning.md).
+There are also three buttons on the right.  If you click  the **Clone map** button, a browser tab will open with the same map but in a new room - any changes made to this new map will _not_ appear in the original room.  You can then send the web address to others, confident that they will not disturb the original map.  If you click the **Read only** button, a copy of the map will be made in a new browser tab, but without any of the buttons that would allow one to modify the map. You can use the web link of this map to distribute the map to people whom you want to look at the map, but not change it. If you check the box, 'Allow users to make an editable copy', the map will include a button that will allow them to make a an additional copy which _is_ editable.  For more detail about these and about linking and merging maps, see the section on [Sharing, Linking and Merging Maps](/doc/help4/doc_build/manual/Sharing.md).
 
 If you click the **Table view** button, a new browser tab will open with a spreadsheet-like view of the factors and links in the map (see the section on the [Table view](/doc/help4/doc_build/manual/TableView.md#table-view)).
 
@@ -2647,6 +2596,66 @@ Comparing version 2.0.x with version 1.9.0:
 
 - Numerous optimisations and bug fixes.
 - Some minor changes to the appearance of the  interface to make PRSM easier and more intuitive to use.
+
+
+
+---
+url: /doc/help4/doc_build/manual/Sharing.md
+---
+
+> For AI agents: the complete documentation index is available at /doc/help4/doc_build/llms.txt, the full documentation bundle is available at /doc/help4/doc_build/llms-full.txt.
+
+# Sharing, Cloning, and Merging maps
+
+When you click on the Share button ![Share Button](/doc/help4/doc_build/images/shareButton.png), a dialog box is shown:
+
+![Sharing box](/images/prsm-share.png)
+
+Click the 'Copy to clipboard' button to copy the web link to the clipboard, and then paste the link into an email or a text message, send them a copy of the QR code or take a photo of it, or just tell other participants the name of the room (which is a randomly generated set of 4 groups of three letters separated by hyphens).  When they access the link, they will see whatever is in your browser window.
+
+## Cloning a map
+
+There are three buttons on the right. If you click the **Clone map** button, a new browser tab will open with the same map but in a new room - any changes made to this new map will _not_ appear in the original map. You can then send the web address to others, confident that they will not disturb the original map.
+
+![Share Dialog](/doc/help4/doc_build/images/ShareDialog.png)
+
+## Read-only maps
+
+If you click the **Read only** button, a copy of the map will be made in a new browser tab, but without any of the buttons for modifying the map. It does however include a **Search** button so that users can search the factors and links in the read only map. You can use the web link of this map to distribute it to people whom you want to look at the map, but not change it.
+
+![Navigation Bar for a Read Only Map](/doc/help4/doc_build/images/ReadOnlyNavBar.png)
+
+You may not want users to be able to change this read-only map, but nevertheless be able to clone the map to another that they _can_ edit. For example, you might want to put the read only map (or a link to it) on a public website in read only mode, so that users cannot mess with it, but also allow users to create and then modify their own versions of the map. This can be achieved by checking the box under the **Read only** button before you create the read only copy. The read only copy will be created in a new tab, as before, but its navigation bar will include a **Copy Map** button, as well as the **Search** button. Clicking on this **Copy Map** button puts the map in a new browser tab in editable mode in a new room.
+
+![Copy Map Button](/doc/help4/doc_build/images/CopyButton.png)
+
+## The Table View
+
+If you press the third button, **Table View**, a new browser tab is created and wil show the map as a spreadsheet like table, with one row for each factor and link.  For more details see [Table View](/doc/help4/doc_build/manual/TableView.md).
+
+## Merging maps
+
+It is possible to merge two maps to make a map that includes all the factors and links from both. If the identical factor or link occurs in both maps, only one copy is included in the merged map.  This can be very useful if two or more groups start with clones of the same map and each group makes changes to their own map.  You may then want to integrate all the changes into one map.  This can be done by merging the clones.
+
+To merge two maps, follow these steps (repeat them to merge additional maps):
+
+1. Open one of the maps.  The other map will be merged into this one.  It is a good idea to save a copy of this map to your computer before starting to merge.
+2. Open a copy of the other map in another browser tab. Click on the **Share** button and copy the map's web link to the clipboard (click on the 'Copy to Clipboard' button).
+3. Return to the first map and hover with the mouse pointer over the small downward facing triangle next to the **Open** button.  Select **Merge** from the menu.
+4. A dialog will appear. Paste in the web link of the other map and click on the **Merge** button.
+
+![Map merging dialog](/doc/help4/doc_build/images/MergeMapsDialog.png)
+
+Let's call the map that is receiving the merge, map A, and the map that is being merged into it, map B.  The merge will:
+
+- Add any factors in map B that are not in map A into map A
+- Add any links in map B that are not in map A into map A
+- If a factor in map A is also in map B, but has had its label changed, a new factor with the new label is added to map A, outlined in red. Any links to the factor in map A are also duplicated, linked to the new factor and coloured red.
+- If a factor is deleted from map A but retained in map B, it will reappear in map A after the merge.
+
+Background drawings in map B are added in front of existing drawings in map A, retaining their relative order.
+
+All the changes made to map A are recorded in its [History](/doc/help4/doc_build/manual/Styling.md#network-tab).  the Undo button can be used to undo the effects of a merge.
 
 
 

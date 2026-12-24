@@ -15,6 +15,7 @@ import { legacyToV2, normaliseLegacy, parseMapText } from '../graph/legacy.js'
 import { normalizeMapShapes } from '../graph/shapes.js'
 import { validateRegions } from '../graph/regions-model.js'
 import { legacyDrawingToRegions } from '../graph/legacy-drawing.js'
+import { validateClusterArchive } from '../graph/store.js'
 
 /**
  * Check whether a value is a non-array object.
@@ -32,6 +33,7 @@ function isObject(value) {
  * @throws {Error} If required metadata, records, styles or history are invalid.
  */
 function validateFile(file) {
+  validateClusterArchive(file.clusterArchive)
   if (!isObject(file.meta) || !isObject(file.styles)) {
     throw new Error('Invalid map metadata or styles')
   }

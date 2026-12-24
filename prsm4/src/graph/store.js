@@ -32,6 +32,37 @@ function toRecords(ymap) {
 }
 
 /**
+ * Validate archived cluster records before replacing a map.
+ * @param {*} archive Archived clusters from a PRSM file.
+ * @returns {void}
+ */
+export function validateClusterArchive(archive) {
+  if (archive === undefined) return
+  if (!Array.isArray(archive)) throw new Error('Invalid cluster archive')
+  const ids = new Set()
+  for (const entry of archive) {
+    if (
+      !entry ||
+      typeof entry.id !== 'string' ||
+      !entry.id ||
+      ids.has(entry.id) ||
+      !entry.record ||
+      typeof entry.record !== 'object' ||
+      Array.isArray(entry.record) ||
+      !entry.record.cluster ||
+      typeof entry.record.cluster !== 'object' ||
+      Array.isArray(entry.record.cluster) ||
+      !Array.isArray(entry.members) ||
+      entry.members.some((id) => typeof id !== 'string' || !id) ||
+      new Set(entry.members).size !== entry.members.length
+    ) {
+      throw new Error('Invalid cluster archive')
+    }
+    ids.add(entry.id)
+  }
+}
+
+/**
  * A map held in a Yjs document
  */
 export class MapStore {
@@ -48,12 +79,13 @@ export class MapStore {
     this.edges = doc.getMap('edges')
     this.regions = doc.getMap('regions')
     this.styles = doc.getMap('styles')
+    this.clusterArchive = doc.getMap('clusterArchive')
     this.history = doc.getArray('history')
     this.userName = ''
-    this.undoManager = new Y.UndoManager([this.nodes, this.edges, this.styles, this.regions], {
-      trackedOrigins: new Set([LOCAL]),
-      captureTimeout: 400,
-    })
+    this.undoManager = new Y.UndoManager(
+      [this.nodes, this.edges, this.styles, this.regions, this.clusterArchive],
+      { trackedOrigins: new Set([LOCAL]), captureTimeout: 400 }
+    )
   }
 
   /**
@@ -84,13 +116,16 @@ export class MapStore {
    * @returns {void}
    */
   loadFile(file, { replaceHistory = false } = {}) {
+    validateClusterArchive(file.clusterArchive)
     validateRegions(
       file.regions === undefined ? [] : file.regions,
       [...file.nodes, ...file.edges].map((rec) => rec.id),
       file.nodes.filter((rec) => !rec.cluster).map((rec) => rec.id)
     )
     this.transact(() => {
-      for (const m of [this.nodes, this.edges, this.styles, this.regions]) m.clear()
+      for (const m of [this.nodes, this.edges, this.styles, this.regions, this.clusterArchive]) {
+        m.clear()
+      }
       this.meta.clear()
       for (const [k, v] of Object.entries(file.meta)) this.meta.set(k, v)
       this.meta.set('schemaVersion', SCHEMA_VERSION)
@@ -99,6 +134,7 @@ export class MapStore {
       for (const { id, ...rec } of file.nodes) this.nodes.set(id, rec)
       for (const { id, ...rec } of file.edges) this.edges.set(id, rec)
       for (const { id, ...rec } of file.regions ?? []) this.regions.set(id, rec)
+      for (const { id, ...rec } of file.clusterArchive ?? []) this.clusterArchive.set(id, rec)
       if (replaceHistory) {
         this.history.delete(0, this.history.length)
         if (file.history?.length) this.history.push(file.history)
@@ -123,6 +159,7 @@ export class MapStore {
       styles: Object.fromEntries(this.styles.entries()),
       nodes: toRecords(this.nodes),
       edges: toRecords(this.edges),
+      ...(this.clusterArchive.size && { clusterArchive: toRecords(this.clusterArchive) }),
       regions: toRecords(this.regions).flatMap((record) => {
         if (record.kind !== 'collection') return [record]
         // Keep unresolved shared claims for undo or late synchronization, but not in saved files.

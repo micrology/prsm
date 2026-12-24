@@ -141,19 +141,63 @@ function describer(store, mode) {
 }
 
 /**
+ * Save a cluster by its group, rather than a reusable community number.
+ * @param {MapStore} store Shared map.
+ * @param {string} id Cluster ID.
+ * @param {object} record Cluster record.
+ * @param {string[]} members Cluster member IDs.
+ * @returns {void}
+ */
+function archiveCluster(store, id, record, members) {
+  const key =
+    record.cluster.mode === 'louvain' ? JSON.stringify(['louvain', ...members.sort()]) : id
+  store.clusterArchive.set(key, { record, members })
+}
+
+/**
  * Dissolve all clusters: delete the cluster nodes and free their members
  * @param {MapStore} store
  * @returns {void}
  */
 function releaseAll(store) {
+  const members = new Map()
+  for (const [id, rec] of store.nodes.entries()) {
+    if (!rec.inCluster) continue
+    if (!members.has(rec.inCluster)) members.set(rec.inCluster, [])
+    members.get(rec.inCluster).push(id)
+  }
   for (const [id, rec] of [...store.nodes.entries()]) {
     if (rec.cluster) {
+      archiveCluster(store, id, rec, members.get(id) ?? [])
       store.nodes.delete(id)
     } else if (rec.inCluster) {
       const { inCluster, ...rest } = rec
       store.nodes.set(id, rest)
     }
   }
+}
+
+/**
+ * Find saved edits for a returning cluster.
+ * @param {MapStore} store Shared map.
+ * @param {string} id Cluster ID.
+ * @param {string} mode Clustering mode.
+ * @param {string[]} members Current members.
+ * @returns {{id: string, record: object}|undefined} Archived cluster record and its key.
+ */
+function archivedCluster(store, id, mode, members) {
+  if (mode !== 'louvain') {
+    const entry = store.clusterArchive.get(id)
+    return entry && { id, record: entry.record }
+  }
+  const wanted = [...members].sort()
+  for (const [key, entry] of store.clusterArchive.entries()) {
+    if (entry.record.cluster.mode !== mode || entry.members.length !== wanted.length) continue
+    if ([...entry.members].sort().every((member, i) => member === wanted[i])) {
+      return { id: key, record: entry.record }
+    }
+  }
+  return undefined
 }
 
 /**
@@ -165,6 +209,9 @@ function releaseAll(store) {
  * @returns {void}
  */
 function addCluster(store, id, group, mode) {
+  const archived = archivedCluster(store, id, mode, group.members)
+  const saved = archived?.record
+  if (archived) store.clusterArchive.delete(archived.id)
   let x = 0
   let y = 0
   for (const m of group.members) {
@@ -175,14 +222,15 @@ function addCluster(store, id, group, mode) {
   }
   const now = store.stamp()
   store.nodes.set(id, {
-    label: group.label,
-    style: CLUSTER_STYLE,
-    cluster: { collapsed: true, mode },
     x: x / group.members.length,
     y: y / group.members.length,
+    label: group.label,
+    style: CLUSTER_STYLE,
     created: now,
     modified: now,
     overrides: { 'background-color': group.color },
+    ...saved,
+    cluster: { ...saved?.cluster, collapsed: true, mode },
   })
 }
 
@@ -287,11 +335,15 @@ export function setCollapsed(store, id, collapsed) {
  */
 export function dissolveCluster(store, id) {
   store.transact(() => {
+    const members = []
     for (const [mid, rec] of store.nodes.entries()) {
       if (rec.inCluster !== id) continue
+      members.push(mid)
       const { inCluster, ...rest } = rec
       store.nodes.set(mid, rest)
     }
+    const record = store.nodes.get(id)
+    if (record?.cluster) archiveCluster(store, id, record, members)
     store.nodes.delete(id)
   })
 }

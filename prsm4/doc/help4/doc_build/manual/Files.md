@@ -43,7 +43,7 @@ For example, the map below is the result of importing a GEXF file generated from
 
 To read in files any of these format, either use the **Open** button ![Open button](/doc/help4/doc_build/images/Open.png) in the top bar, or drop the file on a PRSM map window.  PRSM will work out from the file extension which type of file it is reading.
 
-On the right of the **Open** button is a small downward pointing triangle.  If you click this, you can choose whether the map to be opened will entirely replace the existing map (the default) or be merged with the current map. For more on merging, see [Merging Maps](/doc/help4/doc_build/manual/Cloning.md#merging-maps).
+On the right of the **Open** button is a small downward pointing triangle.  If you click this, you can choose whether the map to be opened will entirely replace the existing map (the default) or be merged with the current map. For more on merging, see [Merging Maps](/doc/help4/doc_build/manual/Sharing.md#merging-maps).
 
 :::tip
 If you open a map to replace the current map, and then after the new map has loaded, change your mind, you can revert to the previous map by clicking the Rollback icon next to the log entry in the [History panel](/doc/help4/doc_build/manual/Styling.md#network-tab).

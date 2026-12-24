@@ -100,9 +100,13 @@ The third is the same network with **Show shortest path** between Factors 1 and 
 
 The above three options can be combined.  For example, there may be several paths between two Factors: one with a couple of links and others that wind around the map and include many links.  Because they consist of many links, some of the latter paths may not be of much interest.  Choosing both **Show Shortest path** and **Show only Factors 2 (or 3) links away** will display just the shorter paths.
 
+:::info
+These three options only change what is shown on your own map.  Other users' map do not change.  However, the next two options (Sizing and Clustering) _do_ affect other users' maps.
+:::
+
 ### Emphasising important factors
 
-- **Size Factors to** This is used to change the size of the factors to be proportional to one of a set of metrics: the number of inputs (the 'in-degree'), the number of outputs (the 'out-degree'), the leverage (ratio of outputs to inputs), or the [betweenness centrality](https://en.wikipedia.org/wiki/Betweenness_centrality).  Note that the factors are always drawn large enough to accommodate their labels, and so the size may not be exactly proportional to the metric.  The  values of leverage and betweenness centrality of a factor are shown in its Notes panel.
+- **Size Factors to** This is used to change the size of the factors to be proportional to one of a set of metrics: the number of inputs (the 'in-degree'), the number of outputs (the 'out-degree'), the leverage (ratio of outputs to inputs), or the [betweenness centrality](https://en.wikipedia.org/wiki/Betweenness_centrality).  Note that the factors are always drawn large enough to accommodate their labels, and so the size may not be exactly proportional to the metric.  The  values of all the metrics are listed for each factor in the [Table View](/doc/help4/doc_build/manual/TableView.md#table-view).
 
 ### Clustering factors to reduce complexity
 
@@ -120,10 +124,10 @@ Links to and from cluster factors are labelled with the number of links that the
 
 Clustering is done according to the values of  the clustering attribute - all factors with the same value for this attribute are joined into the same cluster.  The **Cluster** pull-down menu offers **Style** (i.e. the factors' style as set in the [Factors tab](/doc/help4/doc_build/manual/Styling.md#factors-tab)) **Colour** (i.e. the colour of the factors' backgrounds) and **Community** (see below) as possible attributes with which to cluster.  In addition, bespoke attributes can be used by creating a new column in the Table View and giving each factor a value there (see the section on the [Table View](/doc/help4/doc_build/manual/TableView.md#table-view) for how to create attributes).  These additional attributes are automatically added to the Cluster pull-down menu when they are created.
 
-A cluster factor must include more than one ordinary factor, so if the clustering attribute for a factor is is unique to that factor (no other factor has the same value for the attribute) it will remain outside any cluster.  If the value of the clustering attribute in the Table View is blank for a factor, that factor will also remain unclustered.
+A cluster factor must include more than one ordinary factor, so if the clustering attribute for a factor is unique to that factor (no other factor has the same value for the attribute) it will remain outside any cluster.  If the value of the clustering attribute in the Table View is blank for a factor, that factor will also remain unclustered.
 
 In addition to these ways of clustering by factor attributes, one can also cluster factors into 'communities'.  Communities are defined by the strength of their links to other factors using the [Louvain cluster detection algorithm](https://arxiv.org/pdf/0803.0476).  The strength of a link is assumed to be 1 unless a numerical attribute called 'weight' has been defined (in the [Table View](/doc/help4/doc_build/manual/TableView.md#table-view)), in which case the strengths are those given by this attribute.
 
-Once the map has been clustered, a cluster factor can be 'unclustered' (its component factors revealed) by right (CTRL) clicking it, and reclustered by right (CTRL) clicking any of the component factors.  To uncluster the map as a whole, select None from the Cluster pull-down menu.
+Once the map has been clustered, a cluster factor can be 'unclustered' (its component factors revealed) by right (CTRL) clicking it, and reclustered by right (CTRL) clicking any of the component factors.  On a tablet or phone with no keyboard, you can do the same by tapping with two fingers. To uncluster the map as a whole, select None from the Cluster pull-down menu.
 
-Cluster factors can be edited just like ordinary factors, by double clicking them, for example to change their shape, label or border.
+Cluster factors can be edited just like ordinary factors, by double clicking them, for example to change their shape, label or border. Select a cluster to add a note. These edits and notes are retained when a cluster is expanded and collapsed, or when clustering is removed and the same clusters are created again. Save the map in [PRSM format](/doc/help4/doc_build/manual/Files.md#saving-and-exporting-maps) to retain this clustering information when you open it later; other export formats do not preserve it.

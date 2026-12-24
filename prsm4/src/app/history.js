@@ -115,6 +115,7 @@ function touchesMap(tr, store) {
   return (
     tr.changed.has(store.nodes) ||
     tr.changed.has(store.edges) ||
+    tr.changed.has(store.clusterArchive) ||
     tr.changed.has(store.styles) ||
     tr.changed.has(store.meta)
   )
@@ -162,6 +163,7 @@ export class History {
     const { store } = this
     this.beforeNodes = new Map(store.nodes.entries())
     this.beforeEdges = new Map(store.edges.entries())
+    this.beforeClusterArchive = new Map(store.clusterArchive.entries())
     this.beforeMeta = Object.fromEntries(store.meta.entries())
     this.beforeStyles = Object.fromEntries(store.styles.entries())
   }
@@ -179,6 +181,12 @@ export class History {
       styles: structuredClone(this.beforeStyles),
       nodes: [...this.beforeNodes.entries()].map(([id, rec]) => ({ id, ...structuredClone(rec) })),
       edges: [...this.beforeEdges.entries()].map(([id, rec]) => ({ id, ...structuredClone(rec) })),
+      ...(this.beforeClusterArchive.size && {
+        clusterArchive: [...this.beforeClusterArchive.entries()].map(([id, rec]) => ({
+          id,
+          ...structuredClone(rec),
+        })),
+      }),
     }
   }
 
@@ -193,6 +201,16 @@ export class History {
       return
     }
     const { store } = this
+    const archived = tr.changed.get(store.clusterArchive)
+    if (archived) {
+      for (const id of archived) {
+        if (store.clusterArchive.has(id)) {
+          this.beforeClusterArchive.set(id, store.clusterArchive.get(id))
+        } else {
+          this.beforeClusterArchive.delete(id)
+        }
+      }
+    }
     for (const kind of ['nodes', 'edges']) {
       const ids = tr.changed.get(store[kind])
       if (!ids) continue
