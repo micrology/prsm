@@ -65,6 +65,19 @@ export function analysisStatus(values, roots) {
     .join('; ')
 }
 
+/**
+ * Read a factor's unscaled dimension, including sizes generated from labels.
+ * @param {cytoscape.NodeSingular} node Factor.
+ * @param {'width'|'height'} dimension Dimension to measure.
+ * @returns {number} Resolved dimension, or zero while the node is not measurable.
+ */
+function originalDimension(node, dimension) {
+  const measured = node[dimension]()
+  if (Number.isFinite(measured)) return measured
+  const styled = node.numericStyle(dimension)
+  return Number.isFinite(styled) ? styled : 0
+}
+
 /** Analysis filters are local; sizing and clusters are shared map settings. */
 export class Analysis {
   /**
@@ -301,22 +314,35 @@ export class Analysis {
     const values = nodes.map((n) => stats?.get(n.id())?.[METRICS[mode]] ?? 0)
     const min = Math.min(...values)
     const max = Math.max(...values)
-    this.cy.batch(() =>
-      nodes.forEach((node, i) => {
+    this.cy.batch(() => {
+      for (const node of nodes) {
         node.removeStyle('width height')
         const overrides = node.scratch('_ov')
+        if (overrides?.width !== undefined) node.style('width', overrides.width)
+        if (overrides?.height !== undefined) node.style('height', overrides.height)
+      }
+      const originalSizes = nodes.map((node) => ({
+        width: originalDimension(node, 'width'),
+        height: originalDimension(node, 'height'),
+      }))
+      const equalWidth = Math.max(0, ...originalSizes.map(({ width }) => width))
+      const equalHeight = Math.max(0, ...originalSizes.map(({ height }) => height))
+      nodes.forEach((node, i) => {
         if (mode === 'Off') {
-          if (overrides?.width !== undefined) node.style('width', overrides.width)
-          if (overrides?.height !== undefined) node.style('height', overrides.height)
-        } else {
-          const size =
-            mode === 'Equal'
-              ? 100
-              : 25 + 100 * (max === min ? 0.5 : (values[i] - min) / (max - min))
-          node.style({ width: size, height: size })
+          return
+        }
+        if (mode === 'Equal') {
+          return node.style({ width: equalWidth, height: equalHeight })
+        }
+        const factor = 1 + (max === min ? 0 : (values[i] - min) / (max - min))
+        if (Number.isFinite(factor)) {
+          node.style({
+            width: originalSizes[i].width * factor,
+            height: originalSizes[i].height * factor,
+          })
         }
       })
-    )
+    })
     applyCurves(this.cy, this.cy.scratch('curveMode'))
   }
 }

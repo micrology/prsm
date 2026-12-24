@@ -13,28 +13,71 @@ const { StyleEditor } = await import('../../src/graph/styleeditor.js')
 globalThis.Path2D = class {}
 const { thumbBounds, Badges } = await import('../../src/app/badges.js')
 
-test('analysis sizes range from 25 to 125, with equal metrics at 75', () => {
+test('analysis scales each original factor dimension from one to two times', () => {
   const store = new MapStore()
-  const a = store.addNode({ x: 0, y: 0 })
-  const b = store.addNode({ x: 100, y: 0 })
+  const a = store.addNode({
+    x: 0,
+    y: 0,
+    overrides: { width: 40, height: 30 },
+  })
+  const b = store.addNode({
+    x: 100,
+    y: 0,
+    overrides: { width: 60, height: 20 },
+  })
   const edge = store.addEdge({ source: a, target: b })
   const cy = cytoscape({ headless: true, styleEnabled: true })
   const unbind = bindGraph(cy, store)
   const analysis = { store, cy }
   store.setSetting('sizing', 'Inputs')
   Analysis.prototype.size.call(analysis)
-  assert.equal(cy.getElementById(a).numericStyle('width'), 25)
-  assert.equal(cy.getElementById(b).numericStyle('width'), 125)
+  assert.equal(cy.getElementById(a).numericStyle('width'), 40)
+  assert.equal(cy.getElementById(a).numericStyle('height'), 30)
+  assert.equal(cy.getElementById(b).numericStyle('width'), 120)
+  assert.equal(cy.getElementById(b).numericStyle('height'), 40)
   store.remove([], [edge])
   Analysis.prototype.size.call(analysis)
-  assert.equal(cy.getElementById(a).numericStyle('width'), 75)
-  assert.equal(cy.getElementById(b).numericStyle('width'), 75)
+  assert.equal(cy.getElementById(a).numericStyle('width'), 40)
+  assert.equal(cy.getElementById(a).numericStyle('height'), 30)
+  assert.equal(cy.getElementById(b).numericStyle('width'), 60)
+  assert.equal(cy.getElementById(b).numericStyle('height'), 20)
   store.setSetting('sizing', 'Equal')
   Analysis.prototype.size.call(analysis)
-  assert.equal(cy.getElementById(a).numericStyle('width'), 100)
+  assert.equal(cy.getElementById(a).numericStyle('width'), 60)
+  assert.equal(cy.getElementById(a).numericStyle('height'), 30)
+  assert.equal(cy.getElementById(b).numericStyle('width'), 60)
+  assert.equal(cy.getElementById(b).numericStyle('height'), 30)
   unbind()
   cy.destroy()
   store.doc.destroy()
+})
+
+test('analysis measures label-sized factors without applying NaN styles', () => {
+  const store = new MapStore()
+  const a = store.addNode({ label: 'Alpha', style: 'group0', x: 0, y: 0 })
+  const b = store.addNode({ label: 'Beta factor', style: 'group0', x: 100, y: 0 })
+  store.addEdge({ source: a, target: b })
+  store.setStyle('group0', { kind: 'node', name: '', css: { width: 'label', height: 'label' } })
+  const cy = cytoscape({ headless: true, styleEnabled: true })
+  const unbind = bindGraph(cy, store)
+  const warnings = []
+  const originalWarn = console.warn
+  console.warn = (...args) => warnings.push(args.join(' '))
+  try {
+    store.setSetting('sizing', 'Inputs')
+    Analysis.prototype.size.call({ store, cy })
+    assert.equal(Number.isNaN(cy.getElementById(a).numericStyle('width')), false)
+    assert.equal(Number.isNaN(cy.getElementById(b).numericStyle('width')), false)
+    assert.equal(
+      warnings.some((warning) => warning.includes('width: NaN')),
+      false
+    )
+  } finally {
+    console.warn = originalWarn
+    unbind()
+    cy.destroy()
+    store.doc.destroy()
+  }
 })
 
 test('factor sizing and clustering do not change drawing regions', () => {
