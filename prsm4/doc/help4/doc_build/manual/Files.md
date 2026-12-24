@@ -63,7 +63,7 @@ The _Factors sheet_ must have a column headed ‘Label’.  This column should c
 - a column headed ‘Style’, with the contents being numbers between 1 and 15, representing the style to be applied to the Factor (the styles are numbered according to the [Factor Styles](/doc/help4/doc_build/manual/Styling.md#factors-tab) tab, from top left to bottom right).
 - two columns headed 'X' and 'Y', holding the numeric coordinates of the Factors in the map.
 
-All other columns are considered to be values of Attributes assigned to Factors and visible in the [Data View](/doc/help4/doc_build/manual/DataView.md#data-view) of the map.
+All other columns are considered to be values of Attributes assigned to Factors and visible in the [Table View](/doc/help4/doc_build/manual/TableView.md#table-view) of the map.
 
 The _Links sheet_ must have a column headed ‘From’ and another headed ‘To’.  The contents of these columns should be text identical to one of the Labels in the Factors sheet.
 It may also, optionally, have:

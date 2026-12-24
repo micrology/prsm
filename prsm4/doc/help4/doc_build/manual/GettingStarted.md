@@ -111,7 +111,7 @@ Click the 'Copy to clipboard' button to copy the web link to the clipboard, and 
 
 There are also three buttons on the right.  If you click  the **Clone map** button, a browser tab will open with the same map but in a new room - any changes made to this new map will _not_ appear in the original room.  You can then send the web address to others, confident that they will not disturb the original map.  If you click the **Read only** button, a copy of the map will be made in a new browser tab, but without any of the buttons that would allow one to modify the map. You can use the web link of this map to distribute the map to people whom you want to look at the map, but not change it. If you check the box, 'Allow users to make an editable copy', the map will include a button that will allow them to make a an additional copy which _is_ editable.  For more detail about these and about linking and merging maps, see the section on [Cloning, Linking and Merging Maps](/doc/help4/doc_build/manual/Cloning.md).
 
-If you click the **Data view** button, a new browser tab will open with a spreadsheet-like view of the factors and links in the map (see the section on the [Data view](/doc/help4/doc_build/manual/DataView.md#data-view)).
+If you click the **Table view** button, a new browser tab will open with a spreadsheet-like view of the factors and links in the map (see the section on the [Table view](/doc/help4/doc_build/manual/TableView.md#table-view)).
 
 ## Avatars and pointers
 

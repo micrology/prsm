@@ -7,7 +7,7 @@ This software is licenced under the PolyForm Noncommercial License 1.0.0
 <https://polyformproject.org/licenses/noncommercial/1.0.0>
 See the file LICENSE.md for details.
 
-Starts the PRSM 4 data view.
+Starts the PRSM 4 table view.
 ********************************************************************************************/
 
 import { WebsocketProvider } from 'y-websocket'
@@ -28,7 +28,7 @@ const title = document.getElementById('table-title')
 const container = document.getElementById('table')
 
 if (!room) {
-  status.textContent = 'No map room was specified. Open the data view from a map.'
+  status.textContent = 'No map room was specified. Open the table view from a map.'
 } else {
   const store = new MapStore(undefined, VERSION)
   const provider = new WebsocketProvider(serverUrl(url), docName(room), store.doc)
@@ -39,7 +39,7 @@ if (!room) {
    * @returns {void}
    */
   const showTitle = () => {
-    title.textContent = `${store.meta.get('title') || 'Untitled map'} — data view`
+    title.textContent = `${store.meta.get('title') || 'Untitled map'} — table view`
     document.title = title.textContent
   }
   store.meta.observe(showTitle)

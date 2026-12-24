@@ -83,11 +83,8 @@ The panel is divided into sections:
 
   For both these options, all the selected factors in turn are used as the starting point for the paths, and all other factors are used as the end points.  For example, if factors A, B and C are selected, paths from A to B, A, to C, B to A, B to C , C to A and C to B will be shown (if they exist).  This has the incidental use of identifying 'loops' that could indicate feedbacks.  If there is a path from A to B _and_ a path from B to A, the effect of A on B will feedback on A.
 
-The visible sub-map follows changes to the selected factors. Add a factor to the
-selection and its neighbours or upstream/downstream factors are included
-automatically. If you unselect all starting factors, PRSM returns the analysis
-controls to **Show all**. The status bar names the active analysis and its
-selected starting factors.
+The visible sub-map follows changes to the selected factors. Add a factor to the selection and its neighbours or upstream/downstream factors are included
+automatically.
 
 Here is an example.  The first is the original network.
 
@@ -121,11 +118,11 @@ and here is the same map after clustering by Style:
 
 Links to and from cluster factors are labelled with the number of links that they aggregate.
 
-Clustering is done according to the values of  the clustering attribute - all factors with the same value for this attribute are joined into the same cluster.  The **Cluster** pull-down menu offers **Style** (i.e. the factors' style as set in the [Factors tab](/doc/help4/doc_build/manual/Styling.md#factors-tab)) **Colour** (i.e. the colour of the factors' backgrounds) and **Community** (see below) as possible attributes with which to cluster.  In addition, bespoke attributes can be used by creating a new column in the Data View and giving each factor a value there (see the section on the [Data View](/doc/help4/doc_build/manual/DataView.md#data-view) for how to create attributes).  These additional attributes are automatically added to the Cluster pull-down menu when they are created.
+Clustering is done according to the values of  the clustering attribute - all factors with the same value for this attribute are joined into the same cluster.  The **Cluster** pull-down menu offers **Style** (i.e. the factors' style as set in the [Factors tab](/doc/help4/doc_build/manual/Styling.md#factors-tab)) **Colour** (i.e. the colour of the factors' backgrounds) and **Community** (see below) as possible attributes with which to cluster.  In addition, bespoke attributes can be used by creating a new column in the Table View and giving each factor a value there (see the section on the [Table View](/doc/help4/doc_build/manual/TableView.md#table-view) for how to create attributes).  These additional attributes are automatically added to the Cluster pull-down menu when they are created.
 
-A cluster factor must include more than one ordinary factor, so if the clustering attribute for a factor is is unique to that factor (no other factor has the same value for the attribute) it will remain outside any cluster.  If the value of the clustering attribute in the Data View is blank for a factor, that factor will also remain unclustered.
+A cluster factor must include more than one ordinary factor, so if the clustering attribute for a factor is is unique to that factor (no other factor has the same value for the attribute) it will remain outside any cluster.  If the value of the clustering attribute in the Table View is blank for a factor, that factor will also remain unclustered.
 
-In addition to these ways of clustering by factor attributes, one can also cluster factors into 'communities'.  Communities are defined by the strength of their links to other factors using the [Louvain cluster detection algorithm](https://arxiv.org/pdf/0803.0476).  The strength of a link is assumed to be 1 unless a numerical attribute called 'weight' has been defined (in the [Data View](/doc/help4/doc_build/manual/DataView.md#data-view)), in which case the strengths are those given by this attribute.
+In addition to these ways of clustering by factor attributes, one can also cluster factors into 'communities'.  Communities are defined by the strength of their links to other factors using the [Louvain cluster detection algorithm](https://arxiv.org/pdf/0803.0476).  The strength of a link is assumed to be 1 unless a numerical attribute called 'weight' has been defined (in the [Table View](/doc/help4/doc_build/manual/TableView.md#table-view)), in which case the strengths are those given by this attribute.
 
 Once the map has been clustered, a cluster factor can be 'unclustered' (its component factors revealed) by right (CTRL) clicking it, and reclustered by right (CTRL) clicking any of the component factors.  To uncluster the map as a whole, select None from the Cluster pull-down menu.
 

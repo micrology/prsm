@@ -481,7 +481,7 @@ If you want to create a new factor or link with a specific design programmatical
 
 ## Attributes
 
-Arbitrary variables may be attached to both factors and links.  These are called `attributes` and they can be created, viewed and their values edited in the [Data View](/doc/help4/doc_build/manual/DataView.md#managing-the-whole-table).  Attributes have a title (the name that is shown at the top of their column in the Data View) and an internal name of the form `attX`, where `X` is a number, e.g. `att1`.
+Arbitrary variables may be attached to both factors and links.  These are called `attributes` and they can be created, viewed and their values edited in the [Data View](/doc/help4/doc_build/manual/TableView.md#managing-the-whole-table).  Attributes have a title (the name that is shown at the top of their column in the Data View) and an internal name of the form `attX`, where `X` is a number, e.g. `att1`.
 
 If there are any attributes defined for a factor or a link, the internal name and the attribute value will be returned when getting the details using the `GET factor` or `GET link` endpoints.  For example, the JSON returned might include `"att1":"female"`.  The JSON returned by the `GET map information` endpoint will include a property, `attributeTitles`, whose value is an object associating each of the internal attribute names with their external titles, e.g. `"attributeTitles":{"att1":"Gender"}`.
 
@@ -1935,11 +1935,8 @@ The panel is divided into sections:
 
   For both these options, all the selected factors in turn are used as the starting point for the paths, and all other factors are used as the end points.  For example, if factors A, B and C are selected, paths from A to B, A, to C, B to A, B to C , C to A and C to B will be shown (if they exist).  This has the incidental use of identifying 'loops' that could indicate feedbacks.  If there is a path from A to B _and_ a path from B to A, the effect of A on B will feedback on A.
 
-The visible sub-map follows changes to the selected factors. Add a factor to the
-selection and its neighbours or upstream/downstream factors are included
-automatically. If you unselect all starting factors, PRSM returns the analysis
-controls to **Show all**. The status bar names the active analysis and its
-selected starting factors.
+The visible sub-map follows changes to the selected factors. Add a factor to the selection and its neighbours or upstream/downstream factors are included
+automatically.
 
 Here is an example.  The first is the original network.
 
@@ -1973,11 +1970,11 @@ and here is the same map after clustering by Style:
 
 Links to and from cluster factors are labelled with the number of links that they aggregate.
 
-Clustering is done according to the values of  the clustering attribute - all factors with the same value for this attribute are joined into the same cluster.  The **Cluster** pull-down menu offers **Style** (i.e. the factors' style as set in the [Factors tab](/doc/help4/doc_build/manual/Styling.md#factors-tab)) **Colour** (i.e. the colour of the factors' backgrounds) and **Community** (see below) as possible attributes with which to cluster.  In addition, bespoke attributes can be used by creating a new column in the Data View and giving each factor a value there (see the section on the [Data View](/doc/help4/doc_build/manual/DataView.md#data-view) for how to create attributes).  These additional attributes are automatically added to the Cluster pull-down menu when they are created.
+Clustering is done according to the values of  the clustering attribute - all factors with the same value for this attribute are joined into the same cluster.  The **Cluster** pull-down menu offers **Style** (i.e. the factors' style as set in the [Factors tab](/doc/help4/doc_build/manual/Styling.md#factors-tab)) **Colour** (i.e. the colour of the factors' backgrounds) and **Community** (see below) as possible attributes with which to cluster.  In addition, bespoke attributes can be used by creating a new column in the Table View and giving each factor a value there (see the section on the [Table View](/doc/help4/doc_build/manual/TableView.md#table-view) for how to create attributes).  These additional attributes are automatically added to the Cluster pull-down menu when they are created.
 
-A cluster factor must include more than one ordinary factor, so if the clustering attribute for a factor is is unique to that factor (no other factor has the same value for the attribute) it will remain outside any cluster.  If the value of the clustering attribute in the Data View is blank for a factor, that factor will also remain unclustered.
+A cluster factor must include more than one ordinary factor, so if the clustering attribute for a factor is is unique to that factor (no other factor has the same value for the attribute) it will remain outside any cluster.  If the value of the clustering attribute in the Table View is blank for a factor, that factor will also remain unclustered.
 
-In addition to these ways of clustering by factor attributes, one can also cluster factors into 'communities'.  Communities are defined by the strength of their links to other factors using the [Louvain cluster detection algorithm](https://arxiv.org/pdf/0803.0476).  The strength of a link is assumed to be 1 unless a numerical attribute called 'weight' has been defined (in the [Data View](/doc/help4/doc_build/manual/DataView.md#data-view)), in which case the strengths are those given by this attribute.
+In addition to these ways of clustering by factor attributes, one can also cluster factors into 'communities'.  Communities are defined by the strength of their links to other factors using the [Louvain cluster detection algorithm](https://arxiv.org/pdf/0803.0476).  The strength of a link is assumed to be 1 unless a numerical attribute called 'weight' has been defined (in the [Table View](/doc/help4/doc_build/manual/TableView.md#table-view)), in which case the strengths are those given by this attribute.
 
 Once the map has been clustered, a cluster factor can be 'unclustered' (its component factors revealed) by right (CTRL) clicking it, and reclustered by right (CTRL) clicking any of the component factors.  To uncluster the map as a whole, select None from the Cluster pull-down menu.
 
@@ -2037,95 +2034,6 @@ background drawings are added in front of existing drawings, retaining their
 relative order. If a source Collection would share a factor with another
 Collection, or the destination map is clustered, resolve that first before
 merging. Use **Undo** to undo a merge.
-
-
-
----
-url: /doc/help4/doc_build/manual/DataView.md
----
-
-> For AI agents: the complete documentation index is available at /doc/help4/doc_build/llms.txt, the full documentation bundle is available at /doc/help4/doc_build/llms-full.txt.
-
-# Data View
-
-:::warning Draft
-This page has not yet been fully revised for PRSM 4 and may describe the legacy app. See the [PRSM 4 overview](/doc/help4/doc_build/manual/Introduction.md) for current guidance.
-:::
-
-As well as the Map View, PRSM also provides an alternative Data View.  This shows the factors and links in tables like a spreadsheet.  You can make changes in the Data View and the changes to factors and links will immediately be passed over to the Map view.  For some tasks, the Data View is more convenient than the Map, especially when one wants to summarise or make changes to lots of factors or links at the same time.
-
-To see a Data View, open a PRSM map, click on the Share button at the top, and click on the Data View button. This will open a new tab in your browser showing the Data View.
-
-![Data View](/images/DataView.png)
-
-## The Data View table
-
-The main part of the Data View when opened shows a table with one row for each of the factors in the map.  On the left are the factors' labels.  To the right, there is  a group of columns that show the format of the factors, a group of columns with various statistics about the factors and a column showing the Notes attached to the factors. At the bottom of the table are summaries (counts of how many factors there are, the average betweenness centrality, and so on).  If there are too many factors to fit in the window, you can scroll the table to the top or bottom.
-
-Only the first column of the Format and Statistics column groups are shown when the Data View is first opened.  To reveal the other columns in each group, click on the ![Expand Button](/doc/help4/doc_build/images/ExpandSymbol.png) to the right of the group heading.  Similarly, the Notes column can be expanded to show more of the Notes.
-
-![Expanded Data View](/images/ExpandedDataView.png)
-
-Use the small triangles in the column headings to sort the table according to the values in that column - one click for ascending  and two for descending.
-
-Most of the cells in the Format section of these tables are editable (columns with headings in **bold** have editable cells; those with headings in grey are not). To edit a cell, click it. Depending on the column, you can then edit the text (e.g. the Label), select from a drop down menu (e.g. Shape) or enter a number (e.g. Font size).
-
-Some columns need further explanation:
-
-- **Select** If  you edit a value in a row that has a check mark (tick) in the Select column, the same edit will be made in all the other rows that are checked.  For example, if you check three rows and change the value of the Shape column in any one of the three selected rows to 'ellipse', the other two rows' shape will also change to 'ellipse'.  This is a convenient way to change multiple factors at once. Clicking the check box in the heading will select all the factors (or unselect them all if they are all selected).
-- **Style** The values in this column are the styles assigned in the Style panel in the Map view.  '--' is shown for factors that use a style that has not been named.
-- **Hidden** A factor with a check (tick) in this column is not displayed in the Map view.  The Links to that factor are also hidden.  For instance, when you use the 'Show only factors upstream' feature in the Network panel in the Map view, this fades the factors that are downstream. However, using this column in the Data view is more flexible: you can hide any factor on the map. Clicking the check box in the heading will Hide all the factors (so that you will see only the faint outlines of factors and links  in the Map view). Unchecking it will 'unhide' all factors.
-- **Relative size** This column can be used to alter the size (width and height) of factors on the map.  Enter a number between 0 and 10 to control the size (e.g. a factor with a relative size of 10 will be shown as much bigger on the map than a factor with relative size 1).
-- **Fill colour** Double clicking on the cell will open a colour editor that you can use to change the background colour of the factor.  The colour editor is the standard one for the browser, and it may have more features than the one used elsewhere in PRSM (e.g. you may be able to specify a colour using its hex code).
-- **Notes** Clicking on a cell in the Notes column will display a dialog in the middle of the window in which you can create or edit a Note. Click anywhere outside the dialog box to save the edit.
-
-Above the table, there are tabs labelled 'Factors' and 'Links'.  Clicking the Links tab displays a similar table but with one row for each Link:
-
-![Data View Links Tab](/images/DataViewLinksTab.png)
-
-## Managing the whole table
-
-At the top right is a row of buttons.  These are:
-
-- **Add attr.** Clicking on this button will add an extra column on the right of the Factor table. This can be used to add any 'attribute' you wish to the factors.  You can edit the heading to give the column an appropriate title, and then enter numbers or text into the cells.  For example, you might use the extra column to record the importance of factors.  Attributes can be used to [cluster](/doc/help4/doc_build/manual/Styling.md#analysis-tab) Factors.
-
-  Right click the column heading to see a menu to delete the column.
-
-![Attribute](/images/Attribute.png)
-
-- **Undo** Restores the previous edit of a cell value.
-- **Redo** Retracts a previous 'undo'.
-- **Share** Allows you to copy the web link you need to open a Map view.
-- **Copy table** Clicking on this button copies the whole table to the clipboard.  You can then paste it into a spreadsheet such as Microsoft Excel for further analysis.
-- **Filter** This enables you to filter rows according to some condition - for example, you might filter out all the rows that have labels that do not have the word 'climate' in them.  Clicking on the button reveals a dialog just above the table:
-
-![Filter](/images/Filter.png)
-
-The first drop down menu includes all the columns (except those that are for colours; you cannot filter by colour).  The second drop down menu has a set of conditions to apply to the values in the filter column.  To the right of this is a text box where you can complete the condition.  For example, to filter out all but those factors that have the word 'climate' in their label, you would use:
-
-`Label contains Climate`
-
-The rightmost ☒ is a button to dismiss the filter (or you can click the filter button again).
-
-- **Help** brings you to this documentation.
-
-## Using the Filter and Select
-
-The Filter and the Select column can be used in combination.  For example, suppose you wanted to display in a larger size all the factors that influenced  2 or more other factors, to emphasise them in the Map view.  This is what you could do:
-
-1. Click on the Filter button. Set up a filter with Out-degree >= 2
-2. Click on the Select all check box at the top of the first column
-3. Click on one of the cells in the Relative Size column.  Edit the value to ‘5’
-4. Look at the Map view. Observe that all the factors with 2 or more links pointing away from them are now larger than the rest.
-
-![OutDegreeFilter](/images/OutDegreeFilter.png)
-
-Another, more complicated example: Show only those factors in the map with a value of betweenness centrality greater than some threshold, together with the links that go between these factors, and hide all other factors and links.
-
-1. In the Data view, sort the factors by Betweenness (click on the sorting triangle in the column header).
-2. Click the checkbox in the Hidden column header.  This hides every factor in the map (if you glance at the map now, you’ll find that it is apparently empty)
-3. Open the Filter (click on the Filter button at the top), and filter using ‘Betweenness’ ‘>=’ ‘70’   (or whatever threshold value you choose).
-4. Uncheck the cells in the Hidden column in each of the rows that are now visible.  This reveals the factors on the Map that have a Betweenness Centrality greater than the threshold, and the Links between them.
 
 
 
@@ -2313,7 +2221,7 @@ The _Factors sheet_ must have a column headed ‘Label’.  This column should c
 - a column headed ‘Style’, with the contents being numbers between 1 and 15, representing the style to be applied to the Factor (the styles are numbered according to the [Factor Styles](/doc/help4/doc_build/manual/Styling.md#factors-tab) tab, from top left to bottom right).
 - two columns headed 'X' and 'Y', holding the numeric coordinates of the Factors in the map.
 
-All other columns are considered to be values of Attributes assigned to Factors and visible in the [Data View](/doc/help4/doc_build/manual/DataView.md#data-view) of the map.
+All other columns are considered to be values of Attributes assigned to Factors and visible in the [Table View](/doc/help4/doc_build/manual/TableView.md#table-view) of the map.
 
 The _Links sheet_ must have a column headed ‘From’ and another headed ‘To’.  The contents of these columns should be text identical to one of the Labels in the Factors sheet.
 It may also, optionally, have:
@@ -2507,7 +2415,7 @@ Click the 'Copy to clipboard' button to copy the web link to the clipboard, and 
 
 There are also three buttons on the right.  If you click  the **Clone map** button, a browser tab will open with the same map but in a new room - any changes made to this new map will _not_ appear in the original room.  You can then send the web address to others, confident that they will not disturb the original map.  If you click the **Read only** button, a copy of the map will be made in a new browser tab, but without any of the buttons that would allow one to modify the map. You can use the web link of this map to distribute the map to people whom you want to look at the map, but not change it. If you check the box, 'Allow users to make an editable copy', the map will include a button that will allow them to make a an additional copy which _is_ editable.  For more detail about these and about linking and merging maps, see the section on [Cloning, Linking and Merging Maps](/doc/help4/doc_build/manual/Cloning.md).
 
-If you click the **Data view** button, a new browser tab will open with a spreadsheet-like view of the factors and links in the map (see the section on the [Data view](/doc/help4/doc_build/manual/DataView.md#data-view)).
+If you click the **Table view** button, a new browser tab will open with a spreadsheet-like view of the factors and links in the map (see the section on the [Table view](/doc/help4/doc_build/manual/TableView.md#table-view)).
 
 ## Avatars and pointers
 
@@ -2843,11 +2751,100 @@ The panel is divided into five sections:
 
 See the [Analysis](/doc/help4/doc_build/manual/Analysing.md#focusing-on-parts-of-the-map) section for more on these.
 
-- **Size Factors to** This is used to change the size of the factors to be proportional to one of a set of metrics: the number of inputs (the 'in-degree'), the number of outputs (the 'out-degree'), the leverage (ratio of outputs to inputs), or the [betweenness centrality](https://en.wikipedia.org/wiki/Betweenness_centrality).  Note that the factors are always drawn large enough to accommodate their labels, and so the size may not be exactly proportional to the metric.  The  values of leverage and betweenness centrality of a factor are shown in the [Data View](/doc/help4/doc_build/manual/DataView.md#data-view).
+- **Size Factors to** This is used to change the size of the factors to be proportional to one of a set of metrics: the number of inputs (the 'in-degree'), the number of outputs (the 'out-degree'), the leverage (ratio of outputs to inputs), or the [betweenness centrality](https://en.wikipedia.org/wiki/Betweenness_centrality).  Note that the factors are always drawn large enough to accommodate their labels, and so the size may not be exactly proportional to the metric.  The  values of leverage and betweenness centrality of a factor are shown in the [Table View](/doc/help4/doc_build/manual/TableView.md#table-view).
 - **Cluster** With large maps, it is sometimes useful to aggregate factors into groups, thus displaying the map at a higher level of abstraction. For example, all the factors relating to the effect of climate change might be replaced on the map by one 'Climate Change Cluster' factor, and similarly, all the factors concerned with transport replaced by one Transport factor. Links that used to go to factors outside the cluster are replaced by links that go to the new Cluster factor (and likewise for links that go from the clustered factors to factors outside the cluster).
 
-Clustering is done according to the values of  the clustering attribute - all factors with the same value for this attribute are joined into the same cluster.  The **Cluster** pull-down menu offers as standard, **Style** (i.e. the factors' style as set in the [Factors tab](#factors-tab)) and **Colour** (i.e. the colour of the factors' backgrounds) as possible attributes with which to cluster.  There is also clustering using the [**Louvain**](https://en.wikipedia.org/wiki/Louvain_method) algorithm which forms non-overlapping clusters of 'communities'. In addition, bespoke attributes can be used by creating a new column in the Data View and giving each factor a value there (see the section on the [Data View](/doc/help4/doc_build/manual/DataView.md#data-view) for how to create attributes).  These additional attributes are automatically added to the Cluster pull-down menu when they are created.
+Clustering is done according to the values of  the clustering attribute - all factors with the same value for this attribute are joined into the same cluster.  The **Cluster** pull-down menu offers as standard, **Style** (i.e. the factors' style as set in the [Factors tab](#factors-tab)) and **Colour** (i.e. the colour of the factors' backgrounds) as possible attributes with which to cluster.  There is also clustering using the [**Louvain**](https://en.wikipedia.org/wiki/Louvain_method) algorithm which forms non-overlapping clusters of 'communities'. In addition, bespoke attributes can be used by creating a new column in the Table View and giving each factor a value there (see the section on the [Table View](/doc/help4/doc_build/manual/TableView.md#table-view) for how to create attributes).  These additional attributes are automatically added to the Cluster pull-down menu when they are created.
 
 Once the map has been clustered, a cluster factor can be 'unclustered' (its component factors revealed) by right (CTRL) clicking it, and reclustered by right (CTRL) clicking any of the component factors.  To uncluster the map as a whole, select None from the Cluster pull-down menu.
+
+
+
+---
+url: /doc/help4/doc_build/manual/TableView.md
+---
+
+> For AI agents: the complete documentation index is available at /doc/help4/doc_build/llms.txt, the full documentation bundle is available at /doc/help4/doc_build/llms-full.txt.
+
+# Table View
+
+:::warning Draft
+This page has not yet been fully revised for PRSM 4 and may describe the legacy app. See the [PRSM 4 overview](/doc/help4/doc_build/manual/Introduction.md) for current guidance.
+:::
+
+As well as the Map View, PRSM also provides an alternative Table View.  This shows the factors and links in tables like a spreadsheet.  You can make changes in the Table View and the changes to factors and links will immediately be passed over to the Map view.  For some tasks, the Table View is more convenient than the Map, especially when one wants to summarise or make changes to lots of factors or links at the same time.
+
+To see a Table View, open a PRSM map, click on the Share button at the top, and click on the Table View button. This will open a new tab in your browser showing the Table View.
+
+![Table View](/images/TableView.png)
+
+## The Table View table
+
+The main part of the Table View when opened shows a table with one row for each of the factors in the map.  On the left are the factors' labels.  To the right, there is  a group of columns that show the format of the factors, a group of columns with various statistics about the factors and a column showing the Notes attached to the factors. At the bottom of the table are summaries (counts of how many factors there are, the average betweenness centrality, and so on).  If there are too many factors to fit in the window, you can scroll the table to the top or bottom.
+
+Only the first column of the Format and Statistics column groups are shown when the Table View is first opened.  To reveal the other columns in each group, click on the ![Expand Button](/doc/help4/doc_build/images/ExpandSymbol.png) to the right of the group heading.  Similarly, the Notes column can be expanded to show more of the Notes.
+
+![Expanded Table View](/images/ExpandedTableView.png)
+
+Use the small triangles in the column headings to sort the table according to the values in that column - one click for ascending  and two for descending.
+
+Most of the cells in the Format section of these tables are editable (columns with headings in **bold** have editable cells; those with headings in grey are not). To edit a cell, click it. Depending on the column, you can then edit the text (e.g. the Label), select from a drop down menu (e.g. Shape) or enter a number (e.g. Font size).
+
+Some columns need further explanation:
+
+- **Select** If  you edit a value in a row that has a check mark (tick) in the Select column, the same edit will be made in all the other rows that are checked.  For example, if you check three rows and change the value of the Shape column in any one of the three selected rows to 'ellipse', the other two rows' shape will also change to 'ellipse'.  This is a convenient way to change multiple factors at once. Clicking the check box in the heading will select all the factors (or unselect them all if they are all selected).
+- **Style** The values in this column are the styles assigned in the Style panel in the Map view.  '--' is shown for factors that use a style that has not been named.
+- **Hidden** A factor with a check (tick) in this column is not displayed in the Map view.  The Links to that factor are also hidden.  For instance, when you use the 'Show only factors upstream' feature in the Network panel in the Map view, this fades the factors that are downstream. However, using this column in the Table view is more flexible: you can hide any factor on the map. Clicking the check box in the heading will Hide all the factors (so that you will see only the faint outlines of factors and links  in the Map view). Unchecking it will 'unhide' all factors.
+- **Relative size** This column can be used to alter the size (width and height) of factors on the map.  Enter a number between 0 and 10 to control the size (e.g. a factor with a relative size of 10 will be shown as much bigger on the map than a factor with relative size 1).
+- **Fill colour** Double clicking on the cell will open a colour editor that you can use to change the background colour of the factor.  The colour editor is the standard one for the browser, and it may have more features than the one used elsewhere in PRSM (e.g. you may be able to specify a colour using its hex code).
+- **Notes** Clicking on a cell in the Notes column will display a dialog in the middle of the window in which you can create or edit a Note. Click anywhere outside the dialog box to save the edit.
+
+Above the table, there are tabs labelled 'Factors' and 'Links'.  Clicking the Links tab displays a similar table but with one row for each Link:
+
+![Table View Links Tab](/images/TableViewLinksTab.png)
+
+## Managing the whole table
+
+At the top right is a row of buttons.  These are:
+
+- **Add attr.** Clicking on this button will add an extra column on the right of the Factor table. This can be used to add any 'attribute' you wish to the factors.  You can edit the heading to give the column an appropriate title, and then enter numbers or text into the cells.  For example, you might use the extra column to record the importance of factors.  Attributes can be used to [cluster](/doc/help4/doc_build/manual/Styling.md#analysis-tab) Factors.
+
+  Right click the column heading to see a menu to delete the column.
+
+![Attribute](/images/Attribute.png)
+
+- **Undo** Restores the previous edit of a cell value.
+- **Redo** Retracts a previous 'undo'.
+- **Share** Allows you to copy the web link you need to open a Map view.
+- **Copy table** Clicking on this button copies the whole table to the clipboard.  You can then paste it into a spreadsheet such as Microsoft Excel for further analysis.
+- **Filter** This enables you to filter rows according to some condition - for example, you might filter out all the rows that have labels that do not have the word 'climate' in them.  Clicking on the button reveals a dialog just above the table:
+
+![Filter](/images/Filter.png)
+
+The first drop down menu includes all the columns (except those that are for colours; you cannot filter by colour).  The second drop down menu has a set of conditions to apply to the values in the filter column.  To the right of this is a text box where you can complete the condition.  For example, to filter out all but those factors that have the word 'climate' in their label, you would use:
+
+`Label contains Climate`
+
+The rightmost ☒ is a button to dismiss the filter (or you can click the filter button again).
+
+- **Help** brings you to this documentation.
+
+## Using the Filter and Select
+
+The Filter and the Select column can be used in combination.  For example, suppose you wanted to display in a larger size all the factors that influenced  2 or more other factors, to emphasise them in the Map view.  This is what you could do:
+
+1. Click on the Filter button. Set up a filter with Out-degree >= 2
+2. Click on the Select all check box at the top of the first column
+3. Click on one of the cells in the Relative Size column.  Edit the value to ‘5’
+4. Look at the Map view. Observe that all the factors with 2 or more links pointing away from them are now larger than the rest.
+
+![OutDegreeFilter](/images/OutDegreeFilter.png)
+
+Another, more complicated example: Show only those factors in the map with a value of betweenness centrality greater than some threshold, together with the links that go between these factors, and hide all other factors and links.
+
+1. In the Table view, sort the factors by Betweenness (click on the sorting triangle in the column header).
+2. Click the checkbox in the Hidden column header.  This hides every factor in the map (if you glance at the map now, you’ll find that it is apparently empty)
+3. Open the Filter (click on the Filter button at the top), and filter using ‘Betweenness’ ‘>=’ ‘70’   (or whatever threshold value you choose).
+4. Uncheck the cells in the Hidden column in each of the rows that are now visible.  This reveals the factors on the Map that have a Betweenness Centrality greater than the threshold, and the Links between them.
 
 
