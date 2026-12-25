@@ -2,10 +2,6 @@
 
 # Additional help for use by the AI Assistant
 
-:::warning Draft
-This page has not yet been fully revised for PRSM 4 and may describe the legacy app. See the [PRSM 4 overview](/doc/help4/doc_build/manual/Introduction.md) for current guidance.
-:::
-
 ## Creating factors
 
 To create a factor, click on the 'Add factor' button at the top of the window. Then click somewhere on the blank area below (the 'network pane') to create a node for the network. A small dialog box will open for you to type in a label for the factor.

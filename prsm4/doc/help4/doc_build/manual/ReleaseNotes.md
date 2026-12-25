@@ -2,30 +2,148 @@
 
 # Release Notes
 
-:::warning Draft
-This page has not yet been fully revised for PRSM 4 and may describe the legacy app. See the [PRSM 4 overview](/doc/help4/doc_build/manual/Introduction.md) for current guidance.
-:::
+## Version 3.3, September 2026
+
+PRSM now has a built-in 'chatbot' , the AI Help Assistant, that can help you with questions and
+tasks related to using the software. The Assistant knows about how to use PRSM and a little about
+Participatory System Mapping and how to do it. You can ask it questions in natural language, and
+it will respond with helpful information. The Assistant is available by clicking on a button at
+the bottom left of the map:
+
+![AI Help Assistant button](/doc/help4/doc_build/images/AIAssistantBtn.png)
+
+The retention policy announced in the previous version has now been implemented.
+
+## Version 3.2, May 2026
+
+Maps created in PRSM are stored in encrypted form on our servers and can be accessed from any web
+browser using the room ID. As the number of stored maps has grown (now over 18,000), storage costs
+have increased. To manage this, we are introducing a new retention policy:
+
+- Inactive maps: Any map that has not been accessed for 6 months will be deleted.
+
+  To keep a map, simply look at it before the end of July 2026. Viewing it is sufficient; no
+  edits are required.
+
+- Exceptions:
+
+  Maps marked “Read Only” will never be deleted, so they remain available for archival use.
+
+  Maps with only one factor or no factors (typically trial maps) will be deleted after 1 month
+  of inactivity.
+
+You can also save a copy of any map to your computer as a
+`.prsm`
+file, which can be reopened in PRSM at any time (see [Opening and Saving Maps](/doc/help4/doc_build/manual/Files.md#returning-to-previous-maps)). Contact us at
+[[prsm@prsm.uk](mailto:prsm@prsm.uk)](mailto:prsm@prsm.uk)
+with any concerns.
+
+New: Project map collections. If you have a number of related maps, you can now group them
+together into a project collection. This allows you to manage and share the maps as a single unit.
+You can create a project collection from the top bar. See [the Projects menu](/doc/help4/doc_build/manual/Files.md#returning-to-previous-maps)
+for further details.
+
+## Version 3.1, March 2026
+
+New: You've always been able to drag Factors to rearrange your map. However, links between Factors
+used to run directly from one to another.
+
+This meant that if two Factors were in opposite corners, the link between them would cut straight
+through the middle of the map. That could make the map look cluttered and the links difficult to
+follow.
+
+In this new version, you can drag links to make them bend. For example, you can pull the middle of
+a link so it curves around the edge of the map instead of crossing the centre.
+
+This helps keep the map clearer and easier to read, and can also improve how it looks.
+
+If you are running PRSM [locally on an intranet](/doc/help4/doc_build/manual/Advanced/RunningLocally.md) locally on an intranet,
+there is an updated container with the latest version of PRSM that you should use.
+
+## Version 3.0, February 2026
+
+New: You can now ask an AI to generate a first-draft description of the map, which is displayed in
+the Map Description panel. To open the panel, click on the small grey button on the left edge of
+the map area and click on the 'Sparkle'
+
+![Sparkle Icon](/doc/help4/doc_build/images/SparkleIcon-white.png)
+
+icon. The AI will analyze the factors and links in the map and generate a summary of its contents.
+This can be useful for getting an overview of a complex map or for sharing a summary with others
+who may not have time to explore the map in detail.
+
+Similarly, you can ask the AI to generate first-draft descriptions of individual factors and
+links. To do this, click on a factor or link to open its pop-up dialog and click on the 'Sparkle'
+
+![Sparkle Icon](/doc/help4/doc_build/images/SparkleIcon.png)
+
+icon there. The AI will analyze the factor and its links and generate a description of it.
+
+The AI-generated descriptions are just a starting point. You can edit and refine them as needed.
+The quality of the descriptions will depend on the complexity of the map and the information it
+contains and are designed to support reflection and refinement — not replace expert judgement. See
+the [AI Assistance](/doc/help4/doc_build/manual/AIAssistance.md)
+section of the manual for further details and tips on how to get the best out of this feature.
+
+As always, feedback on this or on any other feature of PRSM is always welcome, so please get in
+touch if you have any comments or suggestions:
+[[prsm@prsm.uk](mailto:prsm@prsm.uk)](mailto:prsm@prsm.uk).
+
+## Version 2.7, January 2026
+
+New: PRSM now has an Application Programming Interface (API) that allows developers to interact
+with maps programmatically. See the [API Documentation](/doc/help4/doc_build/manual/Advanced/API.md)
+.This interface enables integration with other software systems. For example, there could be a
+program that automatically updates maps based on data from external sources.
+
+And many minor user interface improvements and performance enhancements.
 
 ## Version 2.6, September 2025
 
-- New: Louvain clustering of factors. This is a method of detecting communities or clusters of related factors within a map. See Louvain Clustering for further details.
-- Command/Control key combinations can be used instead of the Save (^S), Open (^O) and Undo (^Z) buttons.
-- And formatting changes and bug fixes.
+New: Louvain clustering of factors. This is a method of detecting communities or clusters of
+related factors within a map. See [Louvain Clustering](/doc/help4/doc_build/manual/Analysing.md#clustering-factors-to-reduce-complexity)
+for further details.
+
+Command/Control key combinations can be used instead of the Save (^S), Open (^O) and Undo (^Z)
+buttons.
+
+And formatting changes and bug fixes.
 
 ## Version 2.5, April 2025
 
-- New: importing and exporting GEXF and GraphML files. These are standard formats for representing graphs and networks. You can now import and export PRSM maps in these formats, making it easier to share your maps with other applications and tools. See Opening and Saving maps.
-- The Force Atlas 2 layout engine has been tuned to give a more useful layout of complex maps.
-- The Settings Factor Styles panel has the number of available styles doubled from 6 to 12.
+New: importing and exporting GEXF and GraphML files. These are standard formats for representing
+graphs and networks. You can now import and export PRSM maps in these formats, making it easier to
+share your maps with other applications and tools. See [Opening and Saving maps](/doc/help4/doc_build/manual/Files.md).
+
+The Force Atlas 2 layout engine has been tuned to give a more useful layout of complex maps.
+
+The Settings Factor Styles panel has the number of available styles doubled from 6 to 12.
 
 ## Version 2.4, December 2024
 
-- This version introduces a new type of factor: 'Portals'. A portal factor is a special type of factor that links to another map. When you click on a portal factor, the map it links to will open in a new browser tab. This useful when, for example, you have several related maps and want to move easily between them. It is also useful if you have a high level or abstract map. Portal factors on this map can link to more detailed maps that expand on the factors in the high level one. \* See Linking one map to another for further details.
-  When opening a map from a file, you can now choose whether the map should replace the existing map, or be merged with it. See Merging Maps.
-- The colour picker, used to choose the colour of factors, links, background shapes and the map background, has been enhanced to control the transparency of the colour. One use of this is that if you make the map background transparent and then obtain a high definition image of the map, that image will also have a transparent background, which can be helpful when incorporating the image into a web page.
-- When creating a 'read-only' copy of a map, you can choose whether to include a 'Copy map' button in the top bar. If you do, viewers cannot change the read only map, but they can create a fully editable copy of the map in a new room, displayed in a new browser tab.
-- The User Manual has been reformatted and extended and you can now search it.
-- And bug fixes and security updates.
+This version introduces a new type of factor: 'Portals'. A portal factor is a special type of
+factor that links to another map. When you click on a portal factor, the map it links to will open
+in a new browser tab. This useful when, for example, you have several related maps and want to
+move easily between them. It is also useful if you have a high level or abstract map. Portal
+factors on this map can link to more detailed maps that expand on the factors in the high level
+one.
+
+When opening a map from a file, you can now choose whether the map should replace the existing
+map, or be merged with it. See [Merging Maps](/doc/help4/doc_build/manual/Sharing.md#merging-maps).
+
+The colour picker, used to choose the colour of factors, links, background shapes and the map
+background, has been enhanced to control the transparency of the colour. One use of this is that
+if you make the map background transparent and then obtain a high definition image of the map,
+that image will also have a transparent background, which can be helpful when incorporating the
+image into a web page.
+
+When creating a 'read-only' copy of a map, you can choose whether to include a 'Copy map' button
+in the top bar. If you do, viewers cannot change the read only map, but they can create a fully
+editable copy of the map in a new room, displayed in a new browser tab.
+
+The User Manual has ben reformatted and extended and you can now search it.
+
+And bug fixes and security updates.
 
 ## Version 2.3
 
