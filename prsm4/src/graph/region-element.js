@@ -80,7 +80,7 @@ export function regionStyle(rec, drawing = false) {
       ...style,
       label: rec.label ?? '',
       'font-family': 'Oxygen, sans-serif',
-      'font-size': 14,
+      'font-size': 32,
       'text-halign': 'center',
       'text-valign': 'top',
       'text-margin-y': -4 - (rec.strokeWidth ?? 1) / 2,

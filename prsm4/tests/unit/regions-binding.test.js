@@ -30,6 +30,23 @@ test('region descriptions follow collaborator edits and undo', () => {
   peer.doc.destroy()
 })
 
+test('region descriptions keep their larger font when drawing mode changes', () => {
+  const store = new MapStore()
+  const cy = cytoscape({ headless: true, styleEnabled: true })
+  const unbindGraph = bindGraph(cy, store)
+  const binding = bindRegions(cy, store, assert.fail)
+  const id = store.addRegion({ kind: 'rect', x: 0, y: 0, width: 40, height: 30, label: 'Region' })
+  for (const active of [false, true, false]) {
+    binding.setDrawingMode(active)
+    assert.equal(cy.getElementById(id).style('font-size'), '32px')
+    assert.equal(cy.getElementById(id).style('label'), 'Region')
+  }
+  binding.destroy()
+  unbindGraph()
+  cy.destroy()
+  store.doc.destroy()
+})
+
 test('Collection parent deletion preserves factors and links, including undo and redo', () => {
   const store = new MapStore()
   const cy = cytoscape({ headless: true, styleEnabled: true })

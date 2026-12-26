@@ -24,6 +24,7 @@ export class Legend {
   constructor({ store, palette }) {
     this.store = store
     this.palette = palette
+    this.drawingMode = false
     this.graphs = []
     this.box = document.createElement('section')
     this.box.className = 'legend'
@@ -73,6 +74,17 @@ export class Legend {
   }
 
   /**
+   * Temporarily hide the legend while editing the drawing layer.
+   * @param {boolean} active Whether drawing mode is active.
+   * @returns {void}
+   */
+  setDrawingMode(active) {
+    this.drawingMode = active
+    this.box.hidden =
+      active || !this.store.meta.get('settings')?.legend || !this.namedStyles().length
+  }
+
+  /**
    * Rebuild the legend previews from the current shared styles.
    * @returns {void}
    */
@@ -85,7 +97,7 @@ export class Legend {
     }
     const show = Boolean(this.store.meta.get('settings')?.legend)
     elem('showLegendSwitch').checked = show
-    this.box.hidden = !show
+    this.box.hidden = !show || this.drawingMode
     if (!this.box.isConnected) elem('main').append(this.box)
     for (const graph of this.graphs) graph.destroy()
     this.graphs = []

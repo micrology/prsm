@@ -1414,7 +1414,11 @@ select option {
   display: inline;
   position: relative;
   padding: 8px;
-  z-index: 30;
+  z-index: 230;
+}
+
+.hoverme:hover {
+  z-index: 231;
 }
 
 .hoverme:hover::after {
@@ -1427,40 +1431,20 @@ select option {
   color: var(--background-opaque-color);
   position: absolute;
   text-align: center;
-  font-size: 12px;
-  white-space: pre;
-  display: inline-block;
-  animation: showf 100ms linear;
-}
-
-@keyframes showf {
-  0% {
-    transform: scale(0.5);
-    opacity: 0.5;
-  }
-  100% {
-    transform: scale(1);
-  }
-}
-
-.hoverme + .hoverme:hover::after {
-  content: attr(data-tooltip);
-  max-height: 24px;
-  width: max-content;
-  padding: 8px;
-  border-radius: 4px;
-  background: var(--primary-color);
-  color: var(--background-opaque-color);
-  position: absolute;
-  text-align: center;
   left: 50%;
-  top: 50px;
+  top: 54px;
   font-size: 12px;
   white-space: pre;
   display: inline-block;
   margin: 0 auto;
   transform: translateX(-50%);
   animation: show 100ms linear;
+}
+
+.hoverme:first-child:hover::after {
+  left: 0;
+  transform: none;
+  animation: none;
 }
 
 @keyframes show {
@@ -1493,8 +1477,8 @@ input#splashNameBox::placeholder {
 .tutorial-note {
   font-size: smaller;
 }
-.tutorial-note a{
-  color: var(--background-opaque-color );
+.tutorial-note a {
+  color: var(--background-opaque-color);
 }
 .shared-cursor {
   position: absolute;

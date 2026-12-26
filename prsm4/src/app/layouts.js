@@ -86,8 +86,10 @@ function fanLevels(cy, direction) {
  * @returns {Object<string,{x:number,y:number}>} new positions
  */
 function fanLayout(cy) {
-  const selected = cy.nodes(':selected').not('.region')
-  if (selected.empty()) throw new Error('At least one Factor needs to be selected')
+  const selected = visibleFactors(cy).filter(':selected')
+  if (selected.empty()) {
+    throw new Error('A factor must be selected before applying the Fan layout')
+  }
   const direction =
     selected.outgoers('node').length > selected.incomers('node').length ? 'to' : 'from'
   const levels = fanLevels(cy, direction)

@@ -67,12 +67,13 @@ export class DrawingMode {
    * Connect the drawing layer to the map and its controls.
    * @param {object} app Application dependencies.
    */
-  constructor({ cy, store, editor, binding, readOnly }) {
+  constructor({ cy, store, editor, binding, readOnly, onActiveChange = () => {} }) {
     this.cy = cy
     this.store = store
     this.editor = editor
     this.binding = binding
     this.readOnly = readOnly
+    this.onActiveChange = onActiveChange
     this.active = false
     this.tool = ''
     this.options = { ...INITIAL_OPTIONS }
@@ -192,6 +193,7 @@ export class DrawingMode {
     }
     if (this.active === value) return
     this.active = value
+    this.onActiveChange(value)
     elem('drawing-order-menu').hidden = true
     if (!value) {
       this.move.cancel()

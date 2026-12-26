@@ -5,6 +5,32 @@
   padding: 4px 8px;
   background: #f4f4f4;
 }
+.table-bar {
+  align-items: center;
+}
+.table-control {
+  position: relative;
+}
+.table-tooltip {
+  position: absolute;
+  z-index: 10;
+  top: 100%;
+  left: 0;
+  width: max-content;
+  max-width: min(220px, 70vw);
+  padding: 5px 8px;
+  border-radius: 4px;
+  background: #333;
+  color: white;
+  visibility: hidden;
+}
+.table-control:hover:not(.tip-dismissed) .table-tooltip,
+.table-control:focus-within:not(.tip-dismissed) .table-tooltip {
+  visibility: visible;
+}
+.table-copy-feedback {
+  margin-inline-start: 4px;
+}
 .table-bar .tab.on {
   background: var(--selection-color);
 }

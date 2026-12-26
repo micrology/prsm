@@ -147,6 +147,7 @@ class App {
       editor: this.editor,
       binding: this.regionBinding,
       readOnly: () => !this.ready || Boolean(this.store.meta.get('viewOnly')),
+      onActiveChange: (active) => this.legend.setDrawingMode(active),
     })
     this.analysis = new Analysis({ store: this.store, cy: this.cy })
     this.legend = new Legend({ store: this.store, palette: this.palette })

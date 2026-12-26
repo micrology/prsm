@@ -5,12 +5,13 @@ import { alertHtmlMsg, alertMsg, bindAlertDismissal, statusMsg } from '../../src
 import { DrawingMode } from '../../src/app/drawing-mode.js'
 import { Analysis } from '../../src/app/analysis.js'
 import { Collaboration } from '../../src/app/collab.js'
+import { NetworkSettings } from '../../src/app/netsettings.js'
 import { MapStore } from '../../src/graph/store.js'
 
 /**
  * Install minimal DOM globals for status and alert helpers.
  * @param {object} t node:test context for cleanup
- * @returns {{errMsg: object, statusBar: object}} Elements under test.
+ * @returns {{errMsg: object, statusBar: object, layoutSelect: object}} Elements under test.
  */
 function installDom(t) {
   const originals = new Map(
@@ -30,14 +31,15 @@ function installDom(t) {
     innerHTML: '',
   }
   const statusBar = { textContent: '' }
-  let clickListener
+  const layoutSelect = { value: 'fan', tagName: 'SELECT' }
+  const listeners = new Map()
   Object.defineProperty(globalThis, 'document', {
     configurable: true,
     value: {
       body: {},
-      getElementById: (id) => ({ errMsg, statusBar })[id],
+      getElementById: (id) => ({ errMsg, statusBar, layoutSelect })[id],
       addEventListener: (name, callback) => {
-        if (name === 'click') clickListener = callback
+        listeners.set(name, callback)
       },
     },
   })
@@ -54,8 +56,33 @@ function installDom(t) {
       }),
     },
   })
-  return { errMsg, statusBar, click: () => clickListener?.() }
+  return {
+    errMsg,
+    statusBar,
+    layoutSelect,
+    pointerdown: () => listeners.get('pointerdown')?.(),
+    click: (detail = 0, target) => listeners.get('click')?.({ detail, target }),
+  }
 }
+
+test('Fan layout reports an error without a selected visible factor', async (t) => {
+  const { errMsg, statusBar, layoutSelect, pointerdown, click } = installDom(t)
+  bindAlertDismissal()
+  const cy = cytoscape({ headless: true, elements: [{ data: { id: 'a' } }] })
+  let moved = false
+  const settings = { cy, store: { moveNodes: () => (moved = true) } }
+  pointerdown()
+  await NetworkSettings.prototype.runLayout.call(settings, 'fan')
+  click(1)
+  click(0, layoutSelect)
+  assert.equal(errMsg.textContent, 'A factor must be selected before applying the Fan layout')
+  assert.equal(statusBar.textContent, '')
+  assert.equal(layoutSelect.value, 'off')
+  assert.equal(moved, false)
+  pointerdown()
+  assert.equal(errMsg.textContent, '')
+  cy.destroy()
+})
 
 test('alertMsg and statusMsg render collaborator text without HTML injection', (t) => {
   const { errMsg, statusBar } = installDom(t)
@@ -75,14 +102,17 @@ test('alertHtmlMsg strips markup instead of injecting HTML', (t) => {
 })
 
 test('clicking dismisses an existing warning or error but not informational alerts', (t) => {
-  const { errMsg, click } = installDom(t)
+  const { errMsg, click, pointerdown } = installDom(t)
   bindAlertDismissal()
   alertMsg('A warning', 'warn')
-  click()
+  pointerdown()
   assert.equal(errMsg.textContent, '')
   assert.equal(errMsg.style.opacity, 0)
-  alertMsg('Information', 'info')
+  alertMsg('An error', 'error')
   click()
+  assert.equal(errMsg.textContent, '')
+  alertMsg('Information', 'info')
+  pointerdown()
   assert.equal(errMsg.textContent, 'Information')
 })
 

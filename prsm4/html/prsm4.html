@@ -382,6 +382,18 @@
 					</p>
 					<p class='tutorial-note'> <a href='https://www.prsm.uk/privacy-notice.html' target='_blank'>Privacy notice</a></p>" data-step="0"
         data-position="splash"></div>
+      <dialog id="rename-dialog" class="factor-placement-editor rename-dialog" aria-labelledby="rename-title">
+        <form method="dialog">
+          <div class="factor-placement-header">
+            <h1 id="rename-title">Enter your new name</h1>
+            <button type="button" class="factor-placement-cancel" id="rename-close" aria-label="Close">&times;</button>
+          </div>
+          <div class="factor-placement-body">
+            <input id="rename-input" class="cy-label-editor" type="text" aria-label="Your name" autofocus />
+            <button type="submit" class="factor-placement-save" value="save">save</button>
+          </div>
+        </form>
+      </dialog>
       <div id="drawing-toolbox" class="drawing-toolbox" hidden>
         <button type="button" id="drawing-handle" class="drawing-handle"
           aria-label="Move drawing toolbox. Drag, use arrow keys, or click and then click a destination."

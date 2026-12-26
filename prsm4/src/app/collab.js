@@ -67,6 +67,23 @@ export class Collaboration {
     this.known = new Map()
     this.placePending = false
     this.following = false
+    this.renameDialog = elem('rename-dialog')
+    this.renameInput = elem('rename-input')
+    elem('rename-close').addEventListener('click', () => this.renameDialog.close())
+    this.renameDialog.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') event.stopPropagation()
+    })
+    this.renameDialog.addEventListener('close', () => {
+      if (this.renameDialog.returnValue === 'save') {
+        const restoreFocus = document.activeElement === this.nameInvoker
+        this.setName(this.renameInput.value)
+        if (restoreFocus) elem('avatars').querySelector('.round')?.focus({ preventScroll: true })
+      }
+      this.renameDialog.returnValue = ''
+    })
+    window.addEventListener('resize', () => {
+      if (this.renameDialog.open) this.positionRenameDialog()
+    })
     this.awareness.on('change', (change) => this.onAwareness(change))
     cy.on('viewport resize', () => this.schedulePlace())
     cy.on(
@@ -199,8 +216,13 @@ export class Collaboration {
     wrapper.className = 'hoverme'
     wrapper.classList.toggle('followme', this.followed === user.id)
     wrapper.dataset.tooltip = user.name
-    const circle = document.createElement('div')
+    const circle = document.createElement('button')
+    circle.type = 'button'
     circle.className = 'round'
+    circle.setAttribute(
+      'aria-label',
+      mine ? `Change your name, ${user.name}` : `Follow ${user.name}`
+    )
     circle.classList.toggle('asleep', Boolean(user.asleep))
     circle.textContent = initials(user.name)
     colourFor(circle, user)
@@ -223,10 +245,24 @@ export class Collaboration {
    * @returns {void}
    */
   rename() {
-    const name = prompt('Enter your new name', this.user.name)
     clearStatusBar()
-    if (name === null) return
-    this.setName(name)
+    if (this.renameDialog.open) return
+    this.nameInvoker = document.activeElement
+    this.renameInput.value = this.user.name
+    this.renameDialog.returnValue = ''
+    this.positionRenameDialog()
+    this.renameDialog.showModal()
+    this.renameInput.select()
+  }
+
+  /**
+   * Centre the rename dialog over the current map pane.
+   * @returns {void}
+   */
+  positionRenameDialog() {
+    const rect = this.container.getBoundingClientRect()
+    this.renameDialog.style.setProperty('--rename-x', `${rect.left + rect.width / 2}px`)
+    this.renameDialog.style.setProperty('--rename-y', `${rect.top + rect.height / 2}px`)
   }
 
   /**

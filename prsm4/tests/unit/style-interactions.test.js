@@ -165,6 +165,47 @@ test('legend detaches and hides its switch when the map has no named styles', ()
   }
 })
 
+test('drawing mode hides the legend without changing its shared visibility setting', () => {
+  const store = new MapStore()
+  store.setStyle('group0', { kind: 'node', name: 'Named', css: {} })
+  store.setSetting('legend', true)
+  const legend = {
+    store,
+    drawingMode: false,
+    graphs: [],
+    box: { hidden: false, isConnected: true },
+    body: { replaceChildren() {}, append() {} },
+    palette: {
+      miniGraph: () => ({
+        style() {},
+        nodes: () => ({ numericStyle: () => 1, data() {}, style() {} }),
+        destroy() {},
+      }),
+      redraw() {},
+    },
+    namedStyles: Legend.prototype.namedStyles,
+  }
+  const originalDocument = globalThis.document
+  globalThis.document = { getElementById: () => ({}), createElement: () => ({}) }
+  try {
+    Legend.prototype.setDrawingMode.call(legend, true)
+    assert.equal(legend.box.hidden, true)
+    assert.equal(store.meta.get('settings').legend, true)
+    Legend.prototype.render.call(legend)
+    assert.equal(legend.box.hidden, true)
+    Legend.prototype.setDrawingMode.call(legend, false)
+    assert.equal(legend.box.hidden, false)
+    store.setSetting('legend', false)
+    Legend.prototype.setDrawingMode.call(legend, true)
+    Legend.prototype.setDrawingMode.call(legend, false)
+    assert.equal(legend.box.hidden, true)
+  } finally {
+    if (originalDocument === undefined) delete globalThis.document
+    else globalThis.document = originalDocument
+    store.doc.destroy()
+  }
+})
+
 test('palette applies factor and link styles, clears overrides and can be undone', () => {
   const store = new MapStore()
   store.setStyle('group0', { kind: 'node', css: { shape: 'hexagon' } })

@@ -414,11 +414,20 @@ export function dismissAlertOnClick() {
 }
 
 /**
- * Dismiss an existing warning or error before handling the next click.
+ * Dismiss warnings on pointer press or keyboard activation, before their action runs.
  * @returns {void}
  */
 export function bindAlertDismissal() {
-  document.addEventListener('click', dismissAlertOnClick, true)
+  document.addEventListener('pointerdown', dismissAlertOnClick, true)
+  document.addEventListener(
+    'click',
+    (event) => {
+      if (event.detail === 0 && !['SELECT', 'OPTION'].includes(event.target?.tagName)) {
+        dismissAlertOnClick()
+      }
+    },
+    true
+  )
 }
 
 /**

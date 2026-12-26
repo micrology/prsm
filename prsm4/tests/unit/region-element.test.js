@@ -31,7 +31,7 @@ test('region descriptions appear as labels in the default font', () => {
     const style = regionStyle({ kind, label: 'Description' })
     assert.equal(style.label, 'Description')
     assert.equal(style['font-family'], 'Oxygen, sans-serif')
-    assert.equal(style['font-size'], 14)
+    assert.equal(style['font-size'], 32)
     assert.equal(style['text-halign'], 'center')
     assert.equal(style['text-valign'], 'top')
     assert.ok(style['text-margin-y'] < 0)

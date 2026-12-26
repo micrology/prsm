@@ -40,6 +40,8 @@ const GROUP_TITLES = {
   links: { main: '', format: 'Style', attributes: 'Attributes', notes: 'LinkNotes' },
 }
 
+let tooltipSequence = 0
+
 /**
  * Flatten and truncate text for a table preview.
  * @param {string} text
@@ -103,6 +105,7 @@ export class TableView {
   destroy() {
     this.store.doc.off('afterTransaction', this.onDocTransaction)
     if (this._refreshTimer) clearTimeout(this._refreshTimer)
+    clearTimeout(this.copyFeedbackTimer)
     this._refreshTimer = null
     this.pending = false
   }
@@ -171,26 +174,74 @@ export class TableView {
      * @returns {HTMLElement} Button element.
      */
     const button = (text, fn) => {
-      const b = el('button', { textContent: text })
+      const b = el('button', { textContent: text, type: 'button' })
       b.addEventListener('click', fn)
       return b
     }
     this.addColumnButton = button('Add column', () => this.store.addAttribute())
     this.undoButton = button('Undo', () => this.store.undo())
     this.redoButton = button('Redo', () => this.store.redo())
+    this.copyFeedback = el('span', { className: 'table-copy-feedback', role: 'status' })
+    const controls = [
+      [this.tabs[0], 'Show the factors table'],
+      [this.tabs[1], 'Show the links table'],
+      [button('Filter', () => this.toggleFilter()), 'Show or hide the row filter'],
+      [
+        button('Copy', () =>
+          this.copy()
+            .then(() => this.showCopyFeedback('Copied.'))
+            .catch((error) => {
+              this.showCopyFeedback('Copy failed.')
+              this.onError(error)
+            })
+        ),
+        'Copy the displayed or selected rows',
+      ],
+      [this.addColumnButton, 'Add an attribute column'],
+      [this.undoButton, 'Undo the last change'],
+      [this.redoButton, 'Redo the last undone change'],
+    ]
     const bar = el(
       'div',
       { className: 'table-bar' },
-      ...this.tabs,
-      button('Filter', () => this.toggleFilter()),
-      button('Copy', () => this.copy().catch(this.onError)),
-      this.addColumnButton,
-      this.undoButton,
-      this.redoButton
+      ...controls.map(([control, tip]) => this.withTooltip(control, tip)),
+      this.copyFeedback
     )
     this.filterBar = el('div', { className: 'table-filter', hidden: true })
     this.scroller = el('div', { className: 'table-scroll' })
     this.container.replaceChildren(bar, this.filterBar, this.scroller)
+  }
+
+  /**
+   * Add a tooltip accessible to pointer and keyboard users.
+   * @param {HTMLElement} control Toolbar button.
+   * @param {string} text Tooltip text.
+   * @returns {HTMLElement} Wrapped button.
+   */
+  withTooltip(control, text) {
+    const id = `table-tooltip-${++tooltipSequence}`
+    control.setAttribute('aria-describedby', id)
+    const tip = el('span', { id, className: 'table-tooltip', role: 'tooltip', textContent: text })
+    const wrapper = el('span', { className: 'table-control' }, control, tip)
+    wrapper.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') wrapper.classList.add('tip-dismissed')
+    })
+    wrapper.addEventListener('pointerenter', () => wrapper.classList.remove('tip-dismissed'))
+    wrapper.addEventListener('focusin', () => wrapper.classList.remove('tip-dismissed'))
+    return wrapper
+  }
+
+  /**
+   * Briefly report the outcome of copying without disabling the button.
+   * @param {string} message Copy outcome.
+   * @returns {void}
+   */
+  showCopyFeedback(message) {
+    clearTimeout(this.copyFeedbackTimer)
+    const repeated = this.lastCopyMessage === message
+    this.lastCopyMessage = repeated ? '' : message
+    this.copyFeedback.textContent = repeated ? `${message}\u00a0` : message
+    this.copyFeedbackTimer = setTimeout(() => (this.copyFeedback.textContent = ''), 2000)
   }
 
   /**

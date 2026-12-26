@@ -128,7 +128,7 @@ export class NetworkSettings {
       statusMsg(`${LAYOUTS[name]} layout applied`)
     } catch (e) {
       statusMsg('')
-      alertMsg(`${LAYOUTS[name]} layout: ${e.message}`, 'error')
+      alertMsg(name === 'fan' ? e.message : `${LAYOUTS[name]} layout: ${e.message}`, 'error')
     }
   }
 }

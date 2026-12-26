@@ -198,3 +198,9 @@ if (params.has('element-editor-tests')) {
     runElementEditorTests(view.a)
   )
 }
+
+if (params.has('table-tests')) {
+  window.tableTests = import('./tableview.test.js').then(({ runTableTests }) =>
+    runTableTests(tableView)
+  )
+}
