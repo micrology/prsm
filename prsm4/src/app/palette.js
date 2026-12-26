@@ -174,7 +174,7 @@ export class Palette {
     this.menuStyle = styleId
     const nodes = this.styleNodes()
     const show = nodes.nonempty() && nodes.every((node) => node.data('hidden'))
-    this.hideButton.textContent = show ? 'Show factors' : 'Hide factors'
+    this.hideButton.textContent = show ? 'Unfade factors' : 'Fade factors'
     this.hideButton.dataset.show = String(show)
     this.hideButton.disabled = Boolean(this.store.meta.get('viewOnly'))
     if (this.menu.matches(':popover-open')) this.menu.hidePopover()
