@@ -28,7 +28,7 @@ Some columns need further explanation:
 
 * **Select** If  you edit a value in a row that has a check mark (tick) in the first column, the same edit will be made in all the other rows that are checked.  For example, if you check three rows and change the value of the Shape column in any one of the three selected rows to 'ellipse', the other two rows' shape will also change to 'ellipse'.  This is a convenient way to change multiple factors at once. Clicking the check box in the heading of the first column selects only the visible rows (or unselects them if they are all selected).
 * **Style** The values in this column are the styles assigned in the Style panel in the Map view.  '--' is shown for factors that use a style that has not been named.
-* **Hidden** A factor with a check mark (tick) in this column is displayed faded in the Map view.  The Links to that factor are also faded.  For instance, when you use the 'Show only factors upstream' feature in the Network panel in the Map view, this fades the factors that are downstream. However, using this column in the Table view is more flexible: you can fade any factor on the map.
+* **Faded** A factor with a check mark (tick) in this column is displayed faded in the Map view.  The Links to that factor are also faded.  For instance, when you use the 'Show only factors upstream' feature in the Network panel in the Map view, this fades the factors that are downstream. However, using this column in the Table view is more flexible: you can fade any factor on the map.
 * **Relative size** This column can be used to alter the size (width and height) of factors on the map. Enter an integer between 1 and 10; 1 and 10 correspond to the minimum and maximum of the Edit Factor size slider. Factors with no size override also display 1.
 * **Fill colour** Clicking on the cell will open a colour editor that you can use to change the background colour of the factor.
 * **Notes** Clicking on a cell in the Notes column will display a dialog in which you can create or edit a Note.
@@ -72,16 +72,17 @@ To delete an attribute column (and all its values), click on the small x in the 
 
 The Filter and the Select column can be used in combination.  For example, suppose you wanted to display in a larger size all the factors that influenced  2 or more other factors, to emphasise them in the Map view.  This is what you could do:
 
-1. Click on the Filter button. Set up a filter with Out-degree >= 2.  This filters out all except the factors that are linked to two or more other factors.
+1. Click on the Filter button. Set up a filter with Out-degree &gt;= 2.  This filters out all except the factors that are linked to two or more other factors.
 2. Click on the Select all check box at the top of the first column. This makes sure that any edit to one of the cells is copied to all the other Factor rows that are displayed in the table.
 3. Click on one of the cells in the Relative Size column.  Edit the value to ‘5’.  This increases the size of this factor (and hence all the other selected factors) to 5.
 4. Look at the Map view. Observe that all the factors with 2 or more links pointing away from them are now larger than the rest.
 
 ![OutDegreeFilter](/images/OutDegreeFilter.png)
 
-Another, more complicated example: Show only those factors in the map with a value of betweenness centrality greater than some threshold, together with the links that go between these factors, and hide all other factors and links.
+Another, more complicated example: Show only those factors in the map with a value of betweenness centrality greater than some threshold, together with the links that go between these factors, and fade all other factors and links.
 
 1. In the Table view, sort the factors by Betweenness (click on the sorting triangle in the column header).
-2. Click the checkbox in the Hidden column header.  This hides every factor in the map (if you glance at the map now, you’ll find that it is apparently empty)
-3. Open the Filter (click on the Filter button at the top), and filter using ‘Betweenness’ ‘>=’ ‘70’   (or whatever threshold value you choose).
-4. Uncheck the cells in the Hidden column in each of the rows that are now visible.  This reveals the factors on the Map that have a Betweenness Centrality greater than the threshold, and the Links between them.
+1. Open the Filter (click on the Filter button at the top), and filter using ‘Betweenness’ ‘&lt;’ ‘10’   (or whatever threshold value you choose).  Only factors with a betweenness less than your threshold are shown.
+1. Check the box in the heading of the first column.  All the visible factor rows are selected.
+1. Check any one of the cells in the Faded column.  All the selected factors have their Faded cells checked.
+1. Move back to the Map view and observe that all but the factors on the Map that have a Betweenness Centrality greater or equal to the threshold and the links between them have been faded.

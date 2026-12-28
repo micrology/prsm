@@ -389,7 +389,7 @@ function nodeFormatColumns(store) {
       },
       (v) => shapeOverride(v, base())
     ),
-    flagColumn(store, 'nodes', 'hidden', { id: 'hidden', title: 'Hidden', group: 'format' }),
+    flagColumn(store, 'nodes', 'hidden', { id: 'hidden', title: 'Faded', group: 'format' }),
     flagColumn(store, 'nodes', 'locked', { id: 'locked', title: 'Locked', group: 'format' }),
     {
       id: 'value',
@@ -639,7 +639,7 @@ export function linkColumns(store) {
     },
     modifiedColumn(),
     styleColumn(store),
-    flagColumn(store, 'edges', 'hidden', { group: 'format', id: 'hidden', title: 'Hidden' }),
+    flagColumn(store, 'edges', 'hidden', { group: 'format', id: 'hidden', title: 'Faded' }),
     css('target-arrow-shape', {
       id: 'arrow',
       title: 'Arrow',
