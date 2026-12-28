@@ -83,8 +83,21 @@ export class MapStore {
     this.history = doc.getArray('history')
     this.userName = ''
     this.undoManager = new Y.UndoManager(
-      [this.nodes, this.edges, this.styles, this.regions, this.clusterArchive],
-      { trackedOrigins: new Set([LOCAL]), captureTimeout: 400 }
+      [this.nodes, this.edges, this.styles, this.regions, this.clusterArchive, this.meta],
+      {
+        trackedOrigins: new Set([LOCAL]),
+        captureTimeout: 400,
+        captureTransaction: (transaction) => {
+          const metaKeys = transaction.changed.get(this.meta)
+          return (
+            !metaKeys ||
+            metaKeys.has('attributeTitles') ||
+            [this.nodes, this.edges, this.styles, this.regions, this.clusterArchive].some((map) =>
+              transaction.changed.has(map)
+            )
+          )
+        },
+      }
     )
   }
 
@@ -569,7 +582,9 @@ export class MapStore {
   addAttribute() {
     const titles = this.attributeTitles()
     const n = Object.keys(titles).length + 1
+    this.undoManager.stopCapturing()
     this.transact(() => this.meta.set('attributeTitles', { ...titles, [`att${n}`]: `Att ${n}` }))
+    this.undoManager.stopCapturing()
     return `att${n}`
   }
 
@@ -580,9 +595,11 @@ export class MapStore {
    * @returns {void}
    */
   setAttributeTitle(field, title) {
+    this.undoManager.stopCapturing()
     this.transact(() =>
       this.meta.set('attributeTitles', { ...this.attributeTitles(), [field]: title })
     )
+    this.undoManager.stopCapturing()
   }
 
   /**

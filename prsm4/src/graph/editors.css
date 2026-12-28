@@ -105,7 +105,58 @@
   clip-path: inset(50%);
 }
 .note-dialog {
-  width: 480px;
+  width: min(480px, calc(100vw - 32px));
+  box-sizing: border-box;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid black;
+  border-radius: 4px;
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.3);
+}
+.note-dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+.note-dialog .note-dialog-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 6px;
+  background: var(--primary-color);
+  color: var(--background-opaque-color);
+}
+.note-dialog-header h1 {
+  margin: 0;
+  font:
+    bold 14px Oxygen,
+    sans-serif;
+}
+.note-dialog-close {
+  border: 0;
+  padding: 0 2px;
+  background: transparent;
+  color: inherit;
+  font: bold 18px/1 sans-serif;
+  cursor: pointer;
+}
+.note-dialog .ql-editor {
+  min-height: 160px;
+}
+.note-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 6px;
+}
+.note-dialog-save {
+  padding: 3px 10px;
+  border: 0;
+  border-radius: 3px;
+  background: var(--primary-color);
+  color: white;
+  font: inherit;
+  cursor: pointer;
 }
 .element-editor {
   position: absolute;

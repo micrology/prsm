@@ -200,6 +200,15 @@ export class TableView {
       [this.addColumnButton, 'Add an attribute column'],
       [this.undoButton, 'Undo the last change'],
       [this.redoButton, 'Redo the last undone change'],
+      [
+        button('Help', () =>
+          window.open(
+            new URL('/doc/help4/doc_build/manual/Introduction.html', location.origin).href,
+            'helpWindow'
+          )
+        ),
+        'Open the user manual',
+      ],
     ]
     const bar = el(
       'div',
@@ -226,6 +235,7 @@ export class TableView {
     wrapper.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') wrapper.classList.add('tip-dismissed')
     })
+    control.addEventListener('click', () => wrapper.classList.add('tip-dismissed'), true)
     wrapper.addEventListener('pointerenter', () => wrapper.classList.remove('tip-dismissed'))
     wrapper.addEventListener('focusin', () => wrapper.classList.remove('tip-dismissed'))
     return wrapper
@@ -475,6 +485,7 @@ export class TableView {
     const box = el('input', { type: 'checkbox', title: 'Select all' })
     box.checked = shown.length > 0 && shown.every((r) => this.selected.has(r.id))
     box.addEventListener('change', () => {
+      if (box.checked) this.selected.clear()
       for (const r of shown) {
         if (box.checked) this.selected.add(r.id)
         else this.selected.delete(r.id)
@@ -507,7 +518,7 @@ export class TableView {
    * @returns {HTMLElement} the table cell
    */
   cell(col, row) {
-    const td = el('td', { className: `cell-${col.type}` })
+    const td = el('td', { className: `cell-${col.type}${col.editable ? ' editable' : ''}` })
     if (col.type === 'select-row') return this.rowBox(td, row)
     if (col.type === 'bool') return this.flagBox(td, col, row)
     if (col.type === 'color' && !this.readOnly()) return this.swatch(td, col, row)
@@ -517,7 +528,7 @@ export class TableView {
     if (limit && full.length > limit) td.title = full
     if (col.editable && !this.readOnly()) {
       td.addEventListener('click', () => {
-        void this.startEdit(td, col, row).catch(this.onError)
+        this.startEdit(td, col, row).catch(this.onError)
       })
     }
     return td
@@ -609,7 +620,7 @@ export class TableView {
     this.editing = true
     try {
       if (col.type === 'note') {
-        const note = await editNote(col.value(row))
+        const note = await editNote(col.value(row), row.rec.label ?? '')
         if (note !== undefined) col.set(this.targets(row), note ?? undefined)
         return
       }
@@ -618,7 +629,6 @@ export class TableView {
       input.focus()
       if (col.type === 'select') input.showPicker?.()
       // Text/select editors clear editing on blur via endEdit; keep flag until then.
-      return
     } catch (error) {
       this.endEdit()
       throw error
@@ -657,14 +667,22 @@ export class TableView {
     const input = el('input', {
       type: col.type === 'number' ? 'number' : 'text',
       value: v ?? '',
-      step: 'any',
+      step: col.step ?? 'any',
     })
+    if (col.min !== undefined) input.min = col.min
+    if (col.max !== undefined) input.max = col.max
+    if (col.min !== undefined) input.required = true
     let cancelled = false
     input.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') cancelled = true
       if (e.key === 'Enter' || e.key === 'Escape') input.blur()
     })
     input.addEventListener('blur', () => {
+      if (!cancelled && col.min !== undefined && !input.validity.valid) {
+        input.reportValidity()
+        input.focus()
+        return
+      }
       if (!cancelled && String(v ?? '') !== input.value) this.commitText(col, row, input.value)
       this.endEdit()
     })
@@ -680,9 +698,19 @@ export class TableView {
    */
   commitText(col, row, text) {
     if (col.type !== 'number') return col.set(this.targets(row), text)
-    const n = parseFloat(text)
-    if (text === '') col.set(this.targets(row), undefined)
-    else if (!isNaN(n)) col.set(this.targets(row), n)
+    if (text === '' && col.min === undefined) return col.set(this.targets(row), undefined)
+    const n = Number(text)
+    if (
+      text === '' ||
+      !Number.isFinite(n) ||
+      (col.min !== undefined && n < col.min) ||
+      (col.max !== undefined && n > col.max) ||
+      (col.step === 1 && !Number.isInteger(n))
+    ) {
+      return
+    }
+    const set = col.tableSet ?? col.set
+    set(this.targets(row), n)
   }
 
   /**
@@ -748,14 +776,16 @@ export class TableView {
     const value = el('input', { type: 'text', value: this.filter.value })
     field.value = this.filter.field
     op.value = this.filter.op
+    value.disabled = op.value === 'checked' || op.value === 'unchecked'
     /**
      * Apply the selected filter and keep focus in the value field.
      * @returns {void}
      */
     const update = () => {
+      value.disabled = op.value === 'checked' || op.value === 'unchecked'
       this.filter = { field: field.value, op: op.value, value: value.value }
       this.render()
-      this.filterBar.querySelector('input').focus()
+      if (!value.disabled) this.filterBar.querySelector('input').focus()
     }
     for (const control of [field, op]) control.addEventListener('change', update)
     value.addEventListener('input', update)

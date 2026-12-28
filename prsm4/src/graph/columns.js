@@ -33,7 +33,6 @@ export { shapeName } from './shapes.js'
 export const LABEL_PREVIEW_LENGTH = 30
 
 export const NOTE_PREVIEW_LENGTH = 30
-const EM_DASH = '—'
 const BORDER_STYLES = ['Solid', 'Dashed', 'Dotted', 'None']
 
 /**
@@ -172,47 +171,25 @@ function flagColumn(store, mapName, field, extra) {
 }
 
 /**
- * Create the column for selecting an element's style.
+ * Create the column showing an element's style.
  * @param {MapStore} store
- * @param {'node'|'edge'} kind
  * @returns {object} the Style column
  */
-function styleColumn(store, kind) {
-  const mapName = `${kind}s`
+function styleColumn(store) {
   return {
     id: 'style',
     title: 'Style',
     group: 'format',
-    type: 'select',
-    editable: true,
-    /**
-     * List the available styles of this kind.
-     * @returns {Array<Array<string>>} Style IDs and labels.
-     */
-    options: () =>
-      [...store.styles.entries()]
-        .filter(([, s]) => s.kind === kind)
-        .map(([id, s]) => [id, s.name || (id.endsWith('Base') ? 'Default' : id)]),
+    type: 'text',
     /**
      * Get the display name of a row's style.
      * @param {object} row Table row.
      * @returns {string} Style name.
      */
-    get: ({ rec }) =>
-      store.styles.get(rec.style)?.name || (store.styles.has(rec.style) ? 'Default' : EM_DASH),
-    /**
-     * Get the selected style ID for editing.
-     * @param {object} row Table row.
-     * @returns {string} Style ID.
-     */
-    value: ({ rec }) => rec.style,
-    /**
-     * Apply a style to selected records.
-     * @param {Array<string>} ids Record IDs.
-     * @param {string} v Style ID.
-     * @returns {void}
-     */
-    set: (ids, v) => store.setElementStyle(mapName, ids, v),
+    get: ({ rec }) => {
+      const name = store.styles.get(rec.style)?.name
+      return name && name !== 'Sample' ? name : '--'
+    },
   }
 }
 
@@ -385,7 +362,7 @@ function nodeFormatColumns(store) {
    */
   const base = () => store.styles.get('nodeBase')?.css ?? {}
   return [
-    styleColumn(store, 'node'),
+    styleColumn(store),
     css(
       'shape',
       {
@@ -420,12 +397,34 @@ function nodeFormatColumns(store) {
       group: 'format',
       type: 'number',
       editable: true,
+      min: 1,
+      max: 10,
+      step: 1,
       /**
        * Get the factor's relative size.
        * @param {object} row Table row.
        * @returns {number|null} Relative size, if set.
        */
       get: ({ rec }) => rec.value ?? null,
+      /**
+       * Convert the stored slider value into a table size.
+       * @param {object} row Table row.
+       * @returns {number} Rounded size from 1 to 10.
+       */
+      tableGet: ({ rec }) =>
+        rec.value >= 5 ? Math.round(1 + (Math.min(rec.value, 100) * 9) / 100) : 1,
+      /**
+       * Convert a table size back to the slider's stored value.
+       * @param {Array<string>} ids Factor IDs.
+       * @param {number} value Table size.
+       * @returns {void}
+       */
+      tableSet: (ids, value) =>
+        store.transact(() =>
+          ids.forEach((id) =>
+            store.update('nodes', id, { value: value === 1 ? undefined : ((value - 1) * 100) / 9 })
+          )
+        ),
       /**
        * Set the relative size of selected factors.
        * @param {Array<string>} ids Factor IDs.
@@ -639,7 +638,7 @@ export function linkColumns(store) {
         store.transact(() => ids.forEach((id) => store.update('edges', id, { label: v }))),
     },
     modifiedColumn(),
-    styleColumn(store, 'edge'),
+    styleColumn(store),
     flagColumn(store, 'edges', 'hidden', { group: 'format', id: 'hidden', title: 'Hidden' }),
     css('target-arrow-shape', {
       id: 'arrow',

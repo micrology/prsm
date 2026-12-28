@@ -1,5 +1,4 @@
 @import './colors4.css';
-@import '../src/graph/tableview.css';
 
 @font-face {
   font-family: Oxygen;
@@ -70,4 +69,120 @@ header p {
   width: 20px;
   height: 20px;
   border-left: 1px solid var(--hover-color);
+}
+
+.table-bar,
+.table-filter {
+  display: flex;
+  gap: 6px;
+  padding: 4px 8px;
+  background: #f4f4f4;
+}
+.table-bar {
+  align-items: center;
+}
+.table-control {
+  position: relative;
+}
+.table-tooltip {
+  position: absolute;
+  z-index: 10;
+  top: 100%;
+  left: 0;
+  width: max-content;
+  max-width: min(220px, 70vw);
+  padding: 5px 8px;
+  border-radius: 4px;
+  background: #333;
+  color: white;
+  visibility: hidden;
+}
+.table-control:hover:not(.tip-dismissed) .table-tooltip,
+.table-control:focus-within:not(.tip-dismissed) .table-tooltip {
+  visibility: visible;
+}
+.table-copy-feedback {
+  margin-inline-start: 4px;
+}
+.table-bar .tab.on {
+  background: var(--selection-color);
+}
+.table-scroll {
+  flex: 1;
+  overflow: auto;
+}
+.prsm-table {
+  border-collapse: collapse;
+  white-space: nowrap;
+}
+.prsm-table th,
+.prsm-table td {
+  border: 1px solid var(--table-header-color);
+  padding: 2px 6px;
+  text-align: left;
+}
+.prsm-table thead th {
+  position: sticky;
+  background: var(--table-header-color);
+  font-weight: normal;
+  font-style: italic;
+  color: #000;
+  z-index: 1;
+}
+.prsm-table thead tr.groups th {
+  top: 0;
+  text-align: center;
+  font-size: larger;
+}
+.prsm-table thead tr.titles th {
+  top: 24px;
+}
+.prsm-table th.editable {
+  color: #000;
+  font-weight: bold;
+  font-style: normal;
+}
+.prsm-table th.collapsible {
+  cursor: pointer;
+}
+.prsm-table button.sort,
+.prsm-table button.delete-column {
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font-size: 11px;
+  padding: 0 2px;
+}
+.prsm-table tr.selected td {
+  background: var(--whatsnew-color);
+}
+.prsm-table td.cell-number,
+.prsm-table td.cell-date {
+  text-align: right;
+}
+.prsm-table td.cell-bool,
+.prsm-table td.cell-select-row,
+.prsm-table td.cell-color {
+  text-align: center;
+}
+.prsm-table td.editable.cell-select,
+.prsm-table td.editable.cell-number,
+.prsm-table td.editable.cell-text,
+.prsm-table td.editable.cell-note {
+  cursor: text;
+}
+.prsm-table tfoot td {
+  position: sticky;
+  bottom: 0;
+  background: var(--table-header-color);
+  font-weight: bold;
+}
+.prsm-table .swatch-input {
+  width: 32px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid var(--hover-color);
+}
+.prsm-table input[type='number'] {
+  width: 6em;
 }

@@ -25,7 +25,7 @@ const EM_DASH = '—'
  * @returns {*} the value of the cell, as used for sorting and totals
  */
 export function cellValue(col, row) {
-  return col.get ? col.get(row) : null
+  return col.tableGet ? col.tableGet(row) : col.get ? col.get(row) : null
 }
 
 /**
@@ -97,6 +97,8 @@ export const FILTER_OPS = [
   ['>', '>'],
   ['>=', '>='],
   ['!=', '!='],
+  ['checked', 'is ✓'],
+  ['unchecked', 'is not ✓'],
 ]
 
 /**
@@ -150,6 +152,9 @@ function compare(op, diff) {
  * @returns {Array<object>} the rows that pass the filter (all of them if value is empty)
  */
 export function filterRows(rows, col, op, value) {
+  if (col && (op === 'checked' || op === 'unchecked')) {
+    return rows.filter((row) => Boolean(cellValue(col, row)) === (op === 'checked'))
+  }
   if (!col || value === '') return rows
   return rows.filter((row) => passes(displayValue(col, row), op, value))
 }

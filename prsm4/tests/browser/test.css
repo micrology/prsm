@@ -1,6 +1,5 @@
-@import '../../css/colors4.css';
+@import '../../css/table4.css';
 @import '../../src/graph/editors.css';
-@import '../../src/graph/tableview.css';
 @font-face {
   font-family: 'Oxygen';
   src: url('../../fonts/oxygen-regular-webfont.woff2') format('woff2');

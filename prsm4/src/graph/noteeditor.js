@@ -33,18 +33,31 @@ const TOOLBAR = [
 /**
  * Open a rich-text note editor and return the saved or cancelled result.
  * @param {object|string|undefined} note existing note, a Quill delta or plain text
+ * @param {string} label Label of the factor or link.
  * @returns {Promise<object|null|undefined>} the new note as a delta, null if the user emptied it,
  *   undefined if the user cancelled
  */
-export function editNote(note) {
+export function editNote(note, label = '') {
   return new Promise((resolve) => {
     const dialog = document.createElement('dialog')
     dialog.className = 'note-dialog'
+    dialog.setAttribute('aria-labelledby', 'table-note-title')
+    const header = document.createElement('header')
+    header.className = 'note-dialog-header'
+    const title = document.createElement('h1')
+    title.id = 'table-note-title'
+    title.textContent = label || 'Notes'
+    const close = document.createElement('form')
+    close.method = 'dialog'
+    close.innerHTML =
+      '<button class="note-dialog-close" value="cancel" aria-label="Close without saving">×</button>'
+    header.append(title, close)
     const holder = document.createElement('div')
     const buttons = document.createElement('form')
     buttons.method = 'dialog'
-    buttons.innerHTML = '<button value="cancel">Cancel</button> <button value="ok">Save</button>'
-    dialog.append(holder, buttons)
+    buttons.className = 'note-dialog-actions'
+    buttons.innerHTML = '<button class="note-dialog-save" value="ok">Save</button>'
+    dialog.append(header, holder, buttons)
     document.body.append(dialog)
     const editor = new Quill(holder, {
       modules: { toolbar: TOOLBAR },
