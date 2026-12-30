@@ -11,6 +11,25 @@ Creates Cytoscape view definitions for drawing records.
 
 export const DRAWING_FILL_OPACITY = 0.7
 
+let textContext
+let graphemes
+
+/**
+ * Allow long words to wrap without breaking words that fit on a line.
+ * @param {object} rec Text record.
+ * @returns {string} Text with optional zero-width break opportunities.
+ */
+function wrappingText(rec) {
+  if (!rec.width || typeof document === 'undefined') return rec.text
+  textContext ??= document.createElement('canvas').getContext('2d')
+  graphemes ??= new Intl.Segmenter(undefined, { granularity: 'grapheme' })
+  textContext.font = `normal normal ${rec.fontSize ?? 32}px ${rec.fontFamily ?? 'Oxygen'}`
+  return rec.text.replace(/\S+/gu, (word) => {
+    if (textContext.measureText(word).width <= rec.width) return word
+    return [...graphemes.segment(word)].map(({ segment }) => segment).join('\u200b')
+  })
+}
+
 /**
  * Escape a string for use inside an SVG attribute.
  * @param {string} value Attribute value.
@@ -101,14 +120,15 @@ export function regionStyle(rec, drawing = false) {
   if (rec.kind === 'text') {
     return {
       ...style,
-      label: rec.text,
+      label: wrappingText(rec),
       width: rec.width || 'label',
       height: rec.height || 'label',
       color: rec.fill ?? '#000000',
       'font-size': rec.fontSize ?? 32,
       'font-family': rec.fontFamily ?? 'Oxygen',
       'text-wrap': 'wrap',
-      'text-max-width': rec.width ? rec.width + 2 : 9999,
+      'text-overflow-wrap': 'whitespace',
+      'text-max-width': rec.width || 9999,
       'text-halign': 'center',
       'text-valign': 'center',
     }

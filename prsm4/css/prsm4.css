@@ -104,6 +104,9 @@
 .drawing-resize-sw {
   cursor: nesw-resize;
 }
+.drawing-resize-handle[hidden] {
+  display: none;
+}
 .drawing-text-editor {
   position: fixed;
   z-index: 30;
@@ -117,8 +120,11 @@
 }
 .drawing-text-editor textarea {
   display: block;
-  min-width: 220px;
+  box-sizing: border-box;
+  width: var(--text-editor-width);
+  height: var(--text-editor-height);
   min-height: 1.4em;
+  resize: none;
   font-family: var(--text-editor-font);
   font-size: var(--text-editor-size);
   color: var(--text-editor-color);

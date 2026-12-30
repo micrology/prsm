@@ -120,13 +120,80 @@ export async function runTableTests(table) {
     table.store.redo()
     assert(table.store.attributeTitles()[field] === '*deleted*', 'Redo did not delete column')
 
-    table.store.addEdge({ source: first, target: second, style: 'edge0', label: 'Link note' })
+    const link = table.store.addEdge({
+      source: first,
+      target: second,
+      style: 'edge0',
+      label: 'Link note',
+    })
     buttons.find((button) => button.textContent === 'Links').click()
     table.scroller.querySelector('.cell-note').click()
     const linkDialog = document.querySelector('.note-dialog')
     assert(linkDialog?.querySelector('h1').textContent === 'Link note', 'Wrong link note heading')
     linkDialog.querySelector('.note-dialog-close').click()
     await new Promise((resolve) => setTimeout(resolve, 0))
+
+    table.filterOpen = false
+    table.selected.clear()
+    table.store.setStyle('group0', { kind: 'node', name: 'Sample', css: {} })
+    table.store.setStyle('edge0', { kind: 'edge', name: 'Sample', css: {} })
+    /**
+     * Find the style cell in the first displayed row.
+     * @returns {HTMLTableCellElement} Style cell.
+     */
+    const styleCell = () => {
+      const headings = [...table.scroller.querySelectorAll('.titles th')]
+      const index = headings.findIndex((heading) => heading.textContent.startsWith('Style'))
+      assert(headings[index].classList.contains('editable'), 'Style heading is not editable')
+      return table.scroller.querySelector('tbody tr').children[index]
+    }
+    for (const tab of ['Factors', 'Links']) {
+      buttons.find((button) => button.textContent === tab).click()
+      const cell = styleCell()
+      assert(cell.title === 'First, name a style in the Map View', 'Missing unnamed-style tooltip')
+      cell.click()
+      assert(!cell.querySelector('select'), 'Empty style menu should not open')
+    }
+
+    table.store.setStyle('group1', { kind: 'node', name: 'Climate', css: {} })
+    table.store.setStyle('edge1', { kind: 'edge', name: 'Influence', css: {} })
+    table.store.update('nodes', first, { overrides: { 'background-color': '#123456' } })
+    table.store.update('edges', link, { overrides: { width: 7 } })
+    const originalPicker = HTMLSelectElement.prototype.showPicker
+    HTMLSelectElement.prototype.showPicker = () => {}
+    try {
+      for (const [tab, kind, id, style, name, overrides] of [
+        ['Factors', 'nodes', first, 'group1', 'Climate', { 'background-color': '#123456' }],
+        ['Links', 'edges', link, 'edge1', 'Influence', { width: 7 }],
+      ]) {
+        buttons.find((button) => button.textContent === tab).click()
+        const cell = styleCell()
+        cell.click()
+        const select = cell.querySelector('select')
+        assert(select?.getAttribute('aria-label') === 'Style', 'Style select is not labelled')
+        assert(
+          select.options.length === 1 && select.options[0].textContent === name,
+          'Wrong styles'
+        )
+        select.value = style
+        select.dispatchEvent(new Event('change'))
+        assert(table.store[kind].get(id).style === style, 'Style was not assigned')
+        assert(
+          JSON.stringify(table.store[kind].get(id).overrides) === JSON.stringify(overrides),
+          'Style assignment cleared overrides'
+        )
+        assert(window.view.b.store[kind].get(id).style === style, 'Style did not reach other user')
+        assert(window.view.a.cy.getElementById(id).hasClass(style), 'Map did not receive style')
+        assert(
+          window.view.b.cy.getElementById(id).hasClass(style),
+          'Other map did not receive style'
+        )
+        select.blur()
+        assert(styleCell().textContent === name, 'Selected style name was not displayed')
+      }
+    } finally {
+      HTMLSelectElement.prototype.showPicker = originalPicker
+    }
     await new Promise((resolve) => setTimeout(resolve, 2100))
     assert(table.copyFeedback.textContent === '', 'Copy feedback did not clear')
     document.getElementById('info').textContent = 'Table tests passed'

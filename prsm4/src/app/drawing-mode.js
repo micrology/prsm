@@ -16,6 +16,7 @@ import { colorWell } from '../graph/colorwell.js'
 import { copyRegions, isDrawingClipboard, pasteRegions } from '../graph/regions-clipboard.js'
 import { DrawingMove } from './drawing-move.js'
 import { DrawingResize } from './drawing-resize.js'
+import { fitText } from './drawing-text.js'
 
 const INITIAL_OPTIONS = {
   stroke: '#000000',
@@ -309,7 +310,6 @@ export class DrawingMode {
   beginGesture(event) {
     if (this.active) this.cy.container().focus({ preventScroll: true })
     if (!this.active || this.readOnly() || !this.tool || event.target !== this.cy) return
-    if (this.tool === 'text') return
     this.start = { ...event.position }
     this.previousPanning = this.cy.userPanningEnabled()
     this.cy.userPanningEnabled(false)
@@ -322,6 +322,8 @@ export class DrawingMode {
       kind: 'text',
       x: event.position.x,
       y: event.position.y,
+      width: 220,
+      height: this.options.fontSize,
       text: 'Text',
       fontSize: this.options.fontSize,
       fontFamily: 'Oxygen',
@@ -337,7 +339,7 @@ export class DrawingMode {
   previewGesture(event) {
     if (!this.start) return
     const record = regionFromDrag(
-      this.tool,
+      this.tool === 'text' ? 'rect' : this.tool,
       this.start,
       event.position,
       this.options,
@@ -346,6 +348,7 @@ export class DrawingMode {
     this.preview?.remove()
     this.preview = null
     if (!record) return
+    if (this.tool === 'text') record.fill = 'rgba(0,0,0,0)'
     const { style, ...definition } = regionElement(
       { id: `preview-${crypto.randomUUID()}`, ...record },
       true
@@ -359,7 +362,7 @@ export class DrawingMode {
   finishGesture(event) {
     if (!this.start) return
     const record = regionFromDrag(
-      this.tool,
+      this.tool === 'text' ? 'rect' : this.tool,
       this.start,
       event.position,
       this.options,
@@ -370,6 +373,24 @@ export class DrawingMode {
     this.preview = null
     this.cy.userPanningEnabled(this.previousPanning)
     if (!record || !this.active || this.readOnly()) return
+    if (this.tool === 'text') {
+      const { x, y, width, height, rotation, zIndex } = record
+      this.setTool('')
+      this.editText(null, {
+        kind: 'text',
+        x,
+        y,
+        width,
+        height,
+        rotation,
+        zIndex,
+        text: 'Text',
+        fontSize: this.options.fontSize,
+        fontFamily: 'Oxygen',
+        fill: this.options.stroke,
+      })
+      return
+    }
     if (record.kind === 'collection') {
       record.memberIds = collectionMembers(this.cy, this.store, record)
     }
@@ -602,7 +623,14 @@ export class DrawingMode {
       const size = Math.max(rec.width, rec.height)
       patch = { width: size, height: size }
     } else if (key === 'fontSize' && rec.kind === 'text') {
-      patch = { fontSize: value, width: undefined, height: undefined }
+      const node = this.cy.getElementById(ids[0])
+      const updated = {
+        ...rec,
+        width: rec.width ?? node.width(),
+        height: rec.height ?? node.height(),
+        fontSize: value,
+      }
+      patch = { fontSize: value, width: updated.width, ...fitText(this.cy, updated) }
     }
     if (patch && Object.entries(patch).some(([field, next]) => rec[field] !== next)) {
       this.store.updateRegion(ids[0], patch)
@@ -637,11 +665,23 @@ export class DrawingMode {
       let selected = id
       if (!this.readOnly()) {
         if (!id && input.value.trim()) {
-          selected = this.store.addRegion({ ...rec, text: input.value })
+          const updated = { ...rec, text: input.value }
+          selected = this.store.addRegion({ ...updated, ...fitText(this.cy, updated) })
         } else if (id && this.store.regions.has(id)) {
           if (!input.value.trim()) this.store.removeRegions([id])
           else if (input.value !== rec.text) {
-            this.store.updateRegion(id, { text: input.value, width: undefined, height: undefined })
+            const node = this.cy.getElementById(id)
+            const updated = {
+              ...rec,
+              text: input.value,
+              width: rec.width ?? node.width(),
+              height: rec.height ?? node.height(),
+            }
+            this.store.updateRegion(id, {
+              text: input.value,
+              width: updated.width,
+              ...fitText(this.cy, updated),
+            })
           }
         }
       }
@@ -678,6 +718,11 @@ export class DrawingMode {
     dialog.style.setProperty('--text-editor-size', `${(rec.fontSize ?? 32) * zoom}px`)
     dialog.style.setProperty('--text-editor-font', rec.fontFamily ?? 'Oxygen')
     dialog.style.setProperty('--text-editor-color', rec.fill ?? '#000000')
+    const node = id ? this.cy.getElementById(id) : null
+    const width = rec.width ?? node?.width() ?? 220
+    const height = rec.height ?? node?.height() ?? rec.fontSize ?? 32
+    dialog.style.setProperty('--text-editor-width', `${width * zoom}px`)
+    dialog.style.setProperty('--text-editor-height', `${height * zoom}px`)
     const x = bounds.left + pan.x + rec.x * zoom
     const y = bounds.top + pan.y + rec.y * zoom
     dialog.style.setProperty(

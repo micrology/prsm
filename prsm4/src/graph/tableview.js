@@ -526,6 +526,10 @@ export class TableView {
     const limit = col.type === 'note' ? NOTE_PREVIEW_LENGTH : col.truncate
     td.textContent = limit ? shorten(full, limit) : full
     if (limit && full.length > limit) td.title = full
+    if (col.emptyOptionsTip && !col.options().length) {
+      td.title = col.emptyOptionsTip
+      return td
+    }
     if (col.editable && !this.readOnly()) {
       td.addEventListener('click', () => {
         this.startEdit(td, col, row).catch(this.onError)
@@ -647,12 +651,16 @@ export class TableView {
     const current = col.value ? col.value(row) : cellValue(col, row)
     const options = col.options().map(([value, text]) => el('option', { value, textContent: text }))
     const select = el('select', {}, ...options)
+    select.setAttribute('aria-label', col.title)
     select.value = current
     select.addEventListener('change', () => {
       this.editing = false
       col.set(this.targets(row), select.value)
     })
-    select.addEventListener('blur', () => this.endEdit())
+    select.addEventListener('blur', () => {
+      this.endEdit()
+      if (col.emptyOptionsTip && select.isConnected) this.render()
+    })
     return select
   }
 

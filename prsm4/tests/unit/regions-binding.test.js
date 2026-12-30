@@ -417,7 +417,7 @@ test('resizing a line keeps the opposite endpoint fixed despite its stroke', () 
   store.doc.destroy()
 })
 
-test('resizing text from an edge changes its font and bounds proportionally', () => {
+test('resizing text changes its width without changing its font or top edge', () => {
   const store = new MapStore()
   const cy = cytoscape({ headless: true, styleEnabled: true })
   const binding = bindRegions(cy, store, (message) => assert.fail(message))
@@ -438,11 +438,11 @@ test('resizing text from an edge changes its font and bounds proportionally', ()
     drawing: { active: true, tool: '', readOnly: () => false, binding },
     schedule: () => {},
   })
-  resize.start('s')
-  resize.preview(0, 50)
+  resize.start('e')
+  resize.preview(100, 0)
   resize.commit()
   const text = store.regions.get(id)
-  assert.deepEqual([text.x, text.y, text.width, text.height, text.fontSize], [50, 50, 200, 100, 40])
+  assert.deepEqual([text.x, text.y, text.width, text.height, text.fontSize], [100, 10, 200, 20, 20])
   store.undo()
   assert.equal(store.regions.get(id).fontSize, 20)
   binding.destroy()
@@ -450,8 +450,10 @@ test('resizing text from an edge changes its font and bounds proportionally', ()
   store.doc.destroy()
 })
 
-test('changing text size clears stale measured bounds and can be undone', () => {
+test('changing text size preserves width and can be undone', () => {
   const store = new MapStore()
+  const cy = cytoscape({ headless: true, styleEnabled: true })
+  const binding = bindRegions(cy, store, (message) => assert.fail(message))
   const id = store.addRegion({
     kind: 'text',
     text: 'Example',
@@ -463,6 +465,7 @@ test('changing text size clears stale measured bounds and can be undone', () => 
   })
   const drawing = Object.assign(Object.create(DrawingMode.prototype), {
     store,
+    cy,
     options: {},
     selectedIds: () => [id],
     readOnly: () => false,
@@ -470,11 +473,50 @@ test('changing text size clears stale measured bounds and can be undone', () => 
   drawing.setOption('fontSize', 40)
   assert.deepEqual(
     [store.regions.get(id).fontSize, store.regions.get(id).width, store.regions.get(id).height],
-    [40, undefined, undefined]
+    [40, 100, 40]
   )
   store.undo()
   assert.equal(store.regions.get(id).width, 100)
+  binding.destroy()
+  cy.destroy()
   store.doc.destroy()
+})
+
+test('text creation accepts both a rectangle drag and a placement click', () => {
+  let panning = true
+  let draft
+  const cy = {
+    container: () => ({ focus: () => {} }),
+    userPanningEnabled: (value) => {
+      if (value !== undefined) panning = value
+      return panning
+    },
+  }
+  const drawing = Object.assign(Object.create(DrawingMode.prototype), {
+    active: true,
+    cy,
+    tool: 'text',
+    options: { fontSize: 24, stroke: '#123456', fill: '#abcdef' },
+    readOnly: () => false,
+    nextZIndex: () => 1,
+    setTool: () => (drawing.tool = ''),
+    editText: (_id, record) => (draft = record),
+  })
+  drawing.beginGesture({ target: cy, position: { x: 120, y: 80 } })
+  assert.equal(panning, false)
+  drawing.finishGesture({ position: { x: 20, y: 30 } })
+  assert.equal(panning, true)
+  assert.deepEqual(
+    [draft.kind, draft.x, draft.y, draft.width, draft.height, draft.fontSize],
+    ['text', 70, 55, 100, 50, 24]
+  )
+
+  drawing.tool = 'text'
+  drawing.beginGesture({ target: cy, position: { x: 10, y: 15 } })
+  drawing.finishGesture({ position: { x: 10, y: 15 } })
+  drawing.placeText({ target: cy, position: { x: 10, y: 15 } })
+  assert.deepEqual([draft.x, draft.y, draft.width, draft.height], [10, 15, 220, 24])
+  assert.equal(panning, true)
 })
 
 test('changing shape borders updates the view and can be undone', () => {

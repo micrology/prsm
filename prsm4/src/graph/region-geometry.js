@@ -175,7 +175,5 @@ export function resizeRegion(rec, from, to) {
       y2,
     }
   }
-  const patch = { x: x(rec.x), y: y(rec.y), width: rec.width * sx, height: rec.height * sy }
-  if (rec.kind === 'text') patch.fontSize = (rec.fontSize ?? 32) * Math.min(sx, sy)
-  return patch
+  return { x: x(rec.x), y: y(rec.y), width: rec.width * sx, height: rec.height * sy }
 }

@@ -204,3 +204,9 @@ if (params.has('table-tests')) {
     runTableTests(tableView)
   )
 }
+
+if (params.has('drawing-text-tests')) {
+  window.drawingTextTests = import('./drawing-text.test.js').then(({ runDrawingTextTests }) =>
+    runDrawingTextTests(view.a, view.b)
+  )
+}

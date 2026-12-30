@@ -10,7 +10,9 @@ Resizes drawing selections in the map coordinate space.
 ********************************************************************************************/
 import { resizeHandleBounds, resizeRegion } from '../graph/region-geometry.js'
 import { regionStyle } from '../graph/region-element.js'
+import { regionBounds } from '../graph/regions-model.js'
 import { statusMsg } from '../shared/utils.js'
+import { fitTextNode } from './drawing-text.js'
 
 const HANDLES = {
   nw: 'top left',
@@ -131,8 +133,10 @@ export class DrawingResize {
     const pan = this.cy.pan()
     const zoom = this.cy.zoom()
     const bounds = resizeHandleBounds(selectionBounds(nodes, this.store), zoom)
+    const textOnly = nodes.length === 1 && this.store.regions.get(nodes[0].id())?.kind === 'text'
     for (const button of this.overlay.children) {
       const direction = button.dataset.direction
+      button.hidden = textOnly && (direction === 'n' || direction === 's')
       const x = direction.includes('w')
         ? bounds.x1
         : direction.includes('e')
@@ -281,21 +285,28 @@ export class DrawingResize {
     if (direction.includes('n')) to.y1 = Math.min(bounds.y1 + dy, bounds.y2 - min)
     if (direction.includes('s')) to.y2 = Math.max(bounds.y2 + dy, bounds.y1 + min)
     if (gesture.records.size === 1 && [...gesture.records.values()][0].geometry.kind === 'text') {
-      if (direction === 'n' || direction === 's') {
-        const width = (bounds.x2 - bounds.x1) * ((to.y2 - to.y1) / (bounds.y2 - bounds.y1))
-        to.x1 = (bounds.x1 + bounds.x2 - width) / 2
-        to.x2 = to.x1 + width
-      } else if (direction === 'e' || direction === 'w') {
-        const height = (bounds.y2 - bounds.y1) * ((to.x2 - to.x1) / (bounds.x2 - bounds.x1))
-        to.y1 = (bounds.y1 + bounds.y2 - height) / 2
-        to.y2 = to.y1 + height
-      }
+      to.y1 = bounds.y1
+      to.y2 = bounds.y2
     }
     gesture.patches = {}
+    for (const [id, { geometry }] of gesture.records) {
+      const patch = resizeRegion(geometry, bounds, to)
+      if (geometry.kind === 'text') {
+        Object.assign(patch, fitTextNode(this.cy.getElementById(id), { ...geometry, ...patch }))
+      }
+      gesture.patches[id] = patch
+    }
+    for (const [id, { geometry }] of gesture.records) {
+      if (geometry.kind !== 'group') continue
+      const members = geometry.memberIds.map((member) => ({
+        ...gesture.records.get(member).geometry,
+        ...gesture.patches[member],
+      }))
+      Object.assign(gesture.patches[id], regionBounds(members))
+    }
     this.cy.batch(() => {
       for (const [id, { geometry }] of gesture.records) {
-        const patch = resizeRegion(geometry, bounds, to)
-        gesture.patches[id] = patch
+        const patch = gesture.patches[id]
         const rec = { ...geometry, ...patch }
         this.cy.getElementById(id).position({ x: rec.x, y: rec.y }).style(regionStyle(rec, true))
       }

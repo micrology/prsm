@@ -173,14 +173,38 @@ function flagColumn(store, mapName, field, extra) {
 /**
  * Create the column showing an element's style.
  * @param {MapStore} store
+ * @param {'node'|'edge'} kind Element kind.
  * @returns {object} the Style column
  */
-function styleColumn(store) {
+function styleColumn(store, kind) {
   return {
     id: 'style',
     title: 'Style',
     group: 'format',
-    type: 'text',
+    type: 'select',
+    editable: true,
+    emptyOptionsTip: 'First, name a style in the Map View',
+    /**
+     * List named styles for this kind of element.
+     * @returns {Array<Array<string>>} Style identifiers and names.
+     */
+    options: () =>
+      [...store.styles.entries()]
+        .filter(([, style]) => style.kind === kind && style.name?.trim() && style.name !== 'Sample')
+        .map(([id, style]) => [id, style.name]),
+    /**
+     * Get the style identifier for the selection control.
+     * @param {object} row Table row.
+     * @returns {string} Style identifier.
+     */
+    value: ({ rec }) => rec.style,
+    /**
+     * Assign a style without clearing individual formatting overrides.
+     * @param {Array<string>} ids Record IDs.
+     * @param {string} style Style identifier.
+     * @returns {void}
+     */
+    set: (ids, style) => store.setElementStyle(`${kind}s`, ids, style),
     /**
      * Get the display name of a row's style.
      * @param {object} row Table row.
@@ -362,7 +386,7 @@ function nodeFormatColumns(store) {
    */
   const base = () => store.styles.get('nodeBase')?.css ?? {}
   return [
-    styleColumn(store),
+    styleColumn(store, 'node'),
     css(
       'shape',
       {
@@ -638,7 +662,7 @@ export function linkColumns(store) {
         store.transact(() => ids.forEach((id) => store.update('edges', id, { label: v }))),
     },
     modifiedColumn(),
-    styleColumn(store),
+    styleColumn(store, 'edge'),
     flagColumn(store, 'edges', 'hidden', { group: 'format', id: 'hidden', title: 'Faded' }),
     css('target-arrow-shape', {
       id: 'arrow',

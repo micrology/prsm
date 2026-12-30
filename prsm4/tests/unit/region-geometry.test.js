@@ -198,7 +198,7 @@ test('resizing scales centres, dimensions and line endpoints together', () => {
   })
   assert.deepEqual(
     resizeRegion({ kind: 'text', x: 25, y: 50, width: 20, height: 40, fontSize: 24 }, from, to),
-    { x: 50, y: 25, width: 40, height: 20, fontSize: 12 }
+    { x: 50, y: 25, width: 40, height: 20 }
   )
 })
 
