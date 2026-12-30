@@ -5,12 +5,12 @@
 <title>Drawing Mode - PRSM 4</title>
 <script>{;const saved = localStorage.getItem('rspress-theme-appearance');const preferDark = window.matchMedia('(prefers-color-scheme: dark)').matches;const defaultTheme = 'auto';const theme = saved === 'light' || saved === 'dark' || saved === 'auto' ? saved : defaultTheme;const isDark = theme === 'auto' ? preferDark : theme === 'dark';document.documentElement.classList.toggle('dark', isDark);document.documentElement.classList.toggle('rp-dark', isDark);document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';}</script>
 <link href="/doc/help4/doc_build/static/css/styles.d057bb2d52.css" rel="stylesheet">
-<link rel="preload" href="/doc/help4/doc_build/static/js/async/route-c577c8287aae.05028fd499.js" as="script">
+<link rel="preload" href="/doc/help4/doc_build/static/js/async/route-c577c8287aae.357c5ee5db.js" as="script">
 <script defer src="/doc/help4/doc_build/static/js/styles.a6d40cba0e.js"></script>
 <script defer src="/doc/help4/doc_build/static/js/lib-react.69cf953187.js"></script>
 <script defer src="/doc/help4/doc_build/static/js/lib-router.0913de5d8a.js"></script>
 <script defer src="/doc/help4/doc_build/static/js/ui.9e35ca1993.js"></script>
-<script defer src="/doc/help4/doc_build/static/js/index.4b2d87495f.js"></script>
+<script defer src="/doc/help4/doc_build/static/js/index.535f8aa207.js"></script>
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="generator" content="Rspress v2.2.0">
 <link rel="alternate" type="text/markdown" href="/doc/help4/doc_build/manual/Drawing.md">
@@ -50,7 +50,7 @@
 <p><strong>Ellipse</strong> draws an ellipse by dragging between opposite corners. Check <strong>Border dashed?</strong> for a dashed border, and <strong>Circle?</strong> to draw a circle or make a selected ellipse circular.</p>
 </li>
 <li>
-<p><strong>Text</strong>  Use this tool to add text to the background. The options are the size of the text and its colour.  Click on the background to position a text box into which you can type.  Then type your text (to replace the selected sample <em>Text</em>). Click the background to finish and select the text for resizing or other changes. The text can continue over several lines, press Enter to start a new line. Double-click existing text to edit it again.</p>
+<p><strong>Text</strong>  Use this tool to add text to the background. The options are the size of the text and its colour. Drag a rectangle to set the width of the text box, or click to use a default width. Type your text (to replace the selected sample <em>Text</em>) and click the background to finish. Text wraps to the box width and its height adjusts to fit; resize the width using the handles without changing the font size. Press Enter to start a new line. Double-click existing text to edit it again.</p>
 </li>
 <li>
 <p><strong>Image</strong> Clicking on this tool gives you a file chooser to select an image file (picture) from your computer - JPG, PNG and GIF formats are accepted. When the image has been placed on the background, you can drag it to where you want it, and resize it using the control points (small blue dots at the corners).  Click anywhere outside the image when you have got it into the right location.</p>
@@ -69,7 +69,7 @@
 </li>
 </ul>
 <h2 class="rp-toc-include" id="moving-and-modifying-objects"><a href="#moving-and-modifying-objects" class="rp-header-anchor rp-link" aria-hidden="true" tabindex="-1">#</a>Moving and modifying objects</h2>
-<p>Once you have drawn an object, select it by clicking on it. Drag it to move it. Collections are an exception: their position and size follow their factors instead. To aid alignment, nearby edges and centres snap together and red guides appear: dashed for matching centres and dotted otherwise. For finer control, use the arrow keys to nudge the selection.</p>
+<p>Once you have drawn an object, select it by clicking on it. Drag it to move it. Collections are an exception: their position and size follow their factors instead. To aid alignment, nearby edges and centres snap together and red and green guides appear: green for matching centres and red for in-line edges. For finer control, use the arrow keys to nudge the selection.</p>
 <img src="/doc/help4/doc_build/images/aligningObjects.png" alt="Aligning Objects" style="width:400px"/>
 <p>Once an object has been selected, you can change its size, colour and other characteristics using its options panel. Pure white fill is transparent; choose a slightly different shade for an opaque near-white fill. Coloured shapes are shown as slightly translucent in drawing mode. When you exit drawing mode, the shapes regain their full colours and the network appears in front of them.</p>
 <p>Double-click a rectangle, ellipse or Collection to add or edit a textual description as a label above the shape. Clear the text and Save to remove the label.</p>

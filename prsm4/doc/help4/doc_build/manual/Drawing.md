@@ -28,7 +28,7 @@ The drawing tools are, in order from top to bottom:
 
   If collaborators create overlapping Collections at the same time, both are kept and a warning appears. Shared factors are assigned to one Collection consistently until the conflict is resolved.
 - **Ellipse** draws an ellipse by dragging between opposite corners. Check **Border dashed?** for a dashed border, and **Circle?** to draw a circle or make a selected ellipse circular.
-- **Text**  Use this tool to add text to the background. The options are the size of the text and its colour.  Click on the background to position a text box into which you can type.  Then type your text (to replace the selected sample _Text_). Click the background to finish and select the text for resizing or other changes. The text can continue over several lines, press Enter to start a new line. Double-click existing text to edit it again.
+- **Text**  Use this tool to add text to the background. The options are the size of the text and its colour. Drag a rectangle to set the width of the text box, or click to use a default width. Type your text (to replace the selected sample _Text_) and click the background to finish. Text wraps to the box width and its height adjusts to fit; resize the width using the handles without changing the font size. Press Enter to start a new line. Double-click existing text to edit it again.
 - **Image** Clicking on this tool gives you a file chooser to select an image file (picture) from your computer - JPG, PNG and GIF formats are accepted. When the image has been placed on the background, you can drag it to where you want it, and resize it using the control points (small blue dots at the corners).  Click anywhere outside the image when you have got it into the right location.
 - **Group** This groups objects so that they move together (see [below](#grouping-objects) for details).
 - **Delete** Deletes (erases) the selected object(s). The Delete key on the keyboard can also be used.
@@ -37,7 +37,7 @@ The drawing tools are, in order from top to bottom:
 
 ## Moving and modifying objects
 
-Once you have drawn an object, select it by clicking on it. Drag it to move it. Collections are an exception: their position and size follow their factors instead. To aid alignment, nearby edges and centres snap together and red guides appear: dashed for matching centres and dotted otherwise. For finer control, use the arrow keys to nudge the selection.
+Once you have drawn an object, select it by clicking on it. Drag it to move it. Collections are an exception: their position and size follow their factors instead. To aid alignment, nearby edges and centres snap together and red and green guides appear: green for matching centres and red for in-line edges. For finer control, use the arrow keys to nudge the selection.
 
 ![Aligning Objects](/doc/help4/doc_build/images/aligningObjects.png)
 

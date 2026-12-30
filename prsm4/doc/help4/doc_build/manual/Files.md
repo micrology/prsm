@@ -10,7 +10,7 @@ There is a list of the maps you have previously accessed in the dropdown that is
 
 
 
-The items are in reverse time order - the last map you viewed is at the top of the list.  If two maps in different rooms have the same title, the newer map is shown with the date and time it was created (See 'ESS NEMO Westminster Map (06/04/2026, 09:59:44)' in the image above as an example).  The list scrolls up and down if you have too many recently visited maps to fit the window.
+The items are in reverse time order - the last map you viewed is at the top of the list.  If two maps in different rooms have the same title, the newer map is shown with the date and time it was created.  The list scrolls up and down if you have too many recently visited maps to fit the window.
 
 Clicking the '**New map**' item will give you a blank map.  Clicking '**Save list to file**' will save the list to your local disk.  If you need to reload it later, just drag the file onto the map window.  The list of maps in the file will be merged with any existing list.
 
@@ -37,7 +37,7 @@ Excel files need to be formatted in a special way - see [below](#excel).
 
 For example, the map below is the result of importing a GEXF file generated from one of the Gephi sample networks - the relationships between the characters in ['Les Miserables'](https://github.com/gephi/gephi/blob/master/modules/WelcomeScreen/src/main/resources/org/gephi/desktop/welcome/samples/Les%20Miserables.gexf).
 
-![Les Miserables](/doc/help4/doc_build/images/lesmisexportedfromgephiasangexffile.png)
+![Les Miserables](/doc/help4/doc_build/images/lesmisexportedfromgephiasangexffile.webp)
 
 
 
@@ -122,11 +122,11 @@ not complete backups:
 
 You can save a high resolution (8192 x 8192 pixels) image of the map as a **Portable Network Graphics** (.png) file.  If no factors or links are selected, the image will show the whole map.  Here is an example of an image of a large map.
 
-![Image Example](/doc/help4/doc_build/images/imageexample.jpg)
+![Image Example](/doc/help4/doc_build/images/imageexample.webp)
 
 If, however, you want the image to include just a portion of the map, select a factor or factors that you want the image to be centred on.  The image will include those factors and the neighbouring ones.  The example below was created after selecting the factors 'Traffic noise' and 'Socio-demographic Mobility Equity' from the map above.
 
-![Subset Image Example](/doc/help4/doc_build/images/subsetimageexample.jpg)
+![Subset Image Example](/doc/help4/doc_build/images/subsetimageexample.webp)
 
 Unless you change the background colour, the image will have a solid white background.  If you would prefer a transparent background (so that, for example, you can paste the image into a presentation and still see the slide background), go to the Background colour well in the [Network tab](/doc/help4/doc_build/manual/Styling.md#network-tab) of the Settings dialog and move the lower slider to the left, to maximum transparency.
 

@@ -10,9 +10,10 @@ There is a list of the maps you have previously accessed in the dropdown that is
 <img
 src={normalizeImagePath("/images/Map-list.png")}
 alt="Map list dropdown"
+style={{ width: 200}}
 />
 </p>
-The items are in reverse time order - the last map you viewed is at the top of the list.  If two maps in different rooms have the same title, the newer map is shown with the date and time it was created (See 'ESS NEMO Westminster Map (06/04/2026, 09:59:44)' in the image above as an example).  The list scrolls up and down if you have too many recently visited maps to fit the window.
+The items are in reverse time order - the last map you viewed is at the top of the list.  If two maps in different rooms have the same title, the newer map is shown with the date and time it was created.  The list scrolls up and down if you have too many recently visited maps to fit the window.
 
 Clicking the '**New map**' item will give you a blank map.  Clicking '**Save list to file**' will save the list to your local disk.  If you need to reload it later, just drag the file onto the map window.  The list of maps in the file will be merged with any existing list.
 
@@ -22,6 +23,7 @@ Often, you will have a set of maps created for a particular project.  It is conv
 <img
 src={normalizeImagePath("/images/Map-list-with-projects.png")}
 alt="Map list dropdown shown projects"
+style={{ width: 200}}
 />
 </p>
 
@@ -44,7 +46,7 @@ For example, the map below is the result of importing a GEXF file generated from
 
 <p align="center">
 <img
-src={normalizeImagePath("/images/lesmisexportedfromgephiasangexffile.png")}
+src={normalizeImagePath("/images/lesmisexportedfromgephiasangexffile.webp")}
 alt="Les Miserables"
 />
 </p>
@@ -116,7 +118,7 @@ To save an output file in another format, click on the small downward pointing t
 <img
 src={normalizeImagePath("/images/Save.png")}
 alt="Save button"
-style={{ width: 100}}
+style={{ width: 200}}
 />
 </p>
 
@@ -139,15 +141,14 @@ not complete backups:
 You can save a high resolution (8192 x 8192 pixels) image of the map as a **Portable Network Graphics** (.png) file.  If no factors or links are selected, the image will show the whole map.  Here is an example of an image of a large map.
 
 <img
-src={normalizeImagePath("/images/imageexample.jpg")}
+src={normalizeImagePath("/images/imageexample.webp")}
 alt="Image Example"
-style={{ width: 600}}
 />
 
 If, however, you want the image to include just a portion of the map, select a factor or factors that you want the image to be centred on.  The image will include those factors and the neighbouring ones.  The example below was created after selecting the factors 'Traffic noise' and 'Socio-demographic Mobility Equity' from the map above.
 
 <img
-src={normalizeImagePath("/images/subsetimageexample.jpg")}
+src={normalizeImagePath("/images/subsetimageexample.webp")}
 alt="Subset Image Example"
 style={{ width: 600}}
 />

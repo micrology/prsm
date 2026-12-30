@@ -1978,7 +1978,7 @@ The drawing tools are, in order from top to bottom:
 
   If collaborators create overlapping Collections at the same time, both are kept and a warning appears. Shared factors are assigned to one Collection consistently until the conflict is resolved.
 - **Ellipse** draws an ellipse by dragging between opposite corners. Check **Border dashed?** for a dashed border, and **Circle?** to draw a circle or make a selected ellipse circular.
-- **Text**  Use this tool to add text to the background. The options are the size of the text and its colour.  Click on the background to position a text box into which you can type.  Then type your text (to replace the selected sample _Text_). Click the background to finish and select the text for resizing or other changes. The text can continue over several lines, press Enter to start a new line. Double-click existing text to edit it again.
+- **Text**  Use this tool to add text to the background. The options are the size of the text and its colour. Drag a rectangle to set the width of the text box, or click to use a default width. Type your text (to replace the selected sample _Text_) and click the background to finish. Text wraps to the box width and its height adjusts to fit; resize the width using the handles without changing the font size. Press Enter to start a new line. Double-click existing text to edit it again.
 - **Image** Clicking on this tool gives you a file chooser to select an image file (picture) from your computer - JPG, PNG and GIF formats are accepted. When the image has been placed on the background, you can drag it to where you want it, and resize it using the control points (small blue dots at the corners).  Click anywhere outside the image when you have got it into the right location.
 - **Group** This groups objects so that they move together (see [below](#grouping-objects) for details).
 - **Delete** Deletes (erases) the selected object(s). The Delete key on the keyboard can also be used.
@@ -1987,7 +1987,7 @@ The drawing tools are, in order from top to bottom:
 
 ## Moving and modifying objects
 
-Once you have drawn an object, select it by clicking on it. Drag it to move it. Collections are an exception: their position and size follow their factors instead. To aid alignment, nearby edges and centres snap together and red guides appear: dashed for matching centres and dotted otherwise. For finer control, use the arrow keys to nudge the selection.
+Once you have drawn an object, select it by clicking on it. Drag it to move it. Collections are an exception: their position and size follow their factors instead. To aid alignment, nearby edges and centres snap together and red and green guides appear: green for matching centres and red for in-line edges. For finer control, use the arrow keys to nudge the selection.
 
 ![Aligning Objects](/doc/help4/doc_build/images/aligningObjects.png)
 
@@ -2067,7 +2067,7 @@ There is a list of the maps you have previously accessed in the dropdown that is
 
 
 
-The items are in reverse time order - the last map you viewed is at the top of the list.  If two maps in different rooms have the same title, the newer map is shown with the date and time it was created (See 'ESS NEMO Westminster Map (06/04/2026, 09:59:44)' in the image above as an example).  The list scrolls up and down if you have too many recently visited maps to fit the window.
+The items are in reverse time order - the last map you viewed is at the top of the list.  If two maps in different rooms have the same title, the newer map is shown with the date and time it was created.  The list scrolls up and down if you have too many recently visited maps to fit the window.
 
 Clicking the '**New map**' item will give you a blank map.  Clicking '**Save list to file**' will save the list to your local disk.  If you need to reload it later, just drag the file onto the map window.  The list of maps in the file will be merged with any existing list.
 
@@ -2094,7 +2094,7 @@ Excel files need to be formatted in a special way - see [below](#excel).
 
 For example, the map below is the result of importing a GEXF file generated from one of the Gephi sample networks - the relationships between the characters in ['Les Miserables'](https://github.com/gephi/gephi/blob/master/modules/WelcomeScreen/src/main/resources/org/gephi/desktop/welcome/samples/Les%20Miserables.gexf).
 
-![Les Miserables](/doc/help4/doc_build/images/lesmisexportedfromgephiasangexffile.png)
+![Les Miserables](/doc/help4/doc_build/images/lesmisexportedfromgephiasangexffile.webp)
 
 
 
@@ -2179,11 +2179,11 @@ not complete backups:
 
 You can save a high resolution (8192 x 8192 pixels) image of the map as a **Portable Network Graphics** (.png) file.  If no factors or links are selected, the image will show the whole map.  Here is an example of an image of a large map.
 
-![Image Example](/doc/help4/doc_build/images/imageexample.jpg)
+![Image Example](/doc/help4/doc_build/images/imageexample.webp)
 
 If, however, you want the image to include just a portion of the map, select a factor or factors that you want the image to be centred on.  The image will include those factors and the neighbouring ones.  The example below was created after selecting the factors 'Traffic noise' and 'Socio-demographic Mobility Equity' from the map above.
 
-![Subset Image Example](/doc/help4/doc_build/images/subsetimageexample.jpg)
+![Subset Image Example](/doc/help4/doc_build/images/subsetimageexample.webp)
 
 Unless you change the background colour, the image will have a solid white background.  If you would prefer a transparent background (so that, for example, you can paste the image into a presentation and still see the slide background), go to the Background colour well in the [Network tab](/doc/help4/doc_build/manual/Styling.md#network-tab) of the Settings dialog and move the lower slider to the left, to maximum transparency.
 
@@ -2652,17 +2652,15 @@ Click the 'Copy to clipboard' button to copy the web link to the clipboard, and 
 
 There are three buttons on the right. If you click the **Clone map** button, a new browser tab will open with the same map but in a new room - any changes made to this new map will _not_ appear in the original map. You can then send the web address to others, confident that they will not disturb the original map.
 
-![Share Dialog](/doc/help4/doc_build/images/ShareDialog.png)
-
 ## Read-only maps
 
 If you click the **Read only** button, a copy of the map will be made in a new browser tab, but without any of the buttons for modifying the map. It does however include a **Search** button so that users can search the factors and links in the read only map. You can use the web link of this map to distribute it to people whom you want to look at the map, but not change it.
 
-![Navigation Bar for a Read Only Map](/doc/help4/doc_build/images/ReadOnlyNavBar.png)
+![Navigation Bar for a Read Only Map](/doc/help4/doc_build/images/ReadOnlyNavBar.webp)
 
 You may not want users to be able to change this read-only map, but nevertheless be able to clone the map to another that they _can_ edit. For example, you might want to put the read only map (or a link to it) on a public website in read only mode, so that users cannot mess with it, but also allow users to create and then modify their own versions of the map. This can be achieved by checking the box under the **Read only** button before you create the read only copy. The read only copy will be created in a new tab, as before, but its navigation bar will include a **Copy Map** button, as well as the **Search** button. Clicking on this **Copy Map** button puts the map in a new browser tab in editable mode in a new room.
 
-![Copy Map Button](/doc/help4/doc_build/images/CopyButton.png)
+![Copy Map Button](/doc/help4/doc_build/images/CopyButtoninReadOnlyNavBar.png)
 
 ## The Table View
 
@@ -2821,15 +2819,15 @@ As well as the Map View, PRSM also provides an alternative Table View.  This sho
 
 To see a Table View, open a PRSM map, click on the Share button at the top, and click on the Table View button. This will open a new tab in your browser showing the Table View.
 
-![Table View](/images/TableView.png)
+![Table View](/images/TableView.webp)
 
 ## The Table View table
 
 The main part of the Table View when opened shows a table with one row for each of the factors in the map.  On the left are the factors' labels.  To the right, there is  a group of columns that show the format of the factors, a group of columns with various statistics about the factors and a column showing the Notes attached to the factors (you may have to scroll horizontally to the left to see the latter). At the bottom of the table are summaries (counts of how many factors there are, the average betweenness centrality, and so on).  If there are too many factors to fit in the window, you can scroll the table vertically to the top or bottom.
 
-Each group of columns can be hidden so that it is easier to see the other groups by clicking on the downward pointing triangle beside the group name ![Expand Button](/doc/help4/doc_build/images/ExpandSymbol.png).  Clicking on the triangle again reveals the hidden group.
+Each group of columns can be hidden so that it is easier to see the other groups by clicking on the downward pointing triangle beside the group name ▼.  Clicking on the triangle again reveals the hidden group.
 
-![Expanded Table View](/images/ExpandedTableView.png)
+![Expanded Table View](/images/ExpandedTableView.webp)
 
 Use the small up and down arrows in the column headings to sort the table according to the values in that column - one click for ascending  and two for descending.
 
@@ -2838,7 +2836,7 @@ Most of the cells in the table are editable (columns with headings in _italics_ 
 Some columns need further explanation:
 
 - **Select** If  you edit a value in a row that has a check mark (tick) in the first column, the same edit will be made in all the other rows that are checked.  For example, if you check three rows and change the value of the Shape column in any one of the three selected rows to 'ellipse', the other two rows' shape will also change to 'ellipse'.  This is a convenient way to change multiple factors at once. Clicking the check box in the heading of the first column selects only the visible rows (or unselects them if they are all selected).
-- **Style** The values in this column are the styles assigned in the Style panel in the Map view.  '--' is shown for factors that use a style that has not been named.
+- **Style** Select a named factor or link style from the drop-down menu. Individual formatting overrides are preserved. '--' is shown when the current style has not been named; if no styles have been named, name one in the Map View first.
 - **Faded** A factor with a check mark (tick) in this column is displayed faded in the Map view.  The Links to that factor are also faded.  For instance, when you use the 'Show only factors upstream' feature in the Network panel in the Map view, this fades the factors that are downstream. However, using this column in the Table view is more flexible: you can fade any factor on the map.
 - **Relative size** This column can be used to alter the size (width and height) of factors on the map. Enter an integer between 1 and 10; 1 and 10 correspond to the minimum and maximum of the Edit Factor size slider. Factors with no size override also display 1.
 - **Fill colour** Clicking on the cell will open a colour editor that you can use to change the background colour of the factor.
@@ -2846,7 +2844,7 @@ Some columns need further explanation:
 
 Above the table, there are two buttons on the left labelled 'Factors' and 'Links'.  Clicking the Links button displays a similar table but with one row for each Link:
 
-![Table View Links Tab](/images/TableViewLinksTab.png)
+![Table View Links Tab](/images/TableViewLinksTab.webp)
 
 The second and third columns show the labels of the source and target factors for each link.  These cannot be edited - if you want a link to start or end on a different factor, this must be done in the Map view.
 
@@ -2856,11 +2854,11 @@ The other buttons at the top are Filter, Copy, Add column, Undo, Redo and Help.
 
 - **Filter** This enables you to filter rows according to some condition - for example, you might filter out all the rows that have labels that do not have the word 'climate' in them.  Clicking on the button reveals a dialog just above the table:
 
-![Filter](/images/Filter.png)
+![Filter](/images/Filter.webp)
 
-The first drop down menu includes all the columns (except those that are for colours; you cannot filter by colour).  The second drop down menu has a set of conditions to apply to the values in the filter column.  To the right of this is a text box where you can complete the condition.  For example, to filter out all but those factors that have the word 'climate' in their label, you would use:
+The first drop down menu includes all the columns (except those that are for colours; you cannot filter by colour).  The second drop down menu has a set of conditions to apply to the values in the filter column.  To the right of this is a text box where you can complete the condition.  For example, to filter out all but those factors that have the word 'environment' in their label, you would use:
 
-`Label contains Climate`
+`Label contains environment`
 
 To dismiss the filter (and show all rows), click the Filter button again.
 
@@ -2872,7 +2870,7 @@ For check-mark columns, select `is ✓` or `is not ✓` to filter checked or unc
 
 To delete an attribute column (and all its values), click on the small x in the column heading.
 
-![Attribute](/images/Attribute.png)
+![Attribute](/images/Attribute.webp)
 
 - **Undo** Restores the previous edit, including deletion of an attribute column.
 
@@ -2889,7 +2887,7 @@ The Filter and the Select column can be used in combination.  For example, suppo
 3. Click on one of the cells in the Relative Size column.  Edit the value to ‘5’.  This increases the size of this factor (and hence all the other selected factors) to 5.
 4. Look at the Map view. Observe that all the factors with 2 or more links pointing away from them are now larger than the rest.
 
-![OutDegreeFilter](/images/OutDegreeFilter.png)
+![OutDegreeFilter](/images/OutDegreeFilter.webp)
 
 Another, more complicated example: Show only those factors in the map with a value of betweenness centrality greater than some threshold, together with the links that go between these factors, and fade all other factors and links.
 

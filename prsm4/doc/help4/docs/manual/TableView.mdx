@@ -6,19 +6,15 @@ As well as the Map View, PRSM also provides an alternative Table View.  This sho
 
 To see a Table View, open a PRSM map, click on the Share button at the top, and click on the Table View button. This will open a new tab in your browser showing the Table View.  
 
-![Table View](/images/TableView.png)
+![Table View](/images/TableView.webp)
 
 ## The Table View table
 
 The main part of the Table View when opened shows a table with one row for each of the factors in the map.  On the left are the factors' labels.  To the right, there is  a group of columns that show the format of the factors, a group of columns with various statistics about the factors and a column showing the Notes attached to the factors (you may have to scroll horizontally to the left to see the latter). At the bottom of the table are summaries (counts of how many factors there are, the average betweenness centrality, and so on).  If there are too many factors to fit in the window, you can scroll the table vertically to the top or bottom.
 
-Each group of columns can be hidden so that it is easier to see the other groups by clicking on the downward pointing triangle beside the group name <img
-src={normalizeImagePath("/images/ExpandSymbol.png")}
-alt="Expand Button"
-style={{ width: 20, display: "inline" }}
-/>.  Clicking on the triangle again reveals the hidden group.
+Each group of columns can be hidden so that it is easier to see the other groups by clicking on the downward pointing triangle beside the group name ▼.  Clicking on the triangle again reveals the hidden group.
 
-![Expanded Table View](/images/ExpandedTableView.png)
+![Expanded Table View](/images/ExpandedTableView.webp)
 
 Use the small up and down arrows in the column headings to sort the table according to the values in that column - one click for ascending  and two for descending.
 
@@ -35,7 +31,7 @@ Some columns need further explanation:
 
 Above the table, there are two buttons on the left labelled 'Factors' and 'Links'.  Clicking the Links button displays a similar table but with one row for each Link:
 
-![Table View Links Tab](/images/TableViewLinksTab.png)
+![Table View Links Tab](/images/TableViewLinksTab.webp)
 
 The second and third columns show the labels of the source and target factors for each link.  These cannot be edited - if you want a link to start or end on a different factor, this must be done in the Map view.
 
@@ -45,11 +41,11 @@ The other buttons at the top are Filter, Copy, Add column, Undo, Redo and Help.
 
 * **Filter** This enables you to filter rows according to some condition - for example, you might filter out all the rows that have labels that do not have the word 'climate' in them.  Clicking on the button reveals a dialog just above the table:
 
-![Filter](/images/Filter.png)
+![Filter](/images/Filter.webp)
 
-  The first drop down menu includes all the columns (except those that are for colours; you cannot filter by colour).  The second drop down menu has a set of conditions to apply to the values in the filter column.  To the right of this is a text box where you can complete the condition.  For example, to filter out all but those factors that have the word 'climate' in their label, you would use:
+  The first drop down menu includes all the columns (except those that are for colours; you cannot filter by colour).  The second drop down menu has a set of conditions to apply to the values in the filter column.  To the right of this is a text box where you can complete the condition.  For example, to filter out all but those factors that have the word 'environment' in their label, you would use:
 
-`Label contains Climate`
+`Label contains environment`
 
 To dismiss the filter (and show all rows), click the Filter button again.
 
@@ -61,7 +57,7 @@ For check-mark columns, select `is ✓` or `is not ✓` to filter checked or unc
 
 To delete an attribute column (and all its values), click on the small x in the column heading.
 
-![Attribute](/images/Attribute.png)
+![Attribute](/images/Attribute.webp)
 
 * **Undo** Restores the previous edit, including deletion of an attribute column.
 * **Redo** Retracts a previous 'undo'.
@@ -77,7 +73,7 @@ The Filter and the Select column can be used in combination.  For example, suppo
 3. Click on one of the cells in the Relative Size column.  Edit the value to ‘5’.  This increases the size of this factor (and hence all the other selected factors) to 5.
 4. Look at the Map view. Observe that all the factors with 2 or more links pointing away from them are now larger than the rest.
 
-![OutDegreeFilter](/images/OutDegreeFilter.png)
+![OutDegreeFilter](/images/OutDegreeFilter.webp)
 
 Another, more complicated example: Show only those factors in the map with a value of betweenness centrality greater than some threshold, together with the links that go between these factors, and fade all other factors and links.
 
