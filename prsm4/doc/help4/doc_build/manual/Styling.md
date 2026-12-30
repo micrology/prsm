@@ -38,9 +38,19 @@ The legend can be moved by dragging the top of the Legend panel.
 
 ## Links tab
 
-The Links tab is very similar to the Factors tab, except that it relates to the links. Double click a link style to change its colour, arrows, line pattern or link type. The link type (Straight, Curved, Round segements or Round taxi) can follow the network setting (as set in the Link menu in the [Network tab](/doc/help4/doc_build/manual/Styling.md#network-tab)) or be set for that style. Double click an individual link to choose its own link type or return it to the style setting. An individual link choice takes precedence over its style, which in turn takes precedence over the network setting. Dragging a link gives it an individual curve; choosing "Use link style" removes that curve and restores inheritance.
+The Links tab is very similar to the Factors tab, except that it relates to the links.
 
 ![Links Panel](/doc/help4/doc_build/images/LinksPanel.png)
+
+Double click a link style to change its colour, arrows, line pattern or link type.
+
+![Links Style Edit](/doc/help4/doc_build/images/LinkStyleEdit.png)
+
+The link type (Straight, Curved, Round segements or Round taxi) can follow the network setting (as set in the Link menu in the [Network tab](/doc/help4/doc_build/manual/Styling.md#network-tab)) or be set for that style.
+
+![Links Types](/doc/help4/doc_build/images/LinkTypes.png)
+
+Double click an individual link to choose its own link type or return it to the style setting. An individual link choice takes precedence over its style, which in turn takes precedence over the network setting. Dragging a link gives it an individual curve; choosing "Use link style" removes that curve and restores inheritance.
 
 ## Network tab
 
@@ -57,7 +67,7 @@ On the Network tab, there are controls for:
 - **Background** This changes the colour of the background of the network pane.  Click on the colour well to display possible colours.  The default is white, but a black background can also be effective.
 - **Show legend** If the factor and link styles are given names (other than 'Sample'), the styles and their names will be shown in a panel at the left bottom of the network pane headed 'Legend', when this switch is ON.  See the description of the [Legend](#legend).
 - **Show other users** When ON, the positions of other users' mouse pointers are shown in real time.
-- **Show history** When ON, a panel displaying every change to a factor or link (adding a factor or link, editing it or deleting it) is shown. It is possible to 'rollback' the map to the state it was in before a change.  This can be quicker than repeatedly undoing changes with the Undo button.  To rollback, click on the ![settings](/doc/help4/doc_build/images/bootstrap-reboot.svg) button.  You will be asked to confirm the action.  The states of the map for the previous 10 changes are kept. Clicking on the clipboard icon ![Clipboard button](/doc/help4/doc_build/images/history-clipboard-icon.png) copies the log to the clipboard, from where it can be pasted into a spreadsheet or word processor.
+- **Show history** When ON, a panel displaying every change to a factor or link (adding a factor or link, editing it or deleting it) is shown. It is possible to 'rollback' the map to the state it was in before a change.  This can be quicker than repeatedly undoing changes with the Undo button.  To rollback, click on the ![settings](/doc/help4/doc_build/images/bootstrap-reboot.svg) button.  You will be asked to confirm the action.  The states of the map for the previous 10 changes are kept. Clicking on the clipboard icon ![Clipboard button](/doc/help4/doc_build/images/clipboard.svg) copies the log to the clipboard, from where it can be pasted into a spreadsheet or word processor.
 - **Show notes** When a factor or link is selected, normally a Notes panel pops up at the bottom right of the map.  Turning this switch OFF prevents the Notes panels from being displayed.
 - **Show reactions** When this switch is on, a thumbs up (👍) and a thumbs down (👎) symbol appear below each factor.  People can vote using these symbols (for example, to indicate which factors they think most important, or to 'Like' a factor), by clicking on the symbol.  A second click removes their vote.  The numbers beside the symbols indicates how many people have voted.
 
@@ -69,7 +79,7 @@ It is sometimes useful to get PRSM to arrange factors using an automatic procedu
 
 - The _trophic_ algorithm helps to reveal [the causal structure of the map](https://royalsocietypublishing.org/doi/10.1098/rsos.201138). With the trophic layout, the factors are arranged along the horizontal axis according to their positions (their trophic levels) in the overall causal flow within the system, making it easier to identify upstream and downstream factors; the linked chains of influence that connect them; and where factors act on the system within this overall causal structure (which may be upstream or downstream). It will re-arrange the factors and links to create a layout such that all the links point from left to right and are arranged according to [trophic level](https://en.wikipedia.org/wiki/Trophic_level).
 - _Fan_ Arranges the factors in a fan shape starting from a selected factor.  You need to select at least one factor before using this layout option.  It is most useful after displaying the factors up or downstream from a selected factor (see [Analysis](#analysis-tab) below for an explanation of up and downstream).
-- _Force-directed_ This is a 'gravity' algorithm.  Each factor is modelled as though it has a mass that repulses all other factors with a force depending on the inverse square distance away, while the links are modelled as springs that pull the factors together. The algorithm is iterative, i.e. it tries repeatedly to find the best arrangement of factors that balance the repulsive forces between the factors and the attractive forces from the springs.
+- _Force-directed_ This is a 'gravity' algorithm.  Each factor is modelled as though it has a mass that repulses all other factors with a force depending on the inverse square distance away, while the links are modelled as springs that pull the factors together. The algorithm is iterative, i.e. it tries repeatedly to find the best arrangement of factors that balance the repulsive forces between the factors and the attractive forces from the springs. A final adjustment attempts to separate any factors that still overlap.
 - _Hierarchical_ This is good for representing main direction or flow within a network. Factors are placed in hierarchically arranged layers and the ordering of the factors within each layer is chosen in such a way that minimizes the number of crossed links.
 
 There is no best layout algorithm that works for all networks; you need to see which one looks good for your map. If you don't like the effect of an algorithm, you can choose another one, or use the Undo button on the top bar to revert the map to its original layout.

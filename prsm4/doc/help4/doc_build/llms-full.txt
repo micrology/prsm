@@ -1,42 +1,4 @@
 ---
-url: /doc/help4/doc_build/index.md
----
-
-> For AI agents: the complete documentation index is available at /doc/help4/doc_build/llms.txt, the full documentation bundle is available at /doc/help4/doc_build/llms-full.txt.
-
-# Introduction
-
-The Participatory System Mapper (PRSM for short) is a web app that makes it easy for a group of people working together to draw networks (or 'maps') of systems.
-
-![Example map: Some factors causing loss of biodiversity](/images/biodiversityImproved.webp)
-
-## Maps
-
-The network or map can be anything that has items (or 'factors' or 'nodes') connected by links (or 'edges').  Here are some examples:
-
-- People (the nodes) connected by knowing each other
-- Factors or variables causing (the links) changes in other factors
-- Switches connected by wires
-- Computers connected by network links
-- Theories expressed as variables and relationships between them
-- Company boards of directors (the nodes) and the directors that sit on more than one board (the links)
-- Twitter hashtags (the nodes) included together on posts (the links)
-- Scientists (the nodes) co-authoring papers (the links)
-- and so on.
-
-## Systems
-
-The software is aimed at people who are interested in understanding whole systems.  [Wikipedia](https://en.wikipedia.org/wiki/System) defines a system as "a group of interacting or interrelated entities that form a unified whole".
-
-## Participatory system mapping
-
-The app is designed to enable groups of people, each using their own computer (or tablet) to collaborate in the drawing of a map.  They may be sitting around a table, discussing the map as it is created face to face, or working remotely, using audio or video conferencing.  Everyone can participate because every edit (creating nodes and links, arranging them and so on) is broadcast to all the other participants as the changes are made.
-
-When you start the app in your browser, a 'room' is created for you in which to draw your network.  You can add other users to this room to share the work.  Only those with access to the room can see what is being created.
-
-
-
----
 url: /doc/help4/doc_build/manual/AIAssistance.md
 ---
 
@@ -1992,7 +1954,7 @@ url: /doc/help4/doc_build/manual/Drawing.md
 
 In the Settings panel, on the Network tab, setting the 'Switch drawing layer' to ON reveals a group of buttons on the left that enables you to draw shapes, write text, and import images onto the network background.
 
-![Drawing layer](/images/drawingLayer.png)
+![Drawing layer](/images/drawingLayer.webp)
 
 In drawing mode, the background has a faint square grid to help you line up your drawing.
 
@@ -2002,7 +1964,7 @@ Drag over the background grid to move the drawing within the window.
 
 Click a drawing tool to show its options beside the button. Adjust them before drawing, or select a single object to show its options and change it immediately. Clicking the background deselects the object and closes its options.
 
-![Drawing layer samples](/images/drawingLayerSamples.png)
+![Drawing layer samples](/images/drawingLayerSamples.webp)
 
 The handle above the buttons moves the toolbox. Drag it or click it and then click the desired location.
 
@@ -2027,7 +1989,7 @@ The drawing tools are, in order from top to bottom:
 
 Once you have drawn an object, select it by clicking on it. Drag it to move it. Collections are an exception: their position and size follow their factors instead. To aid alignment, nearby edges and centres snap together and red guides appear: dashed for matching centres and dotted otherwise. For finer control, use the arrow keys to nudge the selection.
 
-![Aligning Objevts](/doc/help4/doc_build/images/aligningObjects.png)
+![Aligning Objects](/doc/help4/doc_build/images/aligningObjects.png)
 
 Once an object has been selected, you can change its size, colour and other characteristics using its options panel. Pure white fill is transparent; choose a slightly different shade for an opaque near-white fill. Coloured shapes are shown as slightly translucent in drawing mode. When you exit drawing mode, the shapes regain their full colours and the network appears in front of them.
 
@@ -2048,7 +2010,7 @@ The grouping only lasts until you click on the background to cancel the selectio
 :::tip
 Grouping is useful to place a label inside a shape, for example:
 
-![Labelled Shape](/doc/help4/doc_build/images/labelledShape.png)
+![Labelled Shape](/doc/help4/doc_build/images/labelledShape.webp)
 
 :::
 
@@ -2071,23 +2033,19 @@ Here are a few examples of what you can do with the app:
 
 The first is a theory of change adapted from an [NPC report](https://www.thinknpc.org/resource-hub/ten-steps/).
 
-![NCP Example](/images/NPCexample.png)
+![NCP Example](/images/NPCexample.webp)
 
 The second is a system map about the environmental impact of the transport of goods, developed by a small group of experts working together using the app.
 
-![SCandL Example](/images/SCandLexample.png)
+![SCandL Example](/images/SCandLexample.webp)
 
-The third is a large network of 736 nodes and about 9000 links representing the team members playing in the 2019 football World Cup.
-
-![World Cup 2019 Example](/images/WorldCup2019example.webp)
-
-The fourth is a map of the UK surface transport system focusing on Transport Decarbonisation, Air Quality and Health (see Penn, A. S., Bartington, S. E., Moller, S. J., Hamilton, I., Levine, J. G., Hatcher, K., & Gilbert, N. (2022). Adopting a Whole Systems Approach to Transport Decarbonisation, Air Quality and Health: An Online Participatory Systems Mapping Case Study in the UK. Atmosphere, 13(3), Article 3. [https://doi.org/10.3390/atmos13030492](https://doi.org/10.3390/atmos13030492))
+The third is a map of the UK surface transport system focusing on Transport Decarbonisation, Air Quality and Health (see Penn, A. S., Bartington, S. E., Moller, S. J., Hamilton, I., Levine, J. G., Hatcher, K., & Gilbert, N. (2022). Adopting a Whole Systems Approach to Transport Decarbonisation, Air Quality and Health: An Online Participatory Systems Mapping Case Study in the UK. Atmosphere, 13(3), Article 3. [https://doi.org/10.3390/atmos13030492](https://doi.org/10.3390/atmos13030492))
 
 ![Transition full map](/images/TransitionMapforG0.webp)
 
 and an extract from that map showing the implications of changing the number of electric cars.
 
-![Downstream electric cars](/images/TransitionDownstreamElectricCars.png)
+![Downstream electric cars](/images/TransitionDownstreamElectricCars.webp)
 
 This uses some of the PRSM [analysis](/doc/help4/doc_build/manual/Styling.md#analysis-tab) and [layout](/doc/help4/doc_build/manual/Styling.md#layout) functions: "Show only factors 3 links from the selected factor"; "Show links downstream of the selected factor"; and the "Fan" layout.
 
@@ -2249,7 +2207,7 @@ url: /doc/help4/doc_build/manual/GettingStarted.md
 
 When the app is started for the first time in your browser, there is an option to type in your name and then to follow a brief tour that shows you the main items on the web page.  If you don't enter your name, one is created for you (a sea creature), so that you can remain anonymous.
 
-![Nav Bar icons](/images/start-screen.png)
+![Nav Bar icons](/images/start-screen.webp)
 
 :::tip
 
@@ -2302,7 +2260,7 @@ Holding down the Control (CTRL) key and then moving the mouse pointer will show 
 
 If you map is larger than the browser window, so that some factors are not visible, a miniature version of the whole map appears at the bottom right corner.  A rectangular outline shows the portion of the map that you can see.  The 'minimap' only shows when you can't see the whole of the map.
 
-![Minimap](/images/minimap.png)
+![Minimap](/images/minimap.webp)
 
 You can drag the outline rectangle around the minimap and the visible part of the map follows suit.
 
@@ -2780,9 +2738,19 @@ The legend can be moved by dragging the top of the Legend panel.
 
 ## Links tab
 
-The Links tab is very similar to the Factors tab, except that it relates to the links. Double click a link style to change its colour, arrows, line pattern or link type. The link type (Straight, Curved, Round segements or Round taxi) can follow the network setting (as set in the Link menu in the [Network tab](/doc/help4/doc_build/manual/Styling.md#network-tab)) or be set for that style. Double click an individual link to choose its own link type or return it to the style setting. An individual link choice takes precedence over its style, which in turn takes precedence over the network setting. Dragging a link gives it an individual curve; choosing "Use link style" removes that curve and restores inheritance.
+The Links tab is very similar to the Factors tab, except that it relates to the links.
 
 ![Links Panel](/doc/help4/doc_build/images/LinksPanel.png)
+
+Double click a link style to change its colour, arrows, line pattern or link type.
+
+![Links Style Edit](/doc/help4/doc_build/images/LinkStyleEdit.png)
+
+The link type (Straight, Curved, Round segements or Round taxi) can follow the network setting (as set in the Link menu in the [Network tab](/doc/help4/doc_build/manual/Styling.md#network-tab)) or be set for that style.
+
+![Links Types](/doc/help4/doc_build/images/LinkTypes.png)
+
+Double click an individual link to choose its own link type or return it to the style setting. An individual link choice takes precedence over its style, which in turn takes precedence over the network setting. Dragging a link gives it an individual curve; choosing "Use link style" removes that curve and restores inheritance.
 
 ## Network tab
 
@@ -2799,7 +2767,7 @@ On the Network tab, there are controls for:
 - **Background** This changes the colour of the background of the network pane.  Click on the colour well to display possible colours.  The default is white, but a black background can also be effective.
 - **Show legend** If the factor and link styles are given names (other than 'Sample'), the styles and their names will be shown in a panel at the left bottom of the network pane headed 'Legend', when this switch is ON.  See the description of the [Legend](#legend).
 - **Show other users** When ON, the positions of other users' mouse pointers are shown in real time.
-- **Show history** When ON, a panel displaying every change to a factor or link (adding a factor or link, editing it or deleting it) is shown. It is possible to 'rollback' the map to the state it was in before a change.  This can be quicker than repeatedly undoing changes with the Undo button.  To rollback, click on the ![settings](/doc/help4/doc_build/images/bootstrap-reboot.svg) button.  You will be asked to confirm the action.  The states of the map for the previous 10 changes are kept. Clicking on the clipboard icon ![Clipboard button](/doc/help4/doc_build/images/history-clipboard-icon.png) copies the log to the clipboard, from where it can be pasted into a spreadsheet or word processor.
+- **Show history** When ON, a panel displaying every change to a factor or link (adding a factor or link, editing it or deleting it) is shown. It is possible to 'rollback' the map to the state it was in before a change.  This can be quicker than repeatedly undoing changes with the Undo button.  To rollback, click on the ![settings](/doc/help4/doc_build/images/bootstrap-reboot.svg) button.  You will be asked to confirm the action.  The states of the map for the previous 10 changes are kept. Clicking on the clipboard icon ![Clipboard button](/doc/help4/doc_build/images/clipboard.svg) copies the log to the clipboard, from where it can be pasted into a spreadsheet or word processor.
 - **Show notes** When a factor or link is selected, normally a Notes panel pops up at the bottom right of the map.  Turning this switch OFF prevents the Notes panels from being displayed.
 - **Show reactions** When this switch is on, a thumbs up (👍) and a thumbs down (👎) symbol appear below each factor.  People can vote using these symbols (for example, to indicate which factors they think most important, or to 'Like' a factor), by clicking on the symbol.  A second click removes their vote.  The numbers beside the symbols indicates how many people have voted.
 
@@ -2811,7 +2779,7 @@ It is sometimes useful to get PRSM to arrange factors using an automatic procedu
 
 - The _trophic_ algorithm helps to reveal [the causal structure of the map](https://royalsocietypublishing.org/doi/10.1098/rsos.201138). With the trophic layout, the factors are arranged along the horizontal axis according to their positions (their trophic levels) in the overall causal flow within the system, making it easier to identify upstream and downstream factors; the linked chains of influence that connect them; and where factors act on the system within this overall causal structure (which may be upstream or downstream). It will re-arrange the factors and links to create a layout such that all the links point from left to right and are arranged according to [trophic level](https://en.wikipedia.org/wiki/Trophic_level).
 - _Fan_ Arranges the factors in a fan shape starting from a selected factor.  You need to select at least one factor before using this layout option.  It is most useful after displaying the factors up or downstream from a selected factor (see [Analysis](#analysis-tab) below for an explanation of up and downstream).
-- _Force-directed_ This is a 'gravity' algorithm.  Each factor is modelled as though it has a mass that repulses all other factors with a force depending on the inverse square distance away, while the links are modelled as springs that pull the factors together. The algorithm is iterative, i.e. it tries repeatedly to find the best arrangement of factors that balance the repulsive forces between the factors and the attractive forces from the springs.
+- _Force-directed_ This is a 'gravity' algorithm.  Each factor is modelled as though it has a mass that repulses all other factors with a force depending on the inverse square distance away, while the links are modelled as springs that pull the factors together. The algorithm is iterative, i.e. it tries repeatedly to find the best arrangement of factors that balance the repulsive forces between the factors and the attractive forces from the springs. A final adjustment attempts to separate any factors that still overlap.
 - _Hierarchical_ This is good for representing main direction or flow within a network. Factors are placed in hierarchically arranged layers and the ordering of the factors within each layer is chosen in such a way that minimizes the number of crossed links.
 
 There is no best layout algorithm that works for all networks; you need to see which one looks good for your map. If you don't like the effect of an algorithm, you can choose another one, or use the Undo button on the top bar to revert the map to its original layout.
@@ -2930,5 +2898,52 @@ Another, more complicated example: Show only those factors in the map with a val
 3. Check the box in the heading of the first column.  All the visible factor rows are selected.
 4. Check any one of the cells in the Faded column.  All the selected factors have their Faded cells checked.
 5. Move back to the Map view and observe that all but the factors on the Map that have a Betweenness Centrality greater or equal to the threshold and the links between them have been faded.
+
+
+
+---
+url: /doc/help4/doc_build/manual/index.md
+---
+
+> For AI agents: the complete documentation index is available at /doc/help4/doc_build/llms.txt, the full documentation bundle is available at /doc/help4/doc_build/llms-full.txt.
+
+# 
+
+The Participatory System Mapper (PRSM for short) is a web app that makes it easy for a group of people working together to draw networks (or 'maps') of systems.
+
+![Example map: Some factors causing loss of biodiversity](/images/Biodiversity.webp)
+
+## Maps
+
+The network or map can be anything that has items (or 'factors' or 'nodes') connected by links (or 'edges').  Here are some examples:
+
+- People (the nodes) connected by knowing each other
+- Factors or variables causing (the links) changes in other factors
+- Switches connected by wires
+- Computers connected by network links
+- Theories expressed as variables and relationships between them
+- Company boards of directors (the nodes) and the directors that sit on more than one board (the links)
+- Twitter hashtags (the nodes) included together on posts (the links)
+- Scientists (the nodes) co-authoring papers (the links)
+- and so on.
+
+## Systems
+
+The software is aimed at people who are interested in understanding whole systems.  [Wikipedia](https://en.wikipedia.org/wiki/System) defines a system as "a group of interacting or interrelated entities that form a unified whole".
+
+## Participatory system mapping
+
+The app is designed to enable groups of people, each using their own computer (or tablet) to collaborate in the drawing of a map.  They may be sitting around a table, discussing the map as it is created face to face, or working remotely, using audio or video conferencing.  Everyone can participate because every edit (creating factors and links, arranging them and so on) is broadcast to all the other participants as the changes are made.
+
+When you start the app in your browser, a 'room' is created for you in which to draw your network.  You can add other users to this room to share the work.  Only those with access to the room can see what is being created.
+
+There are several guides that describe how to do Participatory System Mapping, including:
+
+- Barbrook-Johnson, P., & Penn, A. S. (2022). Systems Mapping: How to Build and Use Causal Models of Systems. Palgrave Macmillan / Springer Nature. \[[https://doi.org/10.1007/978-3-031-01919-7](https://doi.org/10.1007/978-3-031-01919-7)] The definitive textbook on causal systems mapping; Chapter 5 walks through running PSM sessions, choosing multiple focal factors, and analyzing networks.
+- Centre for the Evaluation of Complexity Across the Nexus (CECAN). (2023). The Participatory Systems Mapping Toolkit. \[[https://www.cecan.ac.uk/resources/toolkits/the-participatory-systems-mapping-toolkit/](https://www.cecan.ac.uk/resources/toolkits/the-participatory-systems-mapping-toolkit/)]  A live web portal bundling downloadable guides, guidance on using LLMs to support mapping,
+- Penn, A. S., & Barbrook-Johnson, P. (2019). Participatory Systems Mapping: A Practical Guide \[CECAN Toolkit / Practical Guide PDF]. Centre for the Evaluation of Complexity Across the Nexus (CECAN). \[[https://www.cecan.ac.uk/wp-content/uploads/2020/09/PSM-Workshop-method.pdf](https://www.cecan.ac.uk/wp-content/uploads/2020/09/PSM-Workshop-method.pdf)] A hands-on manual breaking down "within-workshop" facilitation into 11 concrete steps.
+- Penn, A. S., & Barbrook-Johnson, P. (2022). How to Design a Participatory Systems Mapping Process \[CECAN Report PDF]. Centre for the Evaluation of Complexity Across the Nexus (CECAN). \[[https://www.cecan.ac.uk/wp-content/uploads/2022/03/How-to-design-a-PSM-process-Final.pdf](https://www.cecan.ac.uk/wp-content/uploads/2022/03/How-to-design-a-PSM-process-Final.pdf)] Focuses on the wider project lifecycle—setting boundaries, selecting diverse stakeholders, and tailoring post-workshop analysis.
+- Sedlacko, M., Martinuzzi, A., Røpke, I., Videira, N., & Antunes, P. (2014). Participatory Systems Mapping for Sustainable Consumption: Discussion of a Method Promoting Systemic Insights. Ecological Economics, 106, 33–43. \[[https://doi.org/10.1016/j.ecolecon.2014.07.002](https://doi.org/10.1016/j.ecolecon.2014.07.002)] Outlines an earlier causal loop diagram–based PSM workshop procedure, useful if your approach leans toward system dynamics feedback loops.
+- Wilkinson, H., Hills, D., Penn, A., & Barbrook-Johnson, P. (2021). Building a Systems-Based Theory of Change Using Participatory Systems Mapping. Evaluation, 27(1), 80–101. \[[https://doi.org/10.1177/1356389020980493](https://doi.org/10.1177/1356389020980493)] Shows how to facilitate PSM specifically to build a systems-based Theory of Change and compares software options.
 
 

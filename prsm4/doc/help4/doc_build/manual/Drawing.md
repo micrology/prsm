@@ -4,7 +4,7 @@
 
 In the Settings panel, on the Network tab, setting the 'Switch drawing layer' to ON reveals a group of buttons on the left that enables you to draw shapes, write text, and import images onto the network background.
 
-![Drawing layer](/images/drawingLayer.png)
+![Drawing layer](/images/drawingLayer.webp)
 
 In drawing mode, the background has a faint square grid to help you line up your drawing.
 
@@ -14,7 +14,7 @@ Drag over the background grid to move the drawing within the window.
 
 Click a drawing tool to show its options beside the button. Adjust them before drawing, or select a single object to show its options and change it immediately. Clicking the background deselects the object and closes its options.
 
-![Drawing layer samples](/images/drawingLayerSamples.png)
+![Drawing layer samples](/images/drawingLayerSamples.webp)
 
 The handle above the buttons moves the toolbox. Drag it or click it and then click the desired location.
 
@@ -39,7 +39,7 @@ The drawing tools are, in order from top to bottom:
 
 Once you have drawn an object, select it by clicking on it. Drag it to move it. Collections are an exception: their position and size follow their factors instead. To aid alignment, nearby edges and centres snap together and red guides appear: dashed for matching centres and dotted otherwise. For finer control, use the arrow keys to nudge the selection.
 
-![Aligning Objevts](/doc/help4/doc_build/images/aligningObjects.png)
+![Aligning Objects](/doc/help4/doc_build/images/aligningObjects.png)
 
 Once an object has been selected, you can change its size, colour and other characteristics using its options panel. Pure white fill is transparent; choose a slightly different shade for an opaque near-white fill. Coloured shapes are shown as slightly translucent in drawing mode. When you exit drawing mode, the shapes regain their full colours and the network appears in front of them.
 
@@ -60,7 +60,7 @@ The grouping only lasts until you click on the background to cancel the selectio
 :::tip
 Grouping is useful to place a label inside a shape, for example:
 
-![Labelled Shape](/doc/help4/doc_build/images/labelledShape.png)
+![Labelled Shape](/doc/help4/doc_build/images/labelledShape.webp)
 
 :::
 

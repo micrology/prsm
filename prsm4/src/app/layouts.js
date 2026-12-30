@@ -19,6 +19,8 @@ cytoscape.use(fcose)
 cytoscape.use(dagre)
 
 const VERTICAL_GAP = 10
+const FORCE_GAP = 10
+const FORCE_SEPARATION_PASSES = 100
 
 export const LAYOUTS = {
   off: 'Off',
@@ -46,6 +48,57 @@ function positionsOf(nodes) {
   const positions = {}
   nodes.forEach((n) => (positions[n.id()] = { ...n.position() }))
   return positions
+}
+
+/**
+ * Gently separate overlapping factor bounds after the force layout settles.
+ * @param {cytoscape.NodeCollection} nodes Factors to separate.
+ * @param {Object<string,{x:number,y:number}>} positions Positions to adjust.
+ * @returns {void}
+ */
+function separateFactors(nodes, positions) {
+  const bounds = nodes.map((node) => {
+    const position = node.position()
+    const box = node.boundingBox({ includeLabels: true, includeOverlays: false })
+    return {
+      position: positions[node.id()],
+      left: box.x1 - position.x,
+      right: box.x2 - position.x,
+      top: box.y1 - position.y,
+      bottom: box.y2 - position.y,
+    }
+  })
+  for (let pass = 0; pass < FORCE_SEPARATION_PASSES; pass++) {
+    let moved = false
+    for (let i = 0; i < bounds.length; i++) {
+      for (let j = i + 1; j < bounds.length; j++) {
+        moved = separatePair(bounds[i], bounds[j]) || moved
+      }
+    }
+    if (!moved) break
+  }
+}
+
+/**
+ * Move two overlapping factor bounds apart along their shorter overlap.
+ * @param {object} a First factor and bounds offsets.
+ * @param {object} b Second factor and bounds offsets.
+ * @returns {boolean} Whether the factors moved.
+ */
+function separatePair(a, b) {
+  const first = a.position
+  const second = b.position
+  const dx = second.x - first.x + (b.left + b.right - a.left - a.right) / 2
+  const dy = second.y - first.y + (b.top + b.bottom - a.top - a.bottom) / 2
+  const overlapX = (a.right - a.left + b.right - b.left) / 2 + FORCE_GAP - Math.abs(dx)
+  const overlapY = (a.bottom - a.top + b.bottom - b.top) / 2 + FORCE_GAP - Math.abs(dy)
+  if (overlapX <= 0.01 || overlapY <= 0.01) return false
+  const axis = overlapX < overlapY ? 'x' : 'y'
+  const direction = Math.sign(axis === 'x' ? dx : dy) || 1
+  const distance = ((axis === 'x' ? overlapX : overlapY) / 2) * direction
+  first[axis] -= distance
+  second[axis] += distance
+  return true
 }
 
 /**
@@ -118,9 +171,10 @@ function fanLayout(cy) {
  * Run one of the Cytoscape layout extensions on the visible factors
  * @param {cytoscape.Core} cy
  * @param {object} options layout options
+ * @param {boolean} [separate] Whether to separate overlapping factors.
  * @returns {Promise<Object<string,{x:number,y:number}>>} the positions it chose
  */
-function runExtension(cy, options) {
+function runExtension(cy, options, separate = false) {
   const nodes = visibleFactors(cy)
   const before = positionsOf(nodes)
   const layout = nodes
@@ -129,6 +183,7 @@ function runExtension(cy, options) {
   return new Promise((resolve) => {
     layout.one('layoutstop', () => {
       const after = positionsOf(nodes)
+      if (separate) separateFactors(nodes, after)
       nodes.forEach((n) => n.position(before[n.id()]))
       resolve(after)
     })
@@ -149,7 +204,21 @@ export async function layoutPositions(name, cy) {
     case 'fan':
       return fanLayout(cy)
     case 'force':
-      return runExtension(cy, { name: 'fcose', randomize: false, quality: 'default' })
+      return runExtension(
+        cy,
+        {
+          name: 'fcose',
+          randomize: false,
+          quality: 'proof',
+          nodeDimensionsIncludeLabels: true,
+          nodeRepulsion: () => 60000,
+          idealEdgeLength: () => 250,
+          gravity: 0.1,
+          tilingPaddingVertical: FORCE_GAP,
+          tilingPaddingHorizontal: FORCE_GAP,
+        },
+        true
+      )
     case 'hierarchical':
       return runExtension(cy, { name: 'dagre', rankDir: 'LR', nodeSep: 30, rankSep: 80 })
     default:

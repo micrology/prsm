@@ -404,6 +404,9 @@
   color: inherit;
   background: transparent;
 }
+#sparklesNode {
+  margin-inline-start: 6px;
+}
 .sparkle:disabled {
   opacity: 0.6;
 }
@@ -487,7 +490,6 @@
   position: fixed;
   inset: auto;
   margin: 0;
-  padding: 4px;
   border: 1px solid var(--shadow-color);
   background: var(--background-opaque-color);
   box-shadow: 0 3px 12px var(--shadow-color);
@@ -495,11 +497,13 @@
 .palette-context-menu button {
   display: block;
   width: 100%;
-  padding: 6px 12px;
-  border: 0;
+  padding: 2px;
+  border: 1px solid grey;
   text-align: left;
   background: var(--background-opaque-color);
   color: var(--primary-color);
+  font-size: 12px;
+  user-select: none;
 }
 .palette-context-menu button:hover,
 .palette-context-menu button:focus-visible {
