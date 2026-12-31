@@ -12,9 +12,9 @@ All factors and links may have Notes associated with them.  These notes are disp
 
 The descriptions may be typed in by hand, or they can be generated using a Large Language Model (LLM), a type of artificial intelligence (AI).
 
-To get AI to create a description, select a node or a link and click on the 'sparkle' button  ![Notes Window button](/doc/help4/doc_build/images/SparkleIcon.png) at the top of the Note panel.  After a short pause, the Note panel will be filled with an AI generated description.  This text can be  - and usually should be - edited to provide more detail and correct any mistakes.  The text may be too long for it all to be visible within the Note panel.  You can scroll the text, or click on the New window icon ![Notes Window button](/doc/help4/doc_build/images/newwindow.png) to copy the text into a much larger window.
+To get AI to create a description, select a node or a link and click on the 'sparkle' button  ![Notes Window button](/doc/help4/doc_build/images/sparkleIcon.png) at the top of the Note panel.  After a short pause, the Note panel will be filled with an AI generated description.  This text can be  - and usually should be - edited to provide more detail and correct any mistakes.  The text may be too long for it all to be visible within the Note panel.  You can scroll the text, or click on the New window icon ![Notes Window button](/doc/help4/doc_build/images/newWindow.png) to copy the text into a much larger window.
 
-![Factor with AI generated Note](/doc/help4/doc_build/images/AIFactorNote.png)
+![Factor with AI generated Note](/doc/help4/doc_build/images/aiFactorNote.png)
 
 The AI is provided with the factor label (or the 'from' and 'to' factor labels for links) as cues for the description, together with the labels of the factors in the map as context. Hence, factor labels should be precise.
 
@@ -61,7 +61,7 @@ Maximum total output length: 200 words.
 
 When you open the map overview (using the toggle at the middle left edge of the map window), the editing toolbar at the top includes the 'Sparkle' button that can be used to get an AI generated description of the whole map. The AI is provided with the map title and the factor labels. The same cautions should be borne in mind: the text it generates should be treated as fallible and only a starting point for a more expert and more informed description. Do not rely on the accuracy of the text, or on the validity of the web links and academic papers cited. It should be carefully checked.
 
-![AI generated map description](/doc/help4/doc_build/images/AIMapDescription.png)
+![AI generated map description](/doc/help4/doc_build/images/aiMapDescription.png)
 
 :::info
 
@@ -1972,7 +1972,7 @@ url: /doc/help4/doc_build/manual/Analysing.md
 
 Once you have a map, you may want to examine it for themes and patterns. This is easiest if you examine portions of the map, or 'sub-maps', one at a time.  PRSM includes several features to make this easier. These are located on the Analysis tab of the Settings dialog.
 
-![Analysis Panel](/doc/help4/doc_build/images/AnalysisPanel.png)
+![Analysis Panel](/doc/help4/doc_build/images/analysisPanel.png)
 
 ## Using PRSM for map analysis
 
@@ -2036,7 +2036,7 @@ With thanks to Alex Penn and Pete Barbrook-Johnson for the original of this tabl
 
 The Analysis panel allows you to view portions of the map and to cluster factors to help with the analysis of the network.
 
-![Analysis Panel](/doc/help4/doc_build/images/AnalysisPanel.png)
+![Analysis Panel](/doc/help4/doc_build/images/analysisPanel.png)
 
 The panel is divided into sections:
 
@@ -2056,15 +2056,15 @@ automatically.
 
 Here is an example.  The first is the original network.
 
-![Show All example](/doc/help4/doc_build/images/ShowAll.png)
+![Show All example](/doc/help4/doc_build/images/showAll.png)
 
 The second is the same network with **Show all paths** between Factors 1 and 7. Notice that Factors 4 and 9 are not on any path.
 
-![Show All paths example](/doc/help4/doc_build/images/ShowAllPaths.png)
+![Show All paths example](/doc/help4/doc_build/images/showAllPaths.png)
 
 The third is the same network with **Show shortest path** between Factors 1 and 7. Notice that two paths are shown, one from 1 to 7 and the other from 7 to 1.  Because there are two paths going in opposite directions, the whole set of paths traces out a feedback loop.
 
-![Shortest Paths example](/doc/help4/doc_build/images/ShowShortestPath.png)
+![Shortest Paths example](/doc/help4/doc_build/images/showShortestPath.png)
 
 The above three options can be combined.  For example, there may be several paths between two Factors: one with a couple of links and others that wind around the map and include many links.  Because they consist of many links, some of the latter paths may not be of much interest.  Choosing both **Show Shortest path** and **Show only Factors 2 (or 3) links away** will display just the shorter paths.
 
@@ -2082,11 +2082,11 @@ These three options only change what is shown on your own map.  Other users' map
 
   For example, here is a simple map before clustering:
 
-![Before clustering example](/doc/help4/doc_build/images/BeforeClustering.png)
+![Before clustering example](/doc/help4/doc_build/images/beforeClustering.png)
 
 and here is the same map after clustering by Style:
 
-![Clustered example](/doc/help4/doc_build/images/Clustered.png)
+![Clustered example](/doc/help4/doc_build/images/clustered.png)
 
 Links to and from cluster factors are labelled with the number of links that they aggregate.
 
@@ -2096,7 +2096,7 @@ A cluster factor must include more than one ordinary factor, so if the clusterin
 
 In addition to these ways of clustering by factor attributes, one can also cluster factors into 'communities'.  Communities are defined by the strength of their links to other factors using the [Louvain cluster detection algorithm](https://arxiv.org/pdf/0803.0476).  The strength of a link is assumed to be 1 unless a numerical attribute called 'weight' has been defined (in the [Table View](/doc/help4/doc_build/manual/TableView.md#table-view)), in which case the strengths are those given by this attribute.  The map below has been clustered by Louvain communities.
 
-![Louvain clusters example](/doc/help4/doc_build/images/Louvain.png)
+![Louvain clusters example](/doc/help4/doc_build/images/louvain.png)
 
 Once the map has been clustered, a cluster factor can be 'unclustered' (its component factors revealed) by right (CTRL) clicking it (see Cluster 5 in the map above), and reclustered by right (CTRL) clicking any of the component factors.  On a tablet or phone with no keyboard, you can do the same by tapping with two fingers. To uncluster the map as a whole, select None from the Cluster pull-down menu.
 
@@ -2178,7 +2178,7 @@ Grouping is useful to place a label inside a shape, for example:
 
 If two shapes overlap, you can move one to be in the front of the other. Right clicking (or tapping with two fingers on a tablet) on an object brings up a popup menu: 'Send to back ' and 'Bring to front'.  Choose one to alter which shape is in front.
 
-![Send to Back/Front menu](/doc/help4/doc_build/images/send-to-back.png)
+![Send to Back/Front menu](/doc/help4/doc_build/images/sendToBack.png)
 
 
 ---
@@ -2193,19 +2193,19 @@ Here are a few examples of what you can do with the app:
 
 The first is a theory of change adapted from an [NPC report](https://www.thinknpc.org/resource-hub/ten-steps/).
 
-![NCP Example](/images/NPCexample.webp)
+![NCP Example](/images/npcExample.webp)
 
 The second is a system map about the environmental impact of the transport of goods, developed by a small group of experts working together using the app.
 
-![SCandL Example](/images/SCandLexample.webp)
+![SCandL Example](/images/scAndLExample.webp)
 
 The third is a map of the UK surface transport system focusing on Transport Decarbonisation, Air Quality and Health (see Penn, A. S., Bartington, S. E., Moller, S. J., Hamilton, I., Levine, J. G., Hatcher, K., & Gilbert, N. (2022). Adopting a Whole Systems Approach to Transport Decarbonisation, Air Quality and Health: An Online Participatory Systems Mapping Case Study in the UK. Atmosphere, 13(3), Article 3. [https://doi.org/10.3390/atmos13030492](https://doi.org/10.3390/atmos13030492))
 
-![Transition full map](/images/TransitionMapforG0.webp)
+![Transition full map](/images/transitionMapForG0.webp)
 
 and an extract from that map showing the implications of changing the number of electric cars.
 
-![Downstream electric cars](/images/TransitionDownstreamElectricCars.webp)
+![Downstream electric cars](/images/transitionDownstreamElectricCars.webp)
 
 This uses some of the PRSM [analysis](/doc/help4/doc_build/manual/Styling.md#analysis-tab) and [layout](/doc/help4/doc_build/manual/Styling.md#layout) functions: "Show only factors 3 links from the selected factor"; "Show links downstream of the selected factor"; and the "Fan" layout.
 
@@ -2223,7 +2223,7 @@ url: /doc/help4/doc_build/manual/Files.md
 
 There is a list of the maps you have previously accessed in the dropdown that is shown when you click on the small downward arrow on the right of the map title. To return to one of these previous maps, click on the item in the menu.
 
-![Map list dropdown](/doc/help4/doc_build/images/Map-list.png)
+![Map list dropdown](/doc/help4/doc_build/images/mapList.png)
 
 
 
@@ -2233,7 +2233,7 @@ Clicking the '**New map**' item will give you a blank map.  Clicking '**Save lis
 
 Often, you will have a set of maps created for a particular project.  It is convenient to have a list of these easily to hand.  If you slide the mouse to the right over the '**Projects**' item, another menu will be shown that includes '**New Project**'. Clicking this requests the name of your project.  You can then add the maps relating to this project as shown below.
 
-![Map list dropdown shown projects](/doc/help4/doc_build/images/Map-list-with-projects.png)
+![Map list dropdown shown projects](/doc/help4/doc_build/images/mapListWithProjects.png)
 
 
 
@@ -2254,11 +2254,11 @@ Excel files need to be formatted in a special way - see [below](#excel).
 
 For example, the map below is the result of importing a GEXF file generated from one of the Gephi sample networks - the relationships between the characters in ['Les Miserables'](https://github.com/gephi/gephi/blob/master/modules/WelcomeScreen/src/main/resources/org/gephi/desktop/welcome/samples/Les%20Miserables.gexf).
 
-![Les Miserables](/doc/help4/doc_build/images/lesmisexportedfromgephiasangexffile.webp)
+![Les Miserables](/doc/help4/doc_build/images/lesMiserables.webp)
 
 
 
-To read in files any of these format, either use the **Open** button ![Open button](/doc/help4/doc_build/images/Open.png) in the top bar, or drop the file on a PRSM map window.  PRSM will work out from the file extension which type of file it is reading.
+To read in files any of these format, either use the **Open** button ![Open button](/doc/help4/doc_build/images/open.png) in the top bar, or drop the file on a PRSM map window.  PRSM will work out from the file extension which type of file it is reading.
 
 On the right of the **Open** button is a small downward pointing triangle.  If you click this, you can choose whether the map to be opened will entirely replace the existing map (the default) or be merged with the current map. For more on merging, see [Merging Maps](/doc/help4/doc_build/manual/Sharing.md#merging-maps).
 
@@ -2317,7 +2317,7 @@ To save the map in PRSM's own format that can be easily opened in another copy o
 
 To save an output file in another format, click on the small downward pointing triangle beside the **Save** button and choose which format you want.
 
-![Save button](/doc/help4/doc_build/images/Save.png)
+![Save button](/doc/help4/doc_build/images/save.png)
 
 
 
@@ -2339,11 +2339,11 @@ not complete backups:
 
 You can save a high resolution (8192 x 8192 pixels) image of the map as a **Portable Network Graphics** (.png) file.  If no factors or links are selected, the image will show the whole map.  Here is an example of an image of a large map.
 
-![Image Example](/doc/help4/doc_build/images/imageexample.webp)
+![Image Example](/doc/help4/doc_build/images/imageExample.webp)
 
 If, however, you want the image to include just a portion of the map, select a factor or factors that you want the image to be centred on.  The image will include those factors and the neighbouring ones.  The example below was created after selecting the factors 'Traffic noise' and 'Socio-demographic Mobility Equity' from the map above.
 
-![Subset Image Example](/doc/help4/doc_build/images/subsetimageexample.webp)
+![Subset Image Example](/doc/help4/doc_build/images/subsetImageExample.webp)
 
 Unless you change the background colour, the image will have a solid white background.  If you would prefer a transparent background (so that, for example, you can paste the image into a presentation and still see the slide background), go to the Background colour well in the [Network tab](/doc/help4/doc_build/manual/Styling.md#network-tab) of the Settings dialog and move the lower slider to the left, to maximum transparency.
 
@@ -2367,7 +2367,7 @@ url: /doc/help4/doc_build/manual/GettingStarted.md
 
 When the app is started for the first time in your browser, there is an option to type in your name and then to follow a brief tour that shows you the main items on the web page.  If you don't enter your name, one is created for you (a sea creature), so that you can remain anonymous.
 
-![Nav Bar icons](/images/start-screen.webp)
+![Nav Bar icons](/images/startScreen.webp)
 
 :::tip
 
@@ -2379,7 +2379,7 @@ This introductory tour is only shown the very first time you use PRSM.  If you w
 
 At the top of the window are a row of buttons.
 
-![Buttons](/doc/help4/doc_build/images/Buttons.png)
+![Buttons](/doc/help4/doc_build/images/buttons.png)
 
 This what they do, from left to right:
 
@@ -2428,7 +2428,7 @@ You can drag the outline rectangle around the minimap and the visible part of th
 
 If you are not sure how to do something with PRSM, you can ask the AI Assistant, which will endeavour to help you with instructions and guidance.  The AI Assistant knows everything in this User Guide and also some things about Participatory System Mapping and how to go about mapping.
 
-The Assistant will appear if you click on the button at the lower left corner: ![AI HelpAssistant button](/doc/help4/doc_build/images/AIAssistantBtn.png).  The button can be dragged elsewhere on the map if it gets in the way.
+The Assistant will appear if you click on the button at the lower left corner: ![AI HelpAssistant button](/doc/help4/doc_build/images/aiAssistantBtn.png).  The button can be dragged elsewhere on the map if it gets in the way.
 
 For other uses of AI within PRSM, see the section on [AI Assistance](/doc/help4/doc_build/manual/AIAssistance.md).
 
@@ -2438,21 +2438,21 @@ If you select just one factor or one link, a small panel appears at th bottom ri
 
 If a factor or link has a note, a small 'card' icon is shown next to it.
 
-![Factor with Note](/doc/help4/doc_build/images/FactorWithNote.png)
+![Factor with Note](/doc/help4/doc_build/images/factorWithNote.png)
 
 A basic editor is provided for writing the Notes.  You can format the text with **bold**, _italic_ or underline, create bulleted or numbered lists, and add web links (URLs) to the text.
 
-Clicking the button ![Notes Window button](/doc/help4/doc_build/images/newwindow.png) at the top right of the panel will open a new window that also shows the notes for the factor or link.  Using this window is easier if you have more than a few words to write.  It also provides a more extensive range of editing buttons:  you can style the text, insert images into the text, change the font and so on.  The small panel version of the notes keeps in sync with the larger window, and the text is saved as you write. When you are finished, click on the map background to deselect the factor or link; this also closes the Note Window.
+Clicking the button ![Notes Window button](/doc/help4/doc_build/images/newWindow.png) at the top right of the panel will open a new window that also shows the notes for the factor or link.  Using this window is easier if you have more than a few words to write.  It also provides a more extensive range of editing buttons:  you can style the text, insert images into the text, change the font and so on.  The small panel version of the notes keeps in sync with the larger window, and the text is saved as you write. When you are finished, click on the map background to deselect the factor or link; this also closes the Note Window.
 
-Clicking the 'Sparkle' button  ![Sparkle Button](/doc/help4/doc_build/images/SparkleIcon.png) will get AI to generate a draft descriptive note.  For further details see the [AI Assistance](/doc/help4/doc_build/manual/AIAssistance.md) section.
+Clicking the 'Sparkle' button  ![Sparkle Button](/doc/help4/doc_build/images/sparkleIcon.png) will get AI to generate a draft descriptive note.  For further details see the [AI Assistance](/doc/help4/doc_build/manual/AIAssistance.md) section.
 
-For factors, there is also a pushpin symbol ![Pushpin](/doc/help4/doc_build/images/PinIcon.png). If this is shown solid white, the factor will be locked into place on the network pane and cannot be dragged elsewhere.  The factor will have a small pushpin symbol at the top left.
+For factors, there is also a pushpin symbol ![Pushpin](/doc/help4/doc_build/images/pinIcon.png). If this is shown solid white, the factor will be locked into place on the network pane and cannot be dragged elsewhere.  The factor will have a small pushpin symbol at the top left.
 
 ### Overview
 
 On the left edge of the map, half way down, is a small tab with three black dots.  Clicking on this opens an **overview panel** where you can describe the map as a whole and enter notes about it.
 
-![Overview Panel](/doc/help4/doc_build/images/OverviewPanel.png)
+![Overview Panel](/doc/help4/doc_build/images/overviewPanel.png)
 
 At the end of the row of editing buttons is another 'Sparkle' button.  Clicking on this will create an AI generated draft of a description of the map.  For further details, see [AI Assistance](/doc/help4/doc_build/manual/AIAssistance.md).
 
@@ -2462,7 +2462,7 @@ Click on the tab again to close the panel.
 
 When you click on the Share button ![Share Button](/doc/help4/doc_build/images/shareButton.png), a dialog box is shown:
 
-![Sharing box](/images/prsm-share.png)
+![Sharing box](/images/prsmShare.png)
 
 Click the 'Copy to clipboard' button to copy the web link to the clipboard, and then paste the link into an email or a text message, send them a copy of the QR code or take a photo of it, or just tell other participants the name of the room (which is a randomly generated set of 4 groups of three letters separated by hyphens).  When they access the link, they will see whatever is in your browser window.
 
@@ -2505,7 +2505,7 @@ If you want to copy these factors and links into another map, open the map in a 
 
 Double clicking on a factor or a link will bring up a small dialog that enables you to change the design of the factor or link - its colour, shape, size or label.
 
-![Editing node](/doc/help4/doc_build/images/Editingnode.png)
+![Editing node](/doc/help4/doc_build/images/editingNode.png)
 
 See [Styling the map](/doc/help4/doc_build/manual/Styling.md#styling-the-map) for more on changing the look of factors and links.
 
@@ -2529,7 +2529,7 @@ url: /doc/help4/doc_build/manual/Introduction.md
 
 The Participatory System Mapper (PRSM for short) is a web app that makes it easy for a group of people working together to draw networks (or 'maps') of systems.
 
-![Example map: Some factors causing loss of biodiversity](/images/Biodiversity.webp)
+![Example map: Some factors causing loss of biodiversity](/images/biodiversity.webp)
 
 ## Maps
 
@@ -2607,7 +2607,7 @@ url: /doc/help4/doc_build/manual/ReleaseNotes.md
 It is now five years since PRSM was first released and during that time, many new features have been added.
 However, some of the coding was showing its age, and newer ideas and software have become available.  We have therefore taken the opportunity to rewrite substantial portions of the code, making PRSM more stable, faster and easier to use.  Despite these internal changes, PRSM looks much the same as before and older maps, even back to version 1, are still readable by the new version.
 
-In addition, some new formatting features have been added:
+In addition, a few new formatting features have been added:
 
 - As well as straight and curved links, links can be shown in 'city block' or 'taxi' style (made up of horizontal and vertical segments) or from rounded segments.
 - Factors can have double borders
@@ -2619,7 +2619,7 @@ PRSM now has a built-in 'chatbot' , the AI Help Assistant, that can help you wit
 tasks related to using the software. The Assistant knows about how to use PRSM and a little about
 Participatory System Mapping and how to do it. You can ask it questions in natural language, and
 it will respond with helpful information. The Assistant is available by clicking on a button at
-the bottom left of the map:![AI Help Assistant button](/doc/help4/doc_build/images/AIAssistantBtn.png).
+the bottom left of the map:![AI Help Assistant button](/doc/help4/doc_build/images/aiAssistantBtn.png).
 
 The retention policy announced in the previous version has now been implemented.
 
@@ -2673,12 +2673,12 @@ there is an updated container with the latest version of PRSM that you should us
 
 New: You can now ask an AI to generate a first-draft description of the map, which is displayed in
 the Map Description panel. To open the panel, click on the small grey button on the left edge of
-the map area and click on the 'Sparkle' ![Sparkle Icon](/doc/help4/doc_build/images/SparkleIcon-white.png) icon. The AI will analyze the factors and links in the map and generate a summary of its contents.
+the map area and click on the 'Sparkle' ![Sparkle Icon](/doc/help4/doc_build/images/sparkleIconWhite.png) icon. The AI will analyze the factors and links in the map and generate a summary of its contents.
 This can be useful for getting an overview of a complex map or for sharing a summary with others
 who may not have time to explore the map in detail.
 
 Similarly, you can ask the AI to generate first-draft descriptions of individual factors and
-links. To do this, click on a factor or link to open its pop-up dialog and click on the 'Sparkle' ![Sparkle Icon](/doc/help4/doc_build/images/SparkleIcon.png) icon there. The AI will analyze the factor and its links and generate a description of it.
+links. To do this, click on a factor or link to open its pop-up dialog and click on the 'Sparkle' ![Sparkle Icon](/doc/help4/doc_build/images/sparkleIcon.png) icon there. The AI will analyze the factor and its links and generate a description of it.
 
 The AI-generated descriptions are just a starting point. You can edit and refine them as needed.
 The quality of the descriptions will depend on the complexity of the map and the information it
@@ -2805,7 +2805,7 @@ url: /doc/help4/doc_build/manual/Sharing.md
 
 When you click on the Share button ![Share Button](/doc/help4/doc_build/images/shareButton.png), a dialog box is shown:
 
-![Sharing box](/images/prsm-share.png)
+![Sharing box](/images/prsmShare.png)
 
 Click the 'Copy to clipboard' button to copy the web link to the clipboard, and then paste the link into an email or a text message, send them a copy of the QR code or take a photo of it, or just tell other participants the name of the room (which is a randomly generated set of 4 groups of three letters separated by hyphens).  When they access the link, they will see whatever is in your browser window.
 
@@ -2817,11 +2817,11 @@ There are three buttons on the right. If you click the **Clone map** button, a n
 
 If you click the **Read only** button, a copy of the map will be made in a new browser tab, but without any of the buttons for modifying the map. It does however include a **Search** button so that users can search the factors and links in the read only map. You can use the web link of this map to distribute it to people whom you want to look at the map, but not change it.
 
-![Navigation Bar for a Read Only Map](/doc/help4/doc_build/images/ReadOnlyNavBar.webp)
+![Navigation Bar for a Read Only Map](/doc/help4/doc_build/images/readOnlyNavBar.webp)
 
 You may not want users to be able to change this read-only map, but nevertheless be able to clone the map to another that they _can_ edit. For example, you might want to put the read only map (or a link to it) on a public website in read only mode, so that users cannot mess with it, but also allow users to create and then modify their own versions of the map. This can be achieved by checking the box under the **Read only** button before you create the read only copy. The read only copy will be created in a new tab, as before, but its navigation bar will include a **Copy Map** button, as well as the **Search** button. Clicking on this **Copy Map** button puts the map in a new browser tab in editable mode in a new room.
 
-![Copy Map Button](/doc/help4/doc_build/images/CopyButtoninReadOnlyNavBar.png)
+![Copy Map Button](/doc/help4/doc_build/images/copyButtonInReadOnlyNavBar.png)
 
 ## The Table View
 
@@ -2838,7 +2838,7 @@ To merge two maps, follow these steps (repeat them to merge additional maps):
 3. Return to the first map and hover with the mouse pointer over the small downward facing triangle next to the **Open** button.  Select **Merge** from the menu.
 4. A dialog will appear. Paste in the web link of the other map and click on the **Merge** button.
 
-![Map merging dialog](/doc/help4/doc_build/images/MergeMapsDialog.png)
+![Map merging dialog](/doc/help4/doc_build/images/mergeMapsDialog.png)
 
 Let's call the map that is receiving the merge, map A, and the map that is being merged into it, map B.  The merge will:
 
@@ -2861,37 +2861,37 @@ url: /doc/help4/doc_build/manual/Styling.md
 
 # Styling the map
 
-The view you see when you first open the app is intentionally very simple, but hidden away are many more features.  To access these, click on the last, Settings, button on the top bar: ![Settings Button](/doc/help4/doc_build/images/SettingsButton.png).  This will reveal a panel with a set of four tabs: Factors, Links, Network and Analysis, with the Factors tab open.
+The view you see when you first open the app is intentionally very simple, but hidden away are many more features.  To access these, click on the last, Settings, button on the top bar: ![Settings Button](/doc/help4/doc_build/images/settingsButton.png).  This will reveal a panel with a set of four tabs: Factors, Links, Network and Analysis, with the Factors tab open.
 
 The panel showing the tabs can moved across the network pane: drag it using the thin black strip at the top of the panel above the tab buttons.  This can be useful if the panel gets in the way of seeing the network.
 
 ## Factors tab
 
-![Factors Panel](/doc/help4/doc_build/images/FactorsPanel.png)
+![Factors Panel](/doc/help4/doc_build/images/factorsPanel.png)
 
 There are 15 sample styles for how factors can look.  If you select a factor from the network and then click on one of the 15 styles, the factor will change to resemble the style.  As a short cut, if you click on the 'Select all factors' button at the bottom, and then click on a style, all the factors will change to the chosen style.
 
 Double clicking on any of the 15 styles opens a dialog box to change the style:
 
-![Factors Style](/doc/help4/doc_build/images/FactorsStyle.png)
+![Factors Style](/doc/help4/doc_build/images/factorsStyle.png)
 
 There are options to change the colour of the background (the 'fill'), the border and the font, to change the shape, for example to a star or a disc, to change the border from solid to dashed, dotted, or double, and to change the label's font and size.  To remove the border, set its width to zero.
 
 Clicking on one of the coloured circles ('colour wells') brings up a dialog to choose a colour.
 
-![Colour wheel](/doc/help4/doc_build/images/ColourWheel.png)
+![Colour wheel](/doc/help4/doc_build/images/colourWheel.png)
 
 The circle can be used to adjust the colour.  Click somewhere in the circle to choose a colour. The upper slider varies the darkness of the colour and the lower slider adjusts the transparency (the 'alpha' value).  The bottom squares record the last eight colours used - you can click on one of these to restore that specific colour.
 
 If you right click (or CTRL click) on one of the style samples, there is a menu with which you can either select all the factors that have that style, or fade them allso that they recede into the background.
 
-![Factor Right Click menu](/doc/help4/doc_build/images/FactorsRightClick.png)
+![Factor Right Click menu](/doc/help4/doc_build/images/factorsRightClick.png)
 
 ### Legend
 
 You can also change the name of the style.  If you do so, this name will appear on the network pane as one item in the Legend.  So, for example, if you had some factors that are Activities, some that are Change mechanisms, some Outcomes and some Impacts, you could give four of the styles these names, colour their fills red, orange, yellow and blue, and then apply these styles to the appropriate factors in the network.  If the Legend switch is ON in the [Network tab](/doc/help4/doc_build/manual/Styling.md#network-tab), the legend will be automatically displayed on the network pane:
 
-![Legend](/images/Legend.png)
+![Legend](/images/legend.png)
 
 The legend can be moved by dragging the top of the Legend panel.
 
@@ -2899,15 +2899,15 @@ The legend can be moved by dragging the top of the Legend panel.
 
 The Links tab is very similar to the Factors tab, except that it relates to the links.
 
-![Links Panel](/doc/help4/doc_build/images/LinksPanel.png)
+![Links Panel](/doc/help4/doc_build/images/linksPanel.png)
 
 Double click a link style to change its colour, arrows, line pattern or link type.
 
-![Links Style Edit](/doc/help4/doc_build/images/LinkStyleEdit.png)
+![Links Style Edit](/doc/help4/doc_build/images/linkStyleEdit.png)
 
 The link type (Straight, Curved, Round segements or Round taxi) can follow the network setting (as set in the Link menu in the [Network tab](/doc/help4/doc_build/manual/Styling.md#network-tab)) or be set for that style.
 
-![Links Types](/doc/help4/doc_build/images/LinkTypes.png)
+![Links Types](/doc/help4/doc_build/images/linkTypes.png)
 
 Double click an individual link to choose its own link type or return it to the style setting. An individual link choice takes precedence over its style, which in turn takes precedence over the network setting. Dragging a link gives it an individual curve; choosing "Use link style" removes that curve and restores inheritance.
 
@@ -2915,7 +2915,7 @@ Double click an individual link to choose its own link type or return it to the 
 
 The Network tab enables you to change many aspects of the network visualisation and what is shown in the window.
 
-![Network Panel](/doc/help4/doc_build/images/NetworkPanel.png)
+![Network Panel](/doc/help4/doc_build/images/networkPanel.png)
 
 On the Network tab, there are controls for:
 
@@ -2926,11 +2926,11 @@ On the Network tab, there are controls for:
 - **Background** This changes the colour of the background of the network pane.  Click on the colour well to display possible colours.  The default is white, but a black background can also be effective.
 - **Show legend** If the factor and link styles are given names (other than 'Sample'), the styles and their names will be shown in a panel at the left bottom of the network pane headed 'Legend', when this switch is ON.  See the description of the [Legend](#legend).
 - **Show other users** When ON, the positions of other users' mouse pointers are shown in real time.
-- **Show history** When ON, a panel displaying every change to a factor or link (adding a factor or link, editing it or deleting it) is shown. It is possible to 'rollback' the map to the state it was in before a change.  This can be quicker than repeatedly undoing changes with the Undo button.  To rollback, click on the ![settings](/doc/help4/doc_build/images/bootstrap-reboot.svg) button.  You will be asked to confirm the action.  The states of the map for the previous 10 changes are kept. Clicking on the clipboard icon ![Clipboard button](/doc/help4/doc_build/images/clipboard.svg) copies the log to the clipboard, from where it can be pasted into a spreadsheet or word processor.
+- **Show history** When ON, a panel displaying every change to a factor or link (adding a factor or link, editing it or deleting it) is shown. It is possible to 'rollback' the map to the state it was in before a change.  This can be quicker than repeatedly undoing changes with the Undo button.  To rollback, click on the ![settings](/doc/help4/doc_build/images/bootstrapReboot.svg) button.  You will be asked to confirm the action.  The states of the map for the previous 10 changes are kept. Clicking on the clipboard icon ![Clipboard button](/doc/help4/doc_build/images/clipboard.svg) copies the log to the clipboard, from where it can be pasted into a spreadsheet or word processor.
 - **Show notes** When a factor or link is selected, normally a Notes panel pops up at the bottom right of the map.  Turning this switch OFF prevents the Notes panels from being displayed.
 - **Show reactions** When this switch is on, a thumbs up (👍) and a thumbs down (👎) symbol appear below each factor.  People can vote using these symbols (for example, to indicate which factors they think most important, or to 'Like' a factor), by clicking on the symbol.  A second click removes their vote.  The numbers beside the symbols indicates how many people have voted.
 
-![Reactions](/doc/help4/doc_build/images/FactorReactions.png)
+![Reactions](/doc/help4/doc_build/images/factorReactions.png)
 
 ### Layout
 
@@ -2947,7 +2947,7 @@ There is no best layout algorithm that works for all networks; you need to see w
 
 The Analysis tab allows you to view portions of the map and to cluster factors to help with the analysis of the network (see the [Analysis](/doc/help4/doc_build/manual/Analysing.md#analysing-the-map) section for help on how this can be useful).
 
-![Analysis Panel](/doc/help4/doc_build/images/AnalysisPanel.png)
+![Analysis Panel](/doc/help4/doc_build/images/analysisPanel.png)
 
 The panel is divided into five sections:
 
@@ -2980,7 +2980,7 @@ As well as the Map View, PRSM also provides an alternative Table View.  This sho
 
 To see a Table View, open a PRSM map, click on the Share button at the top, and click on the Table View button. This will open a new tab in your browser showing the Table View.
 
-![Table View](/images/TableView.webp)
+![Table View](/images/tableView.webp)
 
 ## The Table View table
 
@@ -2988,7 +2988,7 @@ The main part of the Table View when opened shows a table with one row for each 
 
 Each group of columns can be hidden so that it is easier to see the other groups by clicking on the downward pointing triangle beside the group name ▼.  Clicking on the triangle again reveals the hidden group.
 
-![Expanded Table View](/images/ExpandedTableView.webp)
+![Expanded Table View](/images/expandedTableView.webp)
 
 Use the small up and down arrows in the column headings to sort the table according to the values in that column - one click for ascending  and two for descending.
 
@@ -3005,7 +3005,7 @@ Some columns need further explanation:
 
 Above the table, there are two buttons on the left labelled 'Factors' and 'Links'.  Clicking the Links button displays a similar table but with one row for each Link:
 
-![Table View Links Tab](/images/TableViewLinksTab.webp)
+![Table View Links Tab](/images/tableViewLinksTab.webp)
 
 The second and third columns show the labels of the source and target factors for each link.  These cannot be edited - if you want a link to start or end on a different factor, this must be done in the Map view.
 
@@ -3015,7 +3015,7 @@ The other buttons at the top are Filter, Copy, Add column, Undo, Redo and Help.
 
 - **Filter** This enables you to filter rows according to some condition - for example, you might filter out all the rows that have labels that do not have the word 'climate' in them.  Clicking on the button reveals a dialog just above the table:
 
-![Filter](/images/Filter.webp)
+![Filter](/images/filter.webp)
 
 The first drop down menu includes all the columns (except those that are for colours; you cannot filter by colour).  The second drop down menu has a set of conditions to apply to the values in the filter column.  To the right of this is a text box where you can complete the condition.  For example, to filter out all but those factors that have the word 'environment' in their label, you would use:
 
@@ -3031,7 +3031,7 @@ For check-mark columns, select `is ✓` or `is not ✓` to filter checked or unc
 
 To delete an attribute column (and all its values), click on the small x in the column heading.
 
-![Attribute](/images/Attribute.webp)
+![Attribute](/images/attribute.webp)
 
 - **Undo** Restores the previous edit, including deletion of an attribute column.
 
@@ -3048,7 +3048,7 @@ The Filter and the Select column can be used in combination.  For example, suppo
 3. Click on one of the cells in the Relative Size column.  Edit the value to ‘5’.  This increases the size of this factor (and hence all the other selected factors) to 5.
 4. Look at the Map view. Observe that all the factors with 2 or more links pointing away from them are now larger than the rest.
 
-![OutDegreeFilter](/images/OutDegreeFilter.webp)
+![OutDegreeFilter](/images/outDegreeFilter.webp)
 
 Another, more complicated example: Show only those factors in the map with a value of betweenness centrality greater than some threshold, together with the links that go between these factors, and fade all other factors and links.
 
@@ -3070,7 +3070,7 @@ url: /doc/help4/doc_build/manual/index.md
 
 The Participatory System Mapper (PRSM for short) is a web app that makes it easy for a group of people working together to draw networks (or 'maps') of systems.
 
-![Example map: Some factors causing loss of biodiversity](/images/Biodiversity.webp)
+![Example map: Some factors causing loss of biodiversity](/images/biodiversity.webp)
 
 ## Maps
 

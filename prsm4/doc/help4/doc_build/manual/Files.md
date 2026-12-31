@@ -6,7 +6,7 @@
 
 There is a list of the maps you have previously accessed in the dropdown that is shown when you click on the small downward arrow on the right of the map title. To return to one of these previous maps, click on the item in the menu.
 
-![Map list dropdown](/doc/help4/doc_build/images/Map-list.png)
+![Map list dropdown](/doc/help4/doc_build/images/mapList.png)
 
 
 
@@ -16,7 +16,7 @@ Clicking the '**New map**' item will give you a blank map.  Clicking '**Save lis
 
 Often, you will have a set of maps created for a particular project.  It is convenient to have a list of these easily to hand.  If you slide the mouse to the right over the '**Projects**' item, another menu will be shown that includes '**New Project**'. Clicking this requests the name of your project.  You can then add the maps relating to this project as shown below.
 
-![Map list dropdown shown projects](/doc/help4/doc_build/images/Map-list-with-projects.png)
+![Map list dropdown shown projects](/doc/help4/doc_build/images/mapListWithProjects.png)
 
 
 
@@ -37,11 +37,11 @@ Excel files need to be formatted in a special way - see [below](#excel).
 
 For example, the map below is the result of importing a GEXF file generated from one of the Gephi sample networks - the relationships between the characters in ['Les Miserables'](https://github.com/gephi/gephi/blob/master/modules/WelcomeScreen/src/main/resources/org/gephi/desktop/welcome/samples/Les%20Miserables.gexf).
 
-![Les Miserables](/doc/help4/doc_build/images/lesmisexportedfromgephiasangexffile.webp)
+![Les Miserables](/doc/help4/doc_build/images/lesMiserables.webp)
 
 
 
-To read in files any of these format, either use the **Open** button ![Open button](/doc/help4/doc_build/images/Open.png) in the top bar, or drop the file on a PRSM map window.  PRSM will work out from the file extension which type of file it is reading.
+To read in files any of these format, either use the **Open** button ![Open button](/doc/help4/doc_build/images/open.png) in the top bar, or drop the file on a PRSM map window.  PRSM will work out from the file extension which type of file it is reading.
 
 On the right of the **Open** button is a small downward pointing triangle.  If you click this, you can choose whether the map to be opened will entirely replace the existing map (the default) or be merged with the current map. For more on merging, see [Merging Maps](/doc/help4/doc_build/manual/Sharing.md#merging-maps).
 
@@ -100,7 +100,7 @@ To save the map in PRSM's own format that can be easily opened in another copy o
 
 To save an output file in another format, click on the small downward pointing triangle beside the **Save** button and choose which format you want.
 
-![Save button](/doc/help4/doc_build/images/Save.png)
+![Save button](/doc/help4/doc_build/images/save.png)
 
 
 
@@ -122,11 +122,11 @@ not complete backups:
 
 You can save a high resolution (8192 x 8192 pixels) image of the map as a **Portable Network Graphics** (.png) file.  If no factors or links are selected, the image will show the whole map.  Here is an example of an image of a large map.
 
-![Image Example](/doc/help4/doc_build/images/imageexample.webp)
+![Image Example](/doc/help4/doc_build/images/imageExample.webp)
 
 If, however, you want the image to include just a portion of the map, select a factor or factors that you want the image to be centred on.  The image will include those factors and the neighbouring ones.  The example below was created after selecting the factors 'Traffic noise' and 'Socio-demographic Mobility Equity' from the map above.
 
-![Subset Image Example](/doc/help4/doc_build/images/subsetimageexample.webp)
+![Subset Image Example](/doc/help4/doc_build/images/subsetImageExample.webp)
 
 Unless you change the background colour, the image will have a solid white background.  If you would prefer a transparent background (so that, for example, you can paste the image into a presentation and still see the slide background), go to the Background colour well in the [Network tab](/doc/help4/doc_build/manual/Styling.md#network-tab) of the Settings dialog and move the lower slider to the left, to maximum transparency.
 

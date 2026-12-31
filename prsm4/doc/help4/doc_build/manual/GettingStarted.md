@@ -4,7 +4,7 @@
 
 When the app is started for the first time in your browser, there is an option to type in your name and then to follow a brief tour that shows you the main items on the web page.  If you don't enter your name, one is created for you (a sea creature), so that you can remain anonymous.
 
-![Nav Bar icons](/images/start-screen.webp)
+![Nav Bar icons](/images/startScreen.webp)
 
 :::tip
 
@@ -16,7 +16,7 @@ This introductory tour is only shown the very first time you use PRSM.  If you w
 
 At the top of the window are a row of buttons.
 
-![Buttons](/doc/help4/doc_build/images/Buttons.png)
+![Buttons](/doc/help4/doc_build/images/buttons.png)
 
 This what they do, from left to right:
 
@@ -65,7 +65,7 @@ You can drag the outline rectangle around the minimap and the visible part of th
 
 If you are not sure how to do something with PRSM, you can ask the AI Assistant, which will endeavour to help you with instructions and guidance.  The AI Assistant knows everything in this User Guide and also some things about Participatory System Mapping and how to go about mapping.
 
-The Assistant will appear if you click on the button at the lower left corner: ![AI HelpAssistant button](/doc/help4/doc_build/images/AIAssistantBtn.png).  The button can be dragged elsewhere on the map if it gets in the way.
+The Assistant will appear if you click on the button at the lower left corner: ![AI HelpAssistant button](/doc/help4/doc_build/images/aiAssistantBtn.png).  The button can be dragged elsewhere on the map if it gets in the way.
 
 For other uses of AI within PRSM, see the section on [AI Assistance](/doc/help4/doc_build/manual/AIAssistance.md).
 
@@ -75,21 +75,21 @@ If you select just one factor or one link, a small panel appears at th bottom ri
 
 If a factor or link has a note, a small 'card' icon is shown next to it.
 
-![Factor with Note](/doc/help4/doc_build/images/FactorWithNote.png)
+![Factor with Note](/doc/help4/doc_build/images/factorWithNote.png)
 
 A basic editor is provided for writing the Notes.  You can format the text with **bold**, _italic_ or underline, create bulleted or numbered lists, and add web links (URLs) to the text.
 
-Clicking the button ![Notes Window button](/doc/help4/doc_build/images/newwindow.png) at the top right of the panel will open a new window that also shows the notes for the factor or link.  Using this window is easier if you have more than a few words to write.  It also provides a more extensive range of editing buttons:  you can style the text, insert images into the text, change the font and so on.  The small panel version of the notes keeps in sync with the larger window, and the text is saved as you write. When you are finished, click on the map background to deselect the factor or link; this also closes the Note Window.
+Clicking the button ![Notes Window button](/doc/help4/doc_build/images/newWindow.png) at the top right of the panel will open a new window that also shows the notes for the factor or link.  Using this window is easier if you have more than a few words to write.  It also provides a more extensive range of editing buttons:  you can style the text, insert images into the text, change the font and so on.  The small panel version of the notes keeps in sync with the larger window, and the text is saved as you write. When you are finished, click on the map background to deselect the factor or link; this also closes the Note Window.
 
-Clicking the 'Sparkle' button  ![Sparkle Button](/doc/help4/doc_build/images/SparkleIcon.png) will get AI to generate a draft descriptive note.  For further details see the [AI Assistance](/doc/help4/doc_build/manual/AIAssistance.md) section.
+Clicking the 'Sparkle' button  ![Sparkle Button](/doc/help4/doc_build/images/sparkleIcon.png) will get AI to generate a draft descriptive note.  For further details see the [AI Assistance](/doc/help4/doc_build/manual/AIAssistance.md) section.
 
-For factors, there is also a pushpin symbol ![Pushpin](/doc/help4/doc_build/images/PinIcon.png). If this is shown solid white, the factor will be locked into place on the network pane and cannot be dragged elsewhere.  The factor will have a small pushpin symbol at the top left.
+For factors, there is also a pushpin symbol ![Pushpin](/doc/help4/doc_build/images/pinIcon.png). If this is shown solid white, the factor will be locked into place on the network pane and cannot be dragged elsewhere.  The factor will have a small pushpin symbol at the top left.
 
 ### Overview
 
 On the left edge of the map, half way down, is a small tab with three black dots.  Clicking on this opens an **overview panel** where you can describe the map as a whole and enter notes about it.
 
-![Overview Panel](/doc/help4/doc_build/images/OverviewPanel.png)
+![Overview Panel](/doc/help4/doc_build/images/overviewPanel.png)
 
 At the end of the row of editing buttons is another 'Sparkle' button.  Clicking on this will create an AI generated draft of a description of the map.  For further details, see [AI Assistance](/doc/help4/doc_build/manual/AIAssistance.md).
 
@@ -99,7 +99,7 @@ Click on the tab again to close the panel.
 
 When you click on the Share button ![Share Button](/doc/help4/doc_build/images/shareButton.png), a dialog box is shown:
 
-![Sharing box](/images/prsm-share.png)
+![Sharing box](/images/prsmShare.png)
 
 Click the 'Copy to clipboard' button to copy the web link to the clipboard, and then paste the link into an email or a text message, send them a copy of the QR code or take a photo of it, or just tell other participants the name of the room (which is a randomly generated set of 4 groups of three letters separated by hyphens).  When they access the link, they will see whatever is in your browser window.
 
@@ -142,7 +142,7 @@ If you want to copy these factors and links into another map, open the map in a 
 
 Double clicking on a factor or a link will bring up a small dialog that enables you to change the design of the factor or link - its colour, shape, size or label.
 
-![Editing node](/doc/help4/doc_build/images/Editingnode.png)
+![Editing node](/doc/help4/doc_build/images/editingNode.png)
 
 See [Styling the map](/doc/help4/doc_build/manual/Styling.md#styling-the-map) for more on changing the look of factors and links.
 

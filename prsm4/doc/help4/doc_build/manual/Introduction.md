@@ -4,7 +4,7 @@
 
 The Participatory System Mapper (PRSM for short) is a web app that makes it easy for a group of people working together to draw networks (or 'maps') of systems.
 
-![Example map: Some factors causing loss of biodiversity](/images/Biodiversity.webp)
+![Example map: Some factors causing loss of biodiversity](/images/biodiversity.webp)
 
 ## Maps
 

@@ -4,7 +4,7 @@
 
 Once you have a map, you may want to examine it for themes and patterns. This is easiest if you examine portions of the map, or 'sub-maps', one at a time.  PRSM includes several features to make this easier. These are located on the Analysis tab of the Settings dialog.
 
-![Analysis Panel](/doc/help4/doc_build/images/AnalysisPanel.png)
+![Analysis Panel](/doc/help4/doc_build/images/analysisPanel.png)
 
 ## Using PRSM for map analysis
 
@@ -68,7 +68,7 @@ With thanks to Alex Penn and Pete Barbrook-Johnson for the original of this tabl
 
 The Analysis panel allows you to view portions of the map and to cluster factors to help with the analysis of the network.
 
-![Analysis Panel](/doc/help4/doc_build/images/AnalysisPanel.png)
+![Analysis Panel](/doc/help4/doc_build/images/analysisPanel.png)
 
 The panel is divided into sections:
 
@@ -88,15 +88,15 @@ automatically.
 
 Here is an example.  The first is the original network.
 
-![Show All example](/doc/help4/doc_build/images/ShowAll.png)
+![Show All example](/doc/help4/doc_build/images/showAll.png)
 
 The second is the same network with **Show all paths** between Factors 1 and 7. Notice that Factors 4 and 9 are not on any path.
 
-![Show All paths example](/doc/help4/doc_build/images/ShowAllPaths.png)
+![Show All paths example](/doc/help4/doc_build/images/showAllPaths.png)
 
 The third is the same network with **Show shortest path** between Factors 1 and 7. Notice that two paths are shown, one from 1 to 7 and the other from 7 to 1.  Because there are two paths going in opposite directions, the whole set of paths traces out a feedback loop.
 
-![Shortest Paths example](/doc/help4/doc_build/images/ShowShortestPath.png)
+![Shortest Paths example](/doc/help4/doc_build/images/showShortestPath.png)
 
 The above three options can be combined.  For example, there may be several paths between two Factors: one with a couple of links and others that wind around the map and include many links.  Because they consist of many links, some of the latter paths may not be of much interest.  Choosing both **Show Shortest path** and **Show only Factors 2 (or 3) links away** will display just the shorter paths.
 
@@ -114,11 +114,11 @@ These three options only change what is shown on your own map.  Other users' map
 
   For example, here is a simple map before clustering:
 
-![Before clustering example](/doc/help4/doc_build/images/BeforeClustering.png)
+![Before clustering example](/doc/help4/doc_build/images/beforeClustering.png)
 
 and here is the same map after clustering by Style:
 
-![Clustered example](/doc/help4/doc_build/images/Clustered.png)
+![Clustered example](/doc/help4/doc_build/images/clustered.png)
 
 Links to and from cluster factors are labelled with the number of links that they aggregate.
 
@@ -128,7 +128,7 @@ A cluster factor must include more than one ordinary factor, so if the clusterin
 
 In addition to these ways of clustering by factor attributes, one can also cluster factors into 'communities'.  Communities are defined by the strength of their links to other factors using the [Louvain cluster detection algorithm](https://arxiv.org/pdf/0803.0476).  The strength of a link is assumed to be 1 unless a numerical attribute called 'weight' has been defined (in the [Table View](/doc/help4/doc_build/manual/TableView.md#table-view)), in which case the strengths are those given by this attribute.  The map below has been clustered by Louvain communities.
 
-![Louvain clusters example](/doc/help4/doc_build/images/Louvain.png)
+![Louvain clusters example](/doc/help4/doc_build/images/louvain.png)
 
 Once the map has been clustered, a cluster factor can be 'unclustered' (its component factors revealed) by right (CTRL) clicking it (see Cluster 5 in the map above), and reclustered by right (CTRL) clicking any of the component factors.  On a tablet or phone with no keyboard, you can do the same by tapping with two fingers. To uncluster the map as a whole, select None from the Cluster pull-down menu.
 

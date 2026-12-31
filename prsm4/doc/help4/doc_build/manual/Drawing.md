@@ -68,4 +68,4 @@ Grouping is useful to place a label inside a shape, for example:
 
 If two shapes overlap, you can move one to be in the front of the other. Right clicking (or tapping with two fingers on a tablet) on an object brings up a popup menu: 'Send to back ' and 'Bring to front'.  Choose one to alter which shape is in front.
 
-![Send to Back/Front menu](/doc/help4/doc_build/images/send-to-back.png)
+![Send to Back/Front menu](/doc/help4/doc_build/images/sendToBack.png)

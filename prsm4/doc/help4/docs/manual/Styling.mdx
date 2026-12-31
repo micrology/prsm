@@ -3,7 +3,7 @@
 import { normalizeImagePath } from '@rspress/core/runtime';
 
 The view you see when you first open the app is intentionally very simple, but hidden away are many more features.  To access these, click on the last, Settings, button on the top bar: <img
-src={normalizeImagePath("/images/SettingsButton.png")}
+src={normalizeImagePath("/images/settingsButton.png")}
 alt="Settings Button"
 style={{ width: 20, display: "inline" }}
 />.  This will reveal a panel with a set of four tabs: Factors, Links, Network and Analysis, with the Factors tab open.
@@ -13,7 +13,7 @@ The panel showing the tabs can moved across the network pane: drag it using the 
 ## Factors tab
 
 <img
-src={normalizeImagePath("/images/FactorsPanel.png")}
+src={normalizeImagePath("/images/factorsPanel.png")}
 alt="Factors Panel"
 style={{ width: 250}}
 />
@@ -23,7 +23,7 @@ There are 15 sample styles for how factors can look.  If you select a factor fro
 Double clicking on any of the 15 styles opens a dialog box to change the style:
 
 <img
-src={normalizeImagePath("/images/FactorsStyle.png")}
+src={normalizeImagePath("/images/factorsStyle.png")}
 alt="Factors Style"
 style={{ width: 600}}
 />
@@ -33,7 +33,7 @@ There are options to change the colour of the background (the 'fill'), the borde
 Clicking on one of the coloured circles ('colour wells') brings up a dialog to choose a colour.
 
 <img
-src={normalizeImagePath("/images/ColourWheel.png")}
+src={normalizeImagePath("/images/colourWheel.png")}
 alt="Colour wheel"
 style={{ width: 200}}
 />
@@ -43,7 +43,7 @@ The circle can be used to adjust the colour.  Click somewhere in the circle to c
 If you right click (or CTRL click) on one of the style samples, there is a menu with which you can either select all the factors that have that style, or fade them allso that they recede into the background.
 
 <img
-src={normalizeImagePath("/images/FactorsRightClick.png")}
+src={normalizeImagePath("/images/factorsRightClick.png")}
 alt="Factor Right Click menu"
 style={{ width: 250}}
 />
@@ -52,7 +52,7 @@ style={{ width: 250}}
 
 You can also change the name of the style.  If you do so, this name will appear on the network pane as one item in the Legend.  So, for example, if you had some factors that are Activities, some that are Change mechanisms, some Outcomes and some Impacts, you could give four of the styles these names, colour their fills red, orange, yellow and blue, and then apply these styles to the appropriate factors in the network.  If the Legend switch is ON in the [Network tab](/manual/Styling#network-tab), the legend will be automatically displayed on the network pane:
 
-![Legend](/images/Legend.png)
+![Legend](/images/legend.png)
 
 The legend can be moved by dragging the top of the Legend panel.
 
@@ -61,7 +61,7 @@ The legend can be moved by dragging the top of the Legend panel.
 The Links tab is very similar to the Factors tab, except that it relates to the links.
 
 <img
-src={normalizeImagePath("/images/LinksPanel.png")}
+src={normalizeImagePath("/images/linksPanel.png")}
 alt="Links Panel"
 style={{ width: 250}}
 />
@@ -69,7 +69,7 @@ style={{ width: 250}}
 Double click a link style to change its colour, arrows, line pattern or link type.
 
 <img
-src={normalizeImagePath("/images/LinkStyleEdit.png")}
+src={normalizeImagePath("/images/linkStyleEdit.png")}
 alt="Links Style Edit"
 style={{ width: 250}}
 />
@@ -77,7 +77,7 @@ style={{ width: 250}}
 The link type (Straight, Curved, Round segements or Round taxi) can follow the network setting (as set in the Link menu in the [Network tab](/manual/Styling#network-tab)) or be set for that style.
 
 <img
-src={normalizeImagePath("/images/LinkTypes.png")}
+src={normalizeImagePath("/images/linkTypes.png")}
 alt="Links Types"
 />
 
@@ -88,7 +88,7 @@ Double click an individual link to choose its own link type or return it to the 
 The Network tab enables you to change many aspects of the network visualisation and what is shown in the window.  
 
 <img
-src={normalizeImagePath("/images/NetworkPanel.png")}
+src={normalizeImagePath("/images/networkPanel.png")}
 alt="Network Panel"
 style={{ width: 250}}
 />
@@ -102,7 +102,7 @@ On the Network tab, there are controls for:
 * **Background** This changes the colour of the background of the network pane.  Click on the colour well to display possible colours.  The default is white, but a black background can also be effective.
 * **Show legend** If the factor and link styles are given names (other than 'Sample'), the styles and their names will be shown in a panel at the left bottom of the network pane headed 'Legend', when this switch is ON.  See the description of the [Legend](#legend).
 * **Show other users** When ON, the positions of other users' mouse pointers are shown in real time.  
-* **Show history** When ON, a panel displaying every change to a factor or link (adding a factor or link, editing it or deleting it) is shown. It is possible to 'rollback' the map to the state it was in before a change.  This can be quicker than repeatedly undoing changes with the Undo button.  To rollback, click on the <img src={normalizeImagePath('/images/bootstrap-reboot.svg')} alt="settings"
+* **Show history** When ON, a panel displaying every change to a factor or link (adding a factor or link, editing it or deleting it) is shown. It is possible to 'rollback' the map to the state it was in before a change.  This can be quicker than repeatedly undoing changes with the Undo button.  To rollback, click on the <img src={normalizeImagePath('/images/bootstrapReboot.svg')} alt="settings"
 style={{display: "inline" }}/> button.  You will be asked to confirm the action.  The states of the map for the previous 10 changes are kept. Clicking on the clipboard icon <img
 src={normalizeImagePath('/images/clipboard.svg')}
 alt="Clipboard button"
@@ -112,7 +112,7 @@ style={{ display: "inline" }}
 * **Show reactions** When this switch is on, a thumbs up (&#128077;) and a thumbs down (&#128078;) symbol appear below each factor.  People can vote using these symbols (for example, to indicate which factors they think most important, or to 'Like' a factor), by clicking on the symbol.  A second click removes their vote.  The numbers beside the symbols indicates how many people have voted.
 
 <img
-src={normalizeImagePath("/images/FactorReactions.png")}
+src={normalizeImagePath("/images/factorReactions.png")}
 alt="Reactions"
 style={{ width: 250}}
 />
@@ -133,7 +133,7 @@ There is no best layout algorithm that works for all networks; you need to see w
 The Analysis tab allows you to view portions of the map and to cluster factors to help with the analysis of the network (see the [Analysis](/manual/Analysing#analysing-the-map) section for help on how this can be useful).
 
 <img
-src={normalizeImagePath("/images/AnalysisPanel.png")}
+src={normalizeImagePath("/images/analysisPanel.png")}
 alt="Analysis Panel"
 style={{ width: 250}}
 />

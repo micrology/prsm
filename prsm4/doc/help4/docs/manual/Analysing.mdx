@@ -4,7 +4,7 @@ import { normalizeImagePath } from '@rspress/core/runtime';
 
 Once you have a map, you may want to examine it for themes and patterns. This is easiest if you examine portions of the map, or 'sub-maps', one at a time.  PRSM includes several features to make this easier. These are located on the Analysis tab of the Settings dialog.
 <img
-src={normalizeImagePath("/images/AnalysisPanel.png")}
+src={normalizeImagePath("/images/analysisPanel.png")}
 alt="Analysis Panel"
 style={{ width: 200}}
 />
@@ -114,7 +114,7 @@ With thanks to Alex Penn and Pete Barbrook-Johnson for the original of this tabl
 
 The Analysis panel allows you to view portions of the map and to cluster factors to help with the analysis of the network.
 <img
-src={normalizeImagePath("/images/AnalysisPanel.png")}
+src={normalizeImagePath("/images/analysisPanel.png")}
 alt="Analysis Panel"
 style={{ width: 250}}
 />
@@ -136,7 +136,7 @@ automatically.
 Here is an example.  The first is the original network.
 
 <img
-src={normalizeImagePath("/images/ShowAll.png")}
+src={normalizeImagePath("/images/showAll.png")}
 alt="Show All example"
 style={{ width: 600}}
 />
@@ -144,14 +144,14 @@ style={{ width: 600}}
 The second is the same network with **Show all paths** between Factors 1 and 7. Notice that Factors 4 and 9 are not on any path.
 
 <img
-src={normalizeImagePath("/images/ShowAllPaths.png")}
+src={normalizeImagePath("/images/showAllPaths.png")}
 alt="Show All paths example"
 style={{ width: 600}}
 />
 
 The third is the same network with **Show shortest path** between Factors 1 and 7. Notice that two paths are shown, one from 1 to 7 and the other from 7 to 1.  Because there are two paths going in opposite directions, the whole set of paths traces out a feedback loop.
 <img
-src={normalizeImagePath("/images/ShowShortestPath.png")}
+src={normalizeImagePath("/images/showShortestPath.png")}
 alt="Shortest Paths example"
 style={{ width: 600}}
 />
@@ -173,7 +173,7 @@ These three options only change what is shown on your own map.  Other users' map
   For example, here is a simple map before clustering:
 
 <img
-src={normalizeImagePath("/images/BeforeClustering.png")}
+src={normalizeImagePath("/images/beforeClustering.png")}
 alt="Before clustering example"
 style={{ width: 600}}
 />
@@ -181,7 +181,7 @@ style={{ width: 600}}
   and here is the same map after clustering by Style:
 
 <img
-src={normalizeImagePath("/images/Clustered.png")}
+src={normalizeImagePath("/images/clustered.png")}
 alt="Clustered example"
 style={{ width: 600}}
 />
@@ -195,7 +195,7 @@ style={{ width: 600}}
   In addition to these ways of clustering by factor attributes, one can also cluster factors into 'communities'.  Communities are defined by the strength of their links to other factors using the [Louvain cluster detection algorithm](https://arxiv.org/pdf/0803.0476).  The strength of a link is assumed to be 1 unless a numerical attribute called 'weight' has been defined (in the [Table View](/manual/TableView#table-view)), in which case the strengths are those given by this attribute.  The map below has been clustered by Louvain communities.
 
   <img
-src={normalizeImagePath("/images/Louvain.png")}
+src={normalizeImagePath("/images/louvain.png")}
 alt="Louvain clusters example"
 style={{ width: 600}}
 />
