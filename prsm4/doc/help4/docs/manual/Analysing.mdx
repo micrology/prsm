@@ -6,7 +6,7 @@ Once you have a map, you may want to examine it for themes and patterns. This is
 <img
 src={normalizeImagePath("/images/AnalysisPanel.png")}
 alt="Analysis Panel"
-style={{ width: 250}}
+style={{ width: 200}}
 />
 
 ## Using PRSM for map analysis
@@ -138,7 +138,7 @@ Here is an example.  The first is the original network.
 <img
 src={normalizeImagePath("/images/ShowAll.png")}
 alt="Show All example"
-style={{ width: 250}}
+style={{ width: 600}}
 />
 
 The second is the same network with **Show all paths** between Factors 1 and 7. Notice that Factors 4 and 9 are not on any path.
@@ -146,14 +146,14 @@ The second is the same network with **Show all paths** between Factors 1 and 7. 
 <img
 src={normalizeImagePath("/images/ShowAllPaths.png")}
 alt="Show All paths example"
-style={{ width: 250}}
+style={{ width: 600}}
 />
 
 The third is the same network with **Show shortest path** between Factors 1 and 7. Notice that two paths are shown, one from 1 to 7 and the other from 7 to 1.  Because there are two paths going in opposite directions, the whole set of paths traces out a feedback loop.
 <img
 src={normalizeImagePath("/images/ShowShortestPath.png")}
 alt="Shortest Paths example"
-style={{ width: 250}}
+style={{ width: 600}}
 />
 
 The above three options can be combined.  For example, there may be several paths between two Factors: one with a couple of links and others that wind around the map and include many links.  Because they consist of many links, some of the latter paths may not be of much interest.  Choosing both **Show Shortest path** and **Show only Factors 2 (or 3) links away** will display just the shorter paths.
@@ -192,8 +192,14 @@ style={{ width: 600}}
 
   A cluster factor must include more than one ordinary factor, so if the clustering attribute for a factor is unique to that factor (no other factor has the same value for the attribute) it will remain outside any cluster.  If the value of the clustering attribute in the Table View is blank for a factor, that factor will also remain unclustered.  
 
-  In addition to these ways of clustering by factor attributes, one can also cluster factors into 'communities'.  Communities are defined by the strength of their links to other factors using the [Louvain cluster detection algorithm](https://arxiv.org/pdf/0803.0476).  The strength of a link is assumed to be 1 unless a numerical attribute called 'weight' has been defined (in the [Table View](/manual/TableView#table-view)), in which case the strengths are those given by this attribute.
+  In addition to these ways of clustering by factor attributes, one can also cluster factors into 'communities'.  Communities are defined by the strength of their links to other factors using the [Louvain cluster detection algorithm](https://arxiv.org/pdf/0803.0476).  The strength of a link is assumed to be 1 unless a numerical attribute called 'weight' has been defined (in the [Table View](/manual/TableView#table-view)), in which case the strengths are those given by this attribute.  The map below has been clustered by Louvain communities.
 
-  Once the map has been clustered, a cluster factor can be 'unclustered' (its component factors revealed) by right (CTRL) clicking it, and reclustered by right (CTRL) clicking any of the component factors.  On a tablet or phone with no keyboard, you can do the same by tapping with two fingers. To uncluster the map as a whole, select None from the Cluster pull-down menu.
+  <img
+src={normalizeImagePath("/images/Louvain.png")}
+alt="Louvain clusters example"
+style={{ width: 600}}
+/>
+
+  Once the map has been clustered, a cluster factor can be 'unclustered' (its component factors revealed) by right (CTRL) clicking it (see Cluster 5 in the map above), and reclustered by right (CTRL) clicking any of the component factors.  On a tablet or phone with no keyboard, you can do the same by tapping with two fingers. To uncluster the map as a whole, select None from the Cluster pull-down menu.
 
   Cluster factors can be edited just like ordinary factors, by double clicking them, for example to change their shape, label or border. Select a cluster to add a note. These edits and notes are retained when a cluster is expanded and collapsed, or when clustering is removed and the same clusters are created again. Save the map in [PRSM format](/manual/Files#saving-and-exporting-maps) to retain this clustering information when you open it later; other export formats do not preserve it.

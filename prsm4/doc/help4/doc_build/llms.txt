@@ -5,7 +5,7 @@
 ## Others
 
 - [AI Assistance](/doc/help4/doc_build/manual/AIAssistance.md)
-- [Acknowledgements](/doc/help4/doc_build/manual/Acknowledgements.md): With thanks to all who helped inspire, suggest features for, comment on, and test PRSM, including members of CECAN, CRESS, Risk Solutions, and Robin Gilbert.
+- [Acknowledgements](/doc/help4/doc_build/manual/Acknowledgements.md): With thanks to all who helped inspire, suggest features for, comment on, and test PRSM, including members of CECAN, CRESS, Risk Solutions, Robin Gilbert and many users.
 - [Additional help for use by the AI Assistant](/doc/help4/doc_build/manual/Additional help.md)
 - [Interfacing with PRSM (API)](/doc/help4/doc_build/manual/Advanced/API.md)
 - [Extending PRSM 4](/doc/help4/doc_build/manual/Advanced/Extending.md): This page is for developers who want to understand, run, modify or extend PRSM 4. For an end-user overview of the application, see the Introduction.

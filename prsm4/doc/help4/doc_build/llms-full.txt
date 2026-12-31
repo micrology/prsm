@@ -101,11 +101,176 @@ url: /doc/help4/doc_build/manual/Acknowledgements.md
 
 # Acknowledgements
 
-With thanks to all who helped inspire, suggest features for, comment on, and test PRSM, including members of [CECAN](https://www.cecan.ac.uk/), [CRESS](https://cress.soc.surrey.ac.uk/), [Risk Solutions](https://www.risksol.co.uk/), and Robin Gilbert.
+With thanks to all who helped inspire, suggest features for, comment on, and test PRSM, including members of [CECAN](https://www.cecan.ac.uk/), [CRESS](https://cress.soc.surrey.ac.uk/), [Risk Solutions](https://www.risksol.co.uk/), Robin Gilbert and many users.
 
 ## Bug reports and feature requests
 
 Please report problems, suggestions and praise to [nigel@prsm.uk](mailto:nigel@prsm.uk)
+
+## Authorship
+
+PRSM was conceived, created and coded by Nigel Gilbert.  Version 1 was released in 2022.
+
+## Licence
+
+This software is
+
+Copyright (c) \[2022] Nigel Gilbert
+
+and available for use under the terms of the
+PolyForm Noncommercial License 1.0.0
+
+To obtain a licence to use the software for other purposes
+(e.g. commercially, internally within a company, or under a sub-licence),
+you should contact the licensor at [prsm@prsm.uk](mailto:prsm@prsm.uk)
+
+## [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0)
+
+## Acceptance
+
+In order to get any license under these terms, you must agree
+to them as both strict obligations and conditions to all
+your licenses.
+
+## Copyright License
+
+The licensor grants you a copyright license for the
+software to do everything you might do with the software
+that would otherwise infringe the licensor's copyright
+in it for any permitted purpose.  However, you may
+only distribute the software according to [Distribution
+License](#distribution-license) and make changes or new works
+based on the software according to [Changes and New Works
+License](#changes-and-new-works-license).
+
+## Distribution License
+
+The licensor grants you an additional copyright license
+to distribute copies of the software.  Your license
+to distribute covers distributing the software with
+changes and new works permitted by [Changes and New Works
+License](#changes-and-new-works-license).
+
+## Notices
+
+You must ensure that anyone who gets a copy of any part of
+the software from you also gets a copy of these terms or the
+URL for them above, as well as copies of any plain-text lines
+beginning with `Required Notice:` that the licensor provided
+with the software.
+
+## Changes and New Works License
+
+The licensor grants you an additional copyright license to
+make changes and new works based on the software for any
+permitted purpose.
+
+## Patent License
+
+The licensor grants you a patent license for the software that
+covers patent claims the licensor can license, or becomes able
+to license, that you would infringe by using the software.
+
+## Noncommercial Purposes
+
+Any noncommercial purpose is a permitted purpose.
+
+## Personal Uses
+
+Personal use for research, experiment, and testing for
+the benefit of public knowledge, personal study, private
+entertainment, hobby projects, amateur pursuits, or religious
+observance, without any anticipated commercial application,
+is use for a permitted purpose.
+
+## Noncommercial Organizations
+
+Use by any charitable organization, educational institution,
+public research organization, public safety or health
+organization, environmental protection organization,
+or government institution is use for a permitted purpose
+regardless of the source of funding or obligations resulting
+from the funding.
+
+## Fair Use
+
+You may have "fair use" rights for the software under the
+law. These terms do not limit them.
+
+## No Other Rights
+
+These terms do not allow you to sublicense or transfer any of
+your licenses to anyone else, or prevent the licensor from
+granting licenses to anyone else.  These terms do not imply
+any other licenses.
+
+## Patent Defense
+
+If you make any written claim that the software infringes or
+contributes to infringement of any patent, your patent license
+for the software granted under these terms ends immediately. If
+your company makes such a claim, your patent license ends
+immediately for work on behalf of your company.
+
+## Violations
+
+The first time you are notified in writing that you have
+violated any of these terms, or done anything with the software
+not covered by your licenses, your licenses can nonetheless
+continue if you come into full compliance with these terms,
+and take practical steps to correct past violations, within
+32 days of receiving notice.  Otherwise, all your licenses
+end immediately.
+
+## No Liability
+
+_**As far as the law allows, the software comes as is, without
+any warranty or condition, and the licensor will not be liable
+to you for any damages arising out of these terms or the use
+or nature of the software, under any kind of legal claim.**_
+
+## Definitions
+
+The **licensor** is the individual or entity offering these
+terms, and the **software** is the software the licensor makes
+available under these terms.
+
+**You** refers to the individual or entity agreeing to these
+terms.
+
+**Your company** is any legal entity, sole proprietorship,
+or other kind of organization that you work for, plus all
+organizations that have control over, are under the control of,
+or are under common control with that organization.  **Control**
+means ownership of substantially all the assets of an entity,
+or the power to direct its management and policies by vote,
+contract, or otherwise.  Control can be direct or indirect.
+
+**Your licenses** are all the licenses granted to you for the
+software under these terms.
+
+**Use** means anything you do with the software requiring one
+of your licenses.
+
+***
+
+PRSM uses SheetJS Community Edition for which the licence is:
+
+SheetJS Community Edition -- [https://sheetjs.com/](https://sheetjs.com/)
+
+Copyright (C) 2012-present   SheetJS LLC
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+[http://www.apache.org/licenses/LICENSE-2.0](http://www.apache.org/licenses/LICENSE-2.0)
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
 
 
 
@@ -1698,13 +1863,6 @@ frontend change, direct the agent to the relevant source files and tests as
 well; generated documentation is useful context, but it does not replace
 reading the implementation.
 
-:::warning
-Room identifiers are not authentication credentials. The current map API and
-WebSocket server do not provide a user authentication mechanism, so do not
-expose private rooms or sensitive maps until suitable access controls have
-been added.
-:::
-
 
 
 ---
@@ -1936,9 +2094,11 @@ Clustering is done according to the values of  the clustering attribute - all fa
 
 A cluster factor must include more than one ordinary factor, so if the clustering attribute for a factor is unique to that factor (no other factor has the same value for the attribute) it will remain outside any cluster.  If the value of the clustering attribute in the Table View is blank for a factor, that factor will also remain unclustered.
 
-In addition to these ways of clustering by factor attributes, one can also cluster factors into 'communities'.  Communities are defined by the strength of their links to other factors using the [Louvain cluster detection algorithm](https://arxiv.org/pdf/0803.0476).  The strength of a link is assumed to be 1 unless a numerical attribute called 'weight' has been defined (in the [Table View](/doc/help4/doc_build/manual/TableView.md#table-view)), in which case the strengths are those given by this attribute.
+In addition to these ways of clustering by factor attributes, one can also cluster factors into 'communities'.  Communities are defined by the strength of their links to other factors using the [Louvain cluster detection algorithm](https://arxiv.org/pdf/0803.0476).  The strength of a link is assumed to be 1 unless a numerical attribute called 'weight' has been defined (in the [Table View](/doc/help4/doc_build/manual/TableView.md#table-view)), in which case the strengths are those given by this attribute.  The map below has been clustered by Louvain communities.
 
-Once the map has been clustered, a cluster factor can be 'unclustered' (its component factors revealed) by right (CTRL) clicking it, and reclustered by right (CTRL) clicking any of the component factors.  On a tablet or phone with no keyboard, you can do the same by tapping with two fingers. To uncluster the map as a whole, select None from the Cluster pull-down menu.
+![Louvain clusters example](/doc/help4/doc_build/images/Louvain.png)
+
+Once the map has been clustered, a cluster factor can be 'unclustered' (its component factors revealed) by right (CTRL) clicking it (see Cluster 5 in the map above), and reclustered by right (CTRL) clicking any of the component factors.  On a tablet or phone with no keyboard, you can do the same by tapping with two fingers. To uncluster the map as a whole, select None from the Cluster pull-down menu.
 
 Cluster factors can be edited just like ordinary factors, by double clicking them, for example to change their shape, label or border. Select a cluster to add a note. These edits and notes are retained when a cluster is expanded and collapsed, or when clustering is removed and the same clusters are created again. Save the map in [PRSM format](/doc/help4/doc_build/manual/Files.md#saving-and-exporting-maps) to retain this clustering information when you open it later; other export formats do not preserve it.
 
@@ -2448,9 +2608,7 @@ PRSM now has a built-in 'chatbot' , the AI Help Assistant, that can help you wit
 tasks related to using the software. The Assistant knows about how to use PRSM and a little about
 Participatory System Mapping and how to do it. You can ask it questions in natural language, and
 it will respond with helpful information. The Assistant is available by clicking on a button at
-the bottom left of the map:
-
-![AI Help Assistant button](/doc/help4/doc_build/images/AIAssistantBtn.png)
+the bottom left of the map:![AI Help Assistant button](/doc/help4/doc_build/images/AIAssistantBtn.png).
 
 The retention policy announced in the previous version has now been implemented.
 
@@ -2504,20 +2662,12 @@ there is an updated container with the latest version of PRSM that you should us
 
 New: You can now ask an AI to generate a first-draft description of the map, which is displayed in
 the Map Description panel. To open the panel, click on the small grey button on the left edge of
-the map area and click on the 'Sparkle'
-
-![Sparkle Icon](/doc/help4/doc_build/images/SparkleIcon-white.png)
-
-icon. The AI will analyze the factors and links in the map and generate a summary of its contents.
+the map area and click on the 'Sparkle' ![Sparkle Icon](/doc/help4/doc_build/images/SparkleIcon-white.png) icon. The AI will analyze the factors and links in the map and generate a summary of its contents.
 This can be useful for getting an overview of a complex map or for sharing a summary with others
 who may not have time to explore the map in detail.
 
 Similarly, you can ask the AI to generate first-draft descriptions of individual factors and
-links. To do this, click on a factor or link to open its pop-up dialog and click on the 'Sparkle'
-
-![Sparkle Icon](/doc/help4/doc_build/images/SparkleIcon.png)
-
-icon there. The AI will analyze the factor and its links and generate a description of it.
+links. To do this, click on a factor or link to open its pop-up dialog and click on the 'Sparkle' ![Sparkle Icon](/doc/help4/doc_build/images/SparkleIcon.png) icon there. The AI will analyze the factor and its links and generate a description of it.
 
 The AI-generated descriptions are just a starting point. You can edit and refine them as needed.
 The quality of the descriptions will depend on the complexity of the map and the information it

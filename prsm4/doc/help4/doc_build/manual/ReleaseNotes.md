@@ -8,9 +8,7 @@ PRSM now has a built-in 'chatbot' , the AI Help Assistant, that can help you wit
 tasks related to using the software. The Assistant knows about how to use PRSM and a little about
 Participatory System Mapping and how to do it. You can ask it questions in natural language, and
 it will respond with helpful information. The Assistant is available by clicking on a button at
-the bottom left of the map:
-
-![AI Help Assistant button](/doc/help4/doc_build/images/AIAssistantBtn.png)
+the bottom left of the map:![AI Help Assistant button](/doc/help4/doc_build/images/AIAssistantBtn.png).
 
 The retention policy announced in the previous version has now been implemented.
 
@@ -64,20 +62,12 @@ there is an updated container with the latest version of PRSM that you should us
 
 New: You can now ask an AI to generate a first-draft description of the map, which is displayed in
 the Map Description panel. To open the panel, click on the small grey button on the left edge of
-the map area and click on the 'Sparkle'
-
-![Sparkle Icon](/doc/help4/doc_build/images/SparkleIcon-white.png)
-
-icon. The AI will analyze the factors and links in the map and generate a summary of its contents.
+the map area and click on the 'Sparkle' ![Sparkle Icon](/doc/help4/doc_build/images/SparkleIcon-white.png) icon. The AI will analyze the factors and links in the map and generate a summary of its contents.
 This can be useful for getting an overview of a complex map or for sharing a summary with others
 who may not have time to explore the map in detail.
 
 Similarly, you can ask the AI to generate first-draft descriptions of individual factors and
-links. To do this, click on a factor or link to open its pop-up dialog and click on the 'Sparkle'
-
-![Sparkle Icon](/doc/help4/doc_build/images/SparkleIcon.png)
-
-icon there. The AI will analyze the factor and its links and generate a description of it.
+links. To do this, click on a factor or link to open its pop-up dialog and click on the 'Sparkle' ![Sparkle Icon](/doc/help4/doc_build/images/SparkleIcon.png) icon there. The AI will analyze the factor and its links and generate a description of it.
 
 The AI-generated descriptions are just a starting point. You can edit and refine them as needed.
 The quality of the descriptions will depend on the complexity of the map and the information it
