@@ -1153,7 +1153,7 @@
     <!-- What's New modal dialog -->
     <dialog id="whatsnew" aria-labelledby="whatsnewtitle">
       <div id="whatsnewcontent">
-        <h1 id="whatsnewtitle">What's new</h1>
+        <h1 id="whatsnewtitle" tabindex="-1" autofocus>What's new</h1>
         <div id="whatsnewversion"></div>
         <div id="whatsnewintro">
           This panel appears when a new major or minor version of PRSM is released. You'll only
@@ -1161,7 +1161,7 @@
         </div>
         <ul class="whatsnewlist" id="whatsnewlist"></ul>
         <form method="dialog">
-          <button type="submit" class="whatsnew-close" autofocus>Continue</button>
+          <button type="submit" class="whatsnew-close">Continue</button>
         </form>
       </div>
     </dialog>

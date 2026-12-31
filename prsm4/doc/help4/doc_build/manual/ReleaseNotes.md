@@ -2,6 +2,17 @@
 
 # Release Notes
 
+## Version 4.0 January 2026
+
+It is now five years since PRSM was first released and during that time, many new features have been added.
+However, some of the coding was showing its age, and newer ideas and software have become available.  We have therefore taken the opportunity to rewrite substantial portions of the code, making PRSM more stable, faster and easier to use.  Despite these internal changes, PRSM looks much the same as before and older maps, even back to version 1, are still readable by the new version.
+
+In addition, some new formatting features have been added:
+
+- As well as straight and curved links, links can be shown in 'city block' or 'taxi' style (made up of horizontal and vertical segments) or from rounded segments.
+- Factors can have double borders
+- Background rectangles can be fitted around factors and expand and contract as the enclosed factors are moved
+
 ## Version 3.3, September 2026
 
 PRSM now has a built-in 'chatbot' , the AI Help Assistant, that can help you with questions and
