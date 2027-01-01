@@ -108,17 +108,17 @@ export function symmetricCurvePoints(src, tgt, curve) {
 const CLEARANCE = 6
 
 /**
- * Find the distance from a node's centre to its rectangular boundary.
- * @param {{hw:number,hh:number}} half half the width and height of a node
- * @param {number} dx direction from the node centre
- * @param {number} dy
- * @returns {number} distance from the centre of the node to its edge, in that direction
+ * Find how far towards the other node a control point must be to get clear of a node's rectangle,
+ * allowing for its sideways offset (which can push it back into the rectangle).
+ * @param {{hw:number,hh:number}} half half the width and height of the node
+ * @param {{x:number,y:number}} v vector from this node's centre to the other's
+ * @param {{x:number,y:number}} offset the control point's offset perpendicular to v
+ * @returns {number} the least clear weight, as a fraction of v
  */
-function reach({ hw, hh }, dx, dy) {
-  const len = Math.hypot(dx, dy)
-  const tx = dx === 0 ? Infinity : hw / Math.abs(dx / len)
-  const ty = dy === 0 ? Infinity : hh / Math.abs(dy / len)
-  return Math.min(tx, ty)
+function clearWeight({ hw, hh }, v, offset) {
+  const exit = (half, along, side) =>
+    along ? (half + CLEARANCE - Math.sign(along) * side) / Math.abs(along) : Infinity
+  return Math.min(exit(hw, v.x, offset.x), exit(hh, v.y, offset.y))
 }
 
 /**
@@ -135,13 +135,14 @@ export function clearOfNodes(pts, src, tgt, sizes) {
   const dx = tgt.x - src.x
   const dy = tgt.y - src.y
   const len = Math.hypot(dx, dy)
-  const near = (reach(sizes.src, dx, dy) + CLEARANCE) / len
-  const far = 1 - (reach(sizes.tgt, dx, dy) + CLEARANCE) / len
-  if (near >= far) return null
+  const offset = (d) => ({ x: (-dy / len) * d, y: (dx / len) * d })
   const last = pts.weights.length - 1
+  const near = clearWeight(sizes.src, { x: dx, y: dy }, offset(pts.distances[0]))
+  const far = 1 - clearWeight(sizes.tgt, { x: -dx, y: -dy }, offset(pts.distances[last]))
+  if (near >= far) return null
   const weights = pts.weights.map((w, i) => {
-    if (i === 0) return Math.max(w, near)
-    return i === last ? Math.min(w, far) : w
+    const clamped = i === 0 ? Math.max(w, near) : w
+    return i === last ? Math.min(clamped, far) : clamped
   })
   return { distances: pts.distances, weights }
 }
