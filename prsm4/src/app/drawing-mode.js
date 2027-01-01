@@ -18,6 +18,8 @@ import { DrawingMove } from './drawing-move.js'
 import { DrawingResize } from './drawing-resize.js'
 import { fitText } from './drawing-text.js'
 
+const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/gif']
+
 const INITIAL_OPTIONS = {
   stroke: '#000000',
   strokeWidth: 1,
@@ -740,15 +742,30 @@ export class DrawingMode {
     })
   }
 
-  /** Read an image and insert it in the current viewport. @param {HTMLInputElement} input Picker. */
+  /** Read the image chosen with the Image tool. @param {HTMLInputElement} input Picker. */
   async loadImage(input) {
     const file = input.files[0]
     input.value = ''
-    if (!file || !this.active || this.readOnly()) return
-    if (!['image/png', 'image/jpeg', 'image/gif'].includes(file.type)) {
+    if (!file) return
+    if (!IMAGE_TYPES.includes(file.type)) {
       statusMsg('Choose a PNG, JPEG or GIF image')
       return
     }
+    await this.addImage(file)
+  }
+
+  /** Add a file dropped on the map to the background. @param {File} file Dropped file. */
+  async dropFile(file) {
+    if (!IMAGE_TYPES.includes(file.type)) {
+      alertMsg('Not an image file', 'error')
+      return
+    }
+    await this.addImage(file)
+  }
+
+  /** Read an image and insert it in the current viewport. @param {File} file Image file. */
+  async addImage(file) {
+    if (!this.active || this.readOnly()) return
     try {
       const src = await new Promise((resolve, reject) => {
         const reader = new FileReader()

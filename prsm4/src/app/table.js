@@ -18,6 +18,7 @@ import { CP } from '../shared/utils.js'
 import { History } from './history.js'
 import { docName, roomFromUrl, serverUrl } from './room.js'
 import { loadUser } from './user.js'
+import { refuseStrayFiles } from './file-drop.js'
 import { version as VERSION } from '../../package.json'
 import '../graph/editors.css'
 
@@ -26,6 +27,7 @@ const room = roomFromUrl(url)
 const status = document.getElementById('table-status')
 const title = document.getElementById('table-title')
 const container = document.getElementById('table')
+refuseStrayFiles(window)
 
 if (!room) {
   status.textContent = 'No map room was specified. Open the table view from a map.'

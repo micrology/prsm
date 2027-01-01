@@ -30,6 +30,7 @@ import {
 import { docName, ensureRoom, roomFromUrl, serverUrl } from './room.js'
 import { loadUser } from './user.js'
 import { Toolbar } from './toolbar.js'
+import { bindFileDrop, refuseStrayFiles } from './file-drop.js'
 import { bindZoomControl, fitMap } from './zoom.js'
 import { StyleEditor } from '../graph/styleeditor.js'
 import { Palette } from './palette.js'
@@ -475,37 +476,54 @@ class App {
   }
 
   /**
-   * Parse selected map files and report import errors.
+   * Open map files chosen with the file chooser or dropped on the map.
    * @returns {void}
    */
   wireFileInput() {
     listen('fileInput', 'change', async (e) => {
       const file = e.target.files[0]
       e.target.value = ''
-      if (!file) return
-      try {
-        const extension = file.name.split('.').pop().toLowerCase()
-        if (extension === 'xlsx' || extension === 'xls') {
-          const { readSpreadsheet } = await import('./spreadsheet.js')
-          await this.openMap(readSpreadsheet(await file.arrayBuffer()))
-        } else if (extension === 'csv') {
-          const { readCSV } = await import('./spreadsheet.js')
-          await this.openMap(readCSV(await file.text()))
-        } else if (extension === 'graphml' || extension === 'gexf') {
-          await this.openMap(readGraphXml(await file.text(), extension))
-        } else if (extension === 'gml') {
-          await this.openMap(readGml(await file.text()))
-        } else if (extension === 'dot' || extension === 'gv') {
-          await this.openMap(readGraphviz(await file.text()))
-        } else if (extension === 'prsm') {
-          await this.openText(await file.text())
-        } else {
-          throw new Error(`Unsupported file format: .${extension}`)
-        }
-      } catch (error) {
-        alertMsg(`Could not open '${file.name}': ${error.message}`, 'error')
-      }
+      if (file) await this.openFile(file)
     })
+    bindFileDrop(elem('net-pane'), {
+      /**
+       * Allow drops only when the Open button could be used.
+       * @returns {boolean} Whether a dropped file may be opened.
+       */
+      canOpen: () => this.ready && !elem('openFile').disabled,
+      onFile: (file) => (this.drawing.active ? this.drawing.dropFile(file) : this.openFile(file)),
+    })
+    refuseStrayFiles(window)
+  }
+
+  /**
+   * Parse a map file according to its extension and report import errors.
+   * @param {File} file File to open.
+   * @returns {Promise<void>} Resolves after opening, cancelling or reporting an error.
+   */
+  async openFile(file) {
+    try {
+      const extension = file.name.split('.').pop().toLowerCase()
+      if (extension === 'xlsx' || extension === 'xls') {
+        const { readSpreadsheet } = await import('./spreadsheet.js')
+        await this.openMap(readSpreadsheet(await file.arrayBuffer()))
+      } else if (extension === 'csv') {
+        const { readCSV } = await import('./spreadsheet.js')
+        await this.openMap(readCSV(await file.text()))
+      } else if (extension === 'graphml' || extension === 'gexf') {
+        await this.openMap(readGraphXml(await file.text(), extension))
+      } else if (extension === 'gml') {
+        await this.openMap(readGml(await file.text()))
+      } else if (extension === 'dot' || extension === 'gv') {
+        await this.openMap(readGraphviz(await file.text()))
+      } else if (extension === 'prsm') {
+        await this.openText(await file.text())
+      } else {
+        throw new Error(`Unsupported file format: .${extension}`)
+      }
+    } catch (error) {
+      alertMsg(`Could not open '${file.name}': ${error.message}`, 'error')
+    }
   }
 
   /**
