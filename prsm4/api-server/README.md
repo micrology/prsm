@@ -29,7 +29,7 @@ api-server/
 
 ## Prerequisites
 
-- Node.js (same generation as the rest of PRSM; 20+ recommended)
+- Node.js 24+ (uses built-in `node:sqlite` for the help cache; same generation as the rest of PRSM)
 - A running **PRSM 4 websocket server** (`wss://…` in production, `ws://localhost:1235` in dev)
 - For AI features: AWS account access to Bedrock (and optionally Secrets Manager + a Knowledge Base)
 
@@ -179,7 +179,7 @@ Concurrent browser editors see updates through the same websocket room.
 
 ## Help cache (SQLite)
 
-Help Assistant answers are cached in SQLite to avoid repeat Bedrock calls. The cache key is the **normalised standalone / reformulated search query** (trim, strip wrapping quotes, collapse whitespace, lowercase; after follow-up rephrasing when needed). The raw user utterance is stored alongside when it differs. Each row also has answer, sources, optional room id, timestamp, and outcome (`ok` | `out_of_scope` | `insufficient_context` | `unknown`).
+Help Assistant answers are cached in SQLite (Node built-in `node:sqlite`, no native npm driver) to avoid repeat Bedrock calls. The cache key is the **normalised standalone / reformulated search query** (trim, strip wrapping quotes, collapse whitespace, lowercase; after follow-up rephrasing when needed). The raw user utterance is stored alongside when it differs. Each row also has answer, sources, optional room id, timestamp, and outcome (`ok` | `out_of_scope` | `insufficient_context` | `unknown`).
 
 Lookup runs after rephrase and before the expensive KB + quality-model path. Rows with `outcome=insufficient_context` are **kept** for the dashboard but **not** returned as answers. When the model reports `insufficient_context`, the server retries **once** with the raw question plus ` using PRSM` (if that yields a different key), and caches the retry under that key.
 

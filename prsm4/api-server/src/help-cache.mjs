@@ -9,14 +9,17 @@
  * but are skipped on answer lookup so a failed retrieval is not replayed forever.
  *
  * Store failures are logged and must never break the user-facing request.
+ *
+ * Uses Node's built-in `node:sqlite` (DatabaseSync) so production does not need
+ * the native npm `sqlite3` package or its glibc-linked prebuilds.
  */
 import path from 'node:path'
 import {fileURLToPath} from 'node:url'
-import sqlite3 from 'sqlite3'
+import {DatabaseSync} from 'node:sqlite'
 
 const DEFAULT_DB_PATH = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../helpCache.db')
 
-/** @type {sqlite3.Database | null} */
+/** @type {DatabaseSync | null} */
 let db = null
 /** @type {string | null} */
 let dbPath = null
@@ -60,60 +63,6 @@ export function normaliseStandaloneQuery(query) {
 	}
 
 	return text.replace(/\s+/g, ' ').toLowerCase()
-}
-
-/**
- * @param {sqlite3.Database} database
- * @param {string} sql
- * @param {unknown[]} [params=[]]
- * @returns {Promise<sqlite3.RunResult>}
- */
-function run(database, sql, params = []) {
-	return new Promise((resolve, reject) => {
-		database.run(sql, params, function runCallback(err) {
-			if (err) {
-				reject(err)
-				return
-			}
-			resolve(this)
-		})
-	})
-}
-
-/**
- * @param {sqlite3.Database} database
- * @param {string} sql
- * @param {unknown[]} [params=[]]
- * @returns {Promise<any>}
- */
-function get(database, sql, params = []) {
-	return new Promise((resolve, reject) => {
-		database.get(sql, params, (err, row) => {
-			if (err) {
-				reject(err)
-				return
-			}
-			resolve(row)
-		})
-	})
-}
-
-/**
- * @param {sqlite3.Database} database
- * @param {string} sql
- * @param {unknown[]} [params=[]]
- * @returns {Promise<any[]>}
- */
-function all(database, sql, params = []) {
-	return new Promise((resolve, reject) => {
-		database.all(sql, params, (err, rows) => {
-			if (err) {
-				reject(err)
-				return
-			}
-			resolve(rows)
-		})
-	})
 }
 
 /**
@@ -161,12 +110,10 @@ function mapRow(row) {
 
 /**
  * Ensure schema supports standalone_query + raw_question (migrate older DBs).
- * @param {sqlite3.Database} database
+ * @param {DatabaseSync} database
  */
-async function ensureSchema(database) {
-	await run(
-		database,
-		`CREATE TABLE IF NOT EXISTS help_cache (
+function ensureSchema(database) {
+	database.exec(`CREATE TABLE IF NOT EXISTS help_cache (
 			id               INTEGER PRIMARY KEY,
 			question         TEXT    NOT NULL,
 			standalone_query TEXT,
@@ -176,22 +123,20 @@ async function ensureSchema(database) {
 			room             TEXT,
 			asked_at         TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
 			outcome          TEXT    NOT NULL DEFAULT 'unknown'
-		)`,
-	)
+		)`)
 
-	const columns = await all(database, 'PRAGMA table_info(help_cache)')
+	const columns = database.prepare('PRAGMA table_info(help_cache)').all()
 	const names = new Set(columns.map((c) => c.name))
 
 	if (!names.has('standalone_query')) {
-		await run(database, 'ALTER TABLE help_cache ADD COLUMN standalone_query TEXT')
+		database.exec('ALTER TABLE help_cache ADD COLUMN standalone_query TEXT')
 	}
 	if (!names.has('raw_question')) {
-		await run(database, 'ALTER TABLE help_cache ADD COLUMN raw_question TEXT')
+		database.exec('ALTER TABLE help_cache ADD COLUMN raw_question TEXT')
 	}
 
 	// Backfill from legacy `question` column (was the cache key).
-	await run(
-		database,
+	database.exec(
 		`UPDATE help_cache
 		    SET standalone_query = COALESCE(NULLIF(standalone_query, ''), question),
 		        raw_question = COALESCE(NULLIF(raw_question, ''), question)
@@ -201,18 +146,15 @@ async function ensureSchema(database) {
 		     OR raw_question = ''`,
 	)
 
-	await run(database, 'CREATE INDEX IF NOT EXISTS idx_help_cache_asked_at ON help_cache(asked_at)')
+	database.exec('CREATE INDEX IF NOT EXISTS idx_help_cache_asked_at ON help_cache(asked_at)')
 	// Unique cache key: reformulated / standalone query
-	await run(
-		database,
-		'CREATE UNIQUE INDEX IF NOT EXISTS idx_help_cache_standalone ON help_cache(standalone_query)',
-	)
+	database.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_help_cache_standalone ON help_cache(standalone_query)')
 }
 
 /**
  * Open helpCache.db (creating it if absent) and ensure the schema exists.
  * @param {{path?: string}} [options]
- * @returns {Promise<sqlite3.Database | null>}
+ * @returns {Promise<DatabaseSync | null>}
  */
 export async function initHelpCache(options = {}) {
 	if (db) return db
@@ -220,17 +162,10 @@ export async function initHelpCache(options = {}) {
 	const targetPath = resolveHelpCachePath(options.path ?? process.env.HELP_CACHE_LOCATION)
 
 	try {
-		const database = await new Promise((resolve, reject) => {
-			const handle = new sqlite3.Database(
-				targetPath,
-				sqlite3.OPEN_READWRITE | sqlite3.OPEN_CREATE,
-				(err) => (err ? reject(err) : resolve(handle)),
-			)
-		})
-
-		await run(database, 'PRAGMA journal_mode = WAL')
-		await run(database, 'PRAGMA busy_timeout = 5000')
-		await ensureSchema(database)
+		const database = new DatabaseSync(targetPath)
+		database.exec('PRAGMA journal_mode = WAL')
+		database.exec('PRAGMA busy_timeout = 5000')
+		ensureSchema(database)
 
 		db = database
 		dbPath = targetPath
@@ -261,14 +196,14 @@ export async function getCachedHelp(standaloneQuery, options = {}) {
 		const key = normaliseStandaloneQuery(standaloneQuery)
 		if (!database || !key) return null
 		const includeUnusable = options.includeUnusable === true
-		const row = await get(
-			database,
-			`SELECT * FROM help_cache
+		const row = database
+			.prepare(
+				`SELECT * FROM help_cache
 			  WHERE standalone_query = ?
 			     OR (standalone_query IS NULL AND question = ?)
 			  LIMIT 1`,
-			[key, key],
-		)
+			)
+			.get(key, key)
 		if (!row) return null
 		const mapped = mapRow(row)
 		if (!includeUnusable && mapped.outcome === 'insufficient_context') return null
@@ -309,9 +244,9 @@ export async function putCachedHelp(entry) {
 		const askedAt = entry.askedAt || new Date().toISOString()
 
 		// Keep legacy `question` column in sync with the cache key for older tools.
-		await run(
-			database,
-			`INSERT INTO help_cache
+		database
+			.prepare(
+				`INSERT INTO help_cache
 			   (question, standalone_query, raw_question, response, sources_json, room, asked_at, outcome)
 			 VALUES (?, ?, ?, ?, ?, ?, ?, ?)
 			 ON CONFLICT(standalone_query) DO UPDATE SET
@@ -322,9 +257,13 @@ export async function putCachedHelp(entry) {
 			   room = excluded.room,
 			   asked_at = excluded.asked_at,
 			   outcome = excluded.outcome`,
-			[standaloneQuery, standaloneQuery, rawQuestion, response, sourcesJson, room, askedAt, outcome],
-		)
-		await run(database, 'PRAGMA wal_checkpoint(PASSIVE)').catch(() => {})
+			)
+			.run(standaloneQuery, standaloneQuery, rawQuestion, response, sourcesJson, room, askedAt, outcome)
+		try {
+			database.exec('PRAGMA wal_checkpoint(PASSIVE)')
+		} catch {
+			/* ignore checkpoint failures */
+		}
 		return true
 	} catch (error) {
 		console.error('Failed to write help cache:', error?.message || error)
@@ -340,7 +279,7 @@ export async function listHelpCache() {
 	try {
 		const database = await initHelpCache()
 		if (!database) return []
-		const rows = await all(database, 'SELECT * FROM help_cache ORDER BY asked_at DESC, id DESC')
+		const rows = database.prepare('SELECT * FROM help_cache ORDER BY asked_at DESC, id DESC').all()
 		return rows.map(mapRow)
 	} catch (error) {
 		console.error('Failed to list help cache:', error?.message || error)
@@ -359,15 +298,15 @@ export async function deleteHelpCacheKey(standaloneQuery) {
 		const key = normaliseStandaloneQuery(standaloneQuery)
 		const raw = String(standaloneQuery ?? '').trim()
 		if (!database || (!key && !raw)) return false
-		const result = await run(
-			database,
-			`DELETE FROM help_cache
+		const result = database
+			.prepare(
+				`DELETE FROM help_cache
 			  WHERE standalone_query = ?
 			     OR standalone_query = ?
 			     OR question = ?
 			     OR question = ?`,
-			[key, raw, key, raw],
-		)
+			)
+			.run(key, raw, key, raw)
 		return (result?.changes ?? 0) > 0
 	} catch (error) {
 		console.error('Failed to delete help cache key:', error?.message || error)
@@ -383,7 +322,5 @@ export async function closeHelpCache() {
 	const handle = db
 	db = null
 	dbPath = null
-	await new Promise((resolve, reject) => {
-		handle.close((err) => (err ? reject(err) : resolve()))
-	})
+	handle.close()
 }
