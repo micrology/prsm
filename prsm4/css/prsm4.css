@@ -658,8 +658,12 @@
   display: none;
 }
 
-.view-only #buttons > :not(:has(#share, #search, #help, #copy-map)) {
+.view-only #buttons > :not(:has(#search, #help, #copy-map)) {
   display: none;
+}
+
+.view-only #buttons .left-border {
+  border-left: none;
 }
 
 .view-only #copy-map-button.view-copy-enabled {
