@@ -106,7 +106,7 @@
             <div class="tooltip"
               data-tutorial="Clicking the <span style='font-size: larger'><b>+</b></span> creates a new factor"
               data-step="2" data-position="below">
-              <button type="button" id="addNode">
+              <button type="button" id="addNode" aria-label="Add factor">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-plus-lg"
                   viewBox="0 0 16 16">
                   <path
@@ -118,7 +118,7 @@
             </div>
             <div class="tooltip right-border" data-tutorial="Clicking the arrow creates a link" data-step="3"
               data-position="below">
-              <button type="button" id="addLink">
+              <button type="button" id="addLink" aria-label="Add link">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor"
                   class="bi bi-arrow-right" viewBox="0 0 16 16">
                   <path stroke="currentColor" stroke-width="1.2" fill-rule="evenodd"
@@ -129,7 +129,7 @@
               <span class="tooltiptext">Add a new link between factors</span>
             </div>
             <div class="tooltip">
-              <button type="button" id="undo" class="disabled">
+              <button type="button" id="undo" class="disabled" aria-label="Undo">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor"
                   class="bi bi-arrow-counterclockwise" viewBox="0 0 16 16">
                   <path fill-rule="evenodd" d="M8 3a5 5 0 1 1-4.546 2.914.5.5 0 0 0-.908-.417A6 6 0 1 0 8 2v1z" />
@@ -141,7 +141,7 @@
               <span class="tooltiptext">Undo the last action</span>
             </div>
             <div class="tooltip">
-              <button type="button" id="redo" class="disabled">
+              <button type="button" id="redo" class="disabled" aria-label="Redo">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor"
                   class="bi bi-arrow-clockwise" viewBox="0 0 16 16">
                   <path fill-rule="evenodd" d="M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2v1z" />
@@ -155,7 +155,7 @@
             <div class="tooltip right-border"
               data-tutorial="Selecting a factor or link and then clicking here deletes it" data-step="4"
               data-position="below">
-              <button type="button" id="deleteNode" class="disabled">
+              <button type="button" id="deleteNode" class="disabled" aria-label="Delete">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-trash"
                   viewBox="0 0 16 16">
                   <path
@@ -168,7 +168,7 @@
               <span class="tooltiptext">Delete selected factors and links</span>
             </div>
             <div class="tooltip">
-              <button type="button" id="share">
+              <button type="button" id="share" aria-label="Share">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor"
                   class="bi bi-people-fill" viewBox="0 0 16 16">
                   <path d="M7 14s-1 0-1-1 1-4 5-4 5 3 5 4-1 1-1 1H7zm4-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" />
@@ -181,7 +181,7 @@
               <span class="tooltiptext">Share the map using a web link</span>
             </div>
             <div class="tooltip">
-              <button type="button" id="openFile">
+              <button type="button" id="openFile" aria-label="Open">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor"
                   class="bi bi-folder2-open" viewBox="0 0 16 16">
                   <path
@@ -215,7 +215,7 @@
               </div>
             </div>
             <div class="tooltip" data-tutorial="Save the map to your disk" data-step="5" data-position="left">
-              <button type="button" id="saveFile">
+              <button type="button" id="saveFile" aria-label="Save">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor"
                   class="bi bi-download" viewBox="0 0 16 16">
                   <path
@@ -290,7 +290,7 @@
             </div>
             <!-- copy map button, only visible when in viewOnly mode -->
             <div class="tooltip" id="copy-map-button">
-              <button type="button" id="copy-map">
+              <button type="button" id="copy-map" aria-label="Copy">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-copy"
                   viewBox="0 0 16 16">
                   <path fill-rule="evenodd"
@@ -301,7 +301,7 @@
               <span class="tooltiptext">Copy map into a new browser tab</span>
             </div>
             <div class="tooltip left-border" data-tutorial="Search for factors" data-step="6" data-position="left">
-              <button type="button" id="search">
+              <button type="button" id="search" aria-label="Search">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-search"
                   viewBox="0 0 16 16">
                   <path
@@ -313,7 +313,7 @@
             </div>
             <div class="tooltip" id="help-button" data-tutorial="Open a new window with more help" data-step="7"
               data-position="left">
-              <button type="button" id="help">
+              <button type="button" id="help" aria-label="Help">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor"
                   class="bi bi-question-lg" viewBox="0 0 16 16">
                   <path
@@ -324,7 +324,7 @@
               <span class="tooltiptext">Show help in a new window</span>
             </div>
             <div class="tooltip" data-tutorial="Show more options" data-step="8" data-position="left">
-              <button type="button" id="panelToggle">
+              <button type="button" id="panelToggle" aria-label="Settings">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-sliders"
                   viewBox="0 0 16 16">
                   <path fill-rule="evenodd"
@@ -517,7 +517,7 @@
       </div>
       <div id="no-server">
         <p>
-          <img src="../icons/PRSMlogo200.webp" width="100" alt="PRSM Logo" />
+          <img src="../icons/PRSMlogo200.webp" width="100" height="100" alt="PRSM Logo" />
         </p>
         <p>Unable to connect to server</p>
         <p style="font-size: 50%">
@@ -690,7 +690,7 @@
         <div class="networkStyles">
           <div class="networkGrid">
             <div class="panelRow">
-              <div>Auto layout:</div>
+              <label for="layoutSelect">Auto layout:</label>
               <div>
                 <select id="layoutSelect">
                   <option value="off" selected>Off</option>
@@ -703,10 +703,10 @@
               </div>
             </div>
             <div class="panelRow">
-              <div>Snap to grid</div>
-              <label for="snaptogridswitch">
+              <label for="snaptogridswitch">Snap to grid</label>
+              <span>
                 <input type="checkbox" id="snaptogridswitch" />
-              </label>
+              </span>
             </div>
             <div class="panelRow">
               <label for="curveSelect">Link:</label>
@@ -721,10 +721,10 @@
             </div>
             <div class="panelRow">
               <label for="drawing">Switch to drawing layer</label>
-              <label class="switch" for="drawing">
+              <span class="switch">
                 <input type="checkbox" id="drawing" />
                 <span class="slider rounded"></span>
-              </label>
+              </span>
             </div>
             <div class="panelRow">
               <div>Background fill:</div>
@@ -733,34 +733,34 @@
               </div>
             </div>
             <div class="panelRow">
-              <div>Show legend</div>
-              <label for="showLegendSwitch">
+              <label for="showLegendSwitch">Show legend</label>
+              <span>
                 <input type="checkbox" id="showLegendSwitch" />
-              </label>
+              </span>
             </div>
             <div class="panelRow">
-              <div>Show other users</div>
-              <label for="showUsersSwitch">
+              <label for="showUsersSwitch">Show other users</label>
+              <span>
                 <input type="checkbox" id="showUsersSwitch" checked />
-              </label>
+              </span>
             </div>
             <div class="panelRow">
-              <div>Show history</div>
-              <label for="showHistorySwitch">
+              <label for="showHistorySwitch">Show history</label>
+              <span>
                 <input type="checkbox" id="showHistorySwitch" />
-              </label>
+              </span>
             </div>
             <div class="panelRow">
-              <div>Show notes</div>
-              <label for="showNotesSwitch">
+              <label for="showNotesSwitch">Show notes</label>
+              <span>
                 <input type="checkbox" id="showNotesSwitch" checked />
-              </label>
+              </span>
             </div>
             <div class="panelRow">
-              <div>Show reactions</div>
-              <label for="showVotingSwitch">
+              <label for="showVotingSwitch">Show reactions</label>
+              <span>
                 <input type="checkbox" id="showVotingSwitch" />
-              </label>
+              </span>
             </div>
           </div>
         </div>
@@ -943,7 +943,7 @@
         data-position="left-bottom">
         Zoom
         <span id="zoomminus">&ndash;</span>
-        <input type="range" class="range" id="zoom" min="0" max="4" step="0.01" value="1" list="zoom-ticks" />
+        <input type="range" class="range" id="zoom" aria-label="Zoom" min="0" max="4" step="0.01" value="1" list="zoom-ticks" />
         <datalist id="zoom-ticks">
           <option>1</option>
           <option>2</option>
