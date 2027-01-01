@@ -94,7 +94,7 @@ On start, [`src/secrets.mjs`](src/secrets.mjs) loads secret id **`prsm/api-serve
 | `AWS_REGION` | `eu-west-2` | Bedrock + Secrets Manager region |
 | `BEDROCK_API_KEY` | required for AI | Bearer token for Bedrock Runtime Converse |
 | `MODEL_ID` | `eu.anthropic.claude-haiku-4-5-20251001-v1:0` | Primary (quality) chat / help model |
-| `KNOWLEDGE_BASE_ID` | `48IIKVEPJC` | Bedrock KB for Help Assistant retrieval |
+| `KNOWLEDGE_BASE_ID` | `2VGCC61YTE` | Bedrock KB for Help Assistant retrieval |
 | `HELP_CACHE_LOCATION` | `prsm4/helpCache.db` | SQLite file for help answers + metadata |
 | `DONT_CACHE_HELP` | — | Set `true` to disable writing/using the help cache |
 | `MAX_TOKENS` | `512` (chat) | Max output tokens for chat Converse calls |

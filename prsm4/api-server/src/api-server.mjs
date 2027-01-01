@@ -211,7 +211,7 @@ app.post('/api/helpAssistant', chatLimiter, async (req, res) => {
 	const {messages, room: rawRoom} = req.body
 	const region = process.env.AWS_REGION || 'eu-west-2'
 	const bedrockApiKey = process.env.BEDROCK_API_KEY
-	const kbId = process.env.KNOWLEDGE_BASE_ID || 'PXDZJOQZPQ'
+	const kbId = process.env.KNOWLEDGE_BASE_ID || '2VGCC61YTE'
 	const room = normaliseOptionalRoom(rawRoom)
 
 	if (!bedrockApiKey) {

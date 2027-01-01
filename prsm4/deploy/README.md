@@ -75,6 +75,19 @@ role must permit that secret, Bedrock and the configured knowledge base.
 Do not put credentials in the unit files. The PRSM 4 help cache is separate;
 the knowledge base must contain PRSM 4 documentation for version-specific help.
 
+PRSM 4 uses knowledge base `2VGCC61YTE` in `eu-west-2`. After changing the
+manual, refresh it from a development machine (not the server) with AWS
+credentials that can write to the `prsm-help4` bucket and sync the knowledge base:
+
+```bash
+npm ci --prefix prsm4/doc/help4
+npm --prefix prsm4 run upload:help
+```
+
+This builds the manual, uploads its current pages, deletes any other objects in
+the bucket and waits for the sync. Cached answers do not expire: after a
+significant change to the manual, remove the affected entries from the help cache.
+
 ```bash
 test ! -e /data/prsm/dbDir4 && sudo install -d -o ec2-user -g ec2-user -m 750 /data/prsm/dbDir4
 sudo install -m 644 prsm4/ws-server/prsm4-websocket-server.service /etc/systemd/system/

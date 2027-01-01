@@ -2139,7 +2139,7 @@ The drawing tools are, in order from top to bottom:
   If collaborators create overlapping Collections at the same time, both are kept and a warning appears. Shared factors are assigned to one Collection consistently until the conflict is resolved.
 - **Ellipse** draws an ellipse by dragging between opposite corners. Check **Border dashed?** for a dashed border, and **Circle?** to draw a circle or make a selected ellipse circular.
 - **Text**  Use this tool to add text to the background. The options are the size of the text and its colour. Drag a rectangle to set the width of the text box, or click to use a default width. Type your text (to replace the selected sample _Text_) and click the background to finish. Text wraps to the box width and its height adjusts to fit; resize the width using the handles without changing the font size. Press Enter to start a new line. Double-click existing text to edit it again.
-- **Image** Clicking on this tool gives you a file chooser to select an image file (picture) from your computer - JPG, PNG and GIF formats are accepted. When the image has been placed on the background, you can drag it to where you want it, and resize it using the control points (small blue dots at the corners).  Click anywhere outside the image when you have got it into the right location.
+- **Image** Clicking on this tool gives you a file chooser to select an image file (picture) from your computer - JPG, PNG and GIF formats are accepted. You can also drag an image file from your computer and drop it on the background while in drawing mode. When the image has been placed on the background, you can drag it to where you want it, and resize it using the control points (small blue dots at the corners).  Click anywhere outside the image when you have got it into the right location.
 - **Group** This groups objects so that they move together (see [below](#grouping-objects) for details).
 - **Delete** Deletes (erases) the selected object(s). The Delete key on the keyboard can also be used.
 - **Undo** This tool will undo the effect of the last action (e.g. if you have just placed an image on the background, it will remove the image;  if you have drawn a line, it will undo that line, or if you have moved a rectangle, it will undo the move).  Each click of the Undo button removes one previous drawing action. ⌘Z or ⌃Z can also be used.
@@ -2258,7 +2258,7 @@ For example, the map below is the result of importing a GEXF file generated from
 
 
 
-To read in files any of these format, either use the **Open** button ![Open button](/doc/help4/doc_build/images/open.png) in the top bar, or drop the file on a PRSM map window.  PRSM will work out from the file extension which type of file it is reading.
+To read in files any of these format, either use the **Open** button ![Open button](/doc/help4/doc_build/images/open.png) in the top bar, or drag the file from your computer and drop it on the map.  PRSM will work out from the file extension which type of file it is reading.
 
 On the right of the **Open** button is a small downward pointing triangle.  If you click this, you can choose whether the map to be opened will entirely replace the existing map (the default) or be merged with the current map. For more on merging, see [Merging Maps](/doc/help4/doc_build/manual/Sharing.md#merging-maps).
 
@@ -2815,13 +2815,13 @@ There are three buttons on the right. If you click the **Clone map** button, a n
 
 ## Read-only maps
 
-If you click the **Read only** button, a copy of the map will be made in a new browser tab, but without any of the buttons for modifying the map. It does however include a **Search** button so that users can search the factors and links in the read only map. You can use the web link of this map to distribute it to people whom you want to look at the map, but not change it.
+If you click the **Read only** button, a copy of the map will be made in a new browser tab, but without any of the buttons for modifying the map. It does however include a **Search** button so that users can search the factors and links in the read only map, and a **Help** button. You can use the web link of this map to distribute it to people whom you want to look at the map, but not change it.
 
 ![Navigation Bar for a Read Only Map](/doc/help4/doc_build/images/readOnlyNavBar.webp)
 
-You may not want users to be able to change this read-only map, but nevertheless be able to clone the map to another that they _can_ edit. For example, you might want to put the read only map (or a link to it) on a public website in read only mode, so that users cannot mess with it, but also allow users to create and then modify their own versions of the map. This can be achieved by checking the box under the **Read only** button before you create the read only copy. The read only copy will be created in a new tab, as before, but its navigation bar will include a **Copy Map** button, as well as the **Search** button. Clicking on this **Copy Map** button puts the map in a new browser tab in editable mode in a new room.
+You may not want users to be able to change this read-only map, but nevertheless be able to clone the map to another that they _can_ edit. For example, you might want to put the read only map (or a link to it) on a public website in read only mode, so that users cannot mess with it, but also allow users to create and then modify their own versions of the map. This can be achieved by checking the box under the **Read only** button before you create the read only copy. The read only copy will be created in a new tab, as before, but its navigation bar will include a **Copy** button, as well as the **Search** and **Help** buttons. Clicking on this **Copy** button puts the map in a new browser tab in editable mode in a new room.
 
-![Copy Map Button](/doc/help4/doc_build/images/copyButtonInReadOnlyNavBar.png)
+![Copy Map Button](/doc/help4/doc_build/images/copyButtonInReadOnlyNavBar.webp)
 
 ## The Table View
 

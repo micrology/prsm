@@ -4,15 +4,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Opening and Saving maps - PRSM 4</title>
 <script>{;const saved = localStorage.getItem('rspress-theme-appearance');const preferDark = window.matchMedia('(prefers-color-scheme: dark)').matches;const defaultTheme = 'auto';const theme = saved === 'light' || saved === 'dark' || saved === 'auto' ? saved : defaultTheme;const isDark = theme === 'auto' ? preferDark : theme === 'dark';document.documentElement.classList.toggle('dark', isDark);document.documentElement.classList.toggle('rp-dark', isDark);document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';}</script>
-<link href="/doc/help4/doc_build/static/css/styles.d057bb2d52.css" rel="stylesheet">
-<link rel="preload" href="/doc/help4/doc_build/static/js/async/route-4b08528ae2e5.577a3d7fe3.js" as="script">
-<script defer src="/doc/help4/doc_build/static/js/styles.a6d40cba0e.js"></script>
-<script defer src="/doc/help4/doc_build/static/js/lib-react.69cf953187.js"></script>
-<script defer src="/doc/help4/doc_build/static/js/lib-router.0913de5d8a.js"></script>
-<script defer src="/doc/help4/doc_build/static/js/ui.9e35ca1993.js"></script>
-<script defer src="/doc/help4/doc_build/static/js/index.6d60135650.js"></script>
+<link href="/doc/help4/doc_build/static/css/styles.5394633800.css" rel="stylesheet">
+<link rel="preload" href="/doc/help4/doc_build/static/js/async/route-4b08528ae2e5.78747a8ae5.js" as="script">
+<script defer src="/doc/help4/doc_build/static/js/styles.91f5af84fc.js"></script>
+<script defer src="/doc/help4/doc_build/static/js/lib-react.a303205aed.js"></script>
+<script defer src="/doc/help4/doc_build/static/js/lib-router.6c556ddeaf.js"></script>
+<script defer src="/doc/help4/doc_build/static/js/us.80e0602783.js"></script>
+<script defer src="/doc/help4/doc_build/static/js/index.aed8f29b26.js"></script>
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
-<meta name="generator" content="Rspress v2.2.0">
+<meta name="generator" content="Rspress v2.2.1">
 <link rel="alternate" type="text/markdown" href="/doc/help4/doc_build/manual/Files.md">
 <link rel="describedby" href="/doc/help4/doc_build/llms.txt">
 <link rel="icon" href="/doc/help4/doc_build/favicon.ico">
@@ -46,7 +46,7 @@
 <p>Excel files need to be formatted in a special way - see <a href="#excel" class="rp-link">below</a>.</p>
 <p>For example, the map below is the result of importing a GEXF file generated from one of the Gephi sample networks - the relationships between the characters in <a href="https://github.com/gephi/gephi/blob/master/modules/WelcomeScreen/src/main/resources/org/gephi/desktop/welcome/samples/Les%20Miserables.gexf" target="_blank" rel="noopener noreferrer" class="rp-link">&#x27;Les Miserables&#x27;</a>.</p>
 <p align="center"><img src="/doc/help4/doc_build/images/lesMiserables.webp" alt="Les Miserables"/></p>
-<p>To read in files any of these format, either use the <strong>Open</strong> button <img src="/doc/help4/doc_build/images/open.png" alt="Open button" style="width:20px;display:inline"/> in the top bar, or drop the file on a PRSM map window.  PRSM will work out from the file extension which type of file it is reading.</p>
+<p>To read in files any of these format, either use the <strong>Open</strong> button <img src="/doc/help4/doc_build/images/open.png" alt="Open button" style="width:20px;display:inline"/> in the top bar, or drag the file from your computer and drop it on the map.  PRSM will work out from the file extension which type of file it is reading.</p>
 <p>On the right of the <strong>Open</strong> button is a small downward pointing triangle.  If you click this, you can choose whether the map to be opened will entirely replace the existing map (the default) or be merged with the current map. For more on merging, see <a href="/doc/help4/doc_build/manual/Sharing#merging-maps" class="rp-link">Merging Maps</a>.</p>
 <div class="rp-callout rp-callout--tip"><div class="rp-callout__title">Tip</div><div class="rp-callout__content"><p>
 If you open a map to replace the current map, and then after the new map has loaded, change your mind, you can revert to the previous map by clicking the Rollback icon next to the log entry in the <a href="/doc/help4/doc_build/manual/Styling#network-tab" class="rp-link">History panel</a>.</p><p>However, as a special case, if you replace your map with an empty one (a map with no Factors), there is no Rollback icon in the History panel and the previous map <em>cannot be recovered</em>.  This can be useful if, for reasons of security or confidentiality, you want to permanently erase a map: just select &#x27;<strong>New map</strong>&#x27; from the dropdown menu to the right of the map title.  Be careful to save a copy to your local file storage first if you want to preserve a copy.</p></div></div>
