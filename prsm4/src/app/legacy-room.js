@@ -81,6 +81,14 @@ export function legacyRoomSnapshot(doc) {
     history: history.toArray(),
   }
   const result = readMapFile(JSON.stringify(legacy))
+  const invalidPositions = legacy.nodes.filter((node) =>
+    [node.x, node.y].some((value) => typeof value === 'number' && !Number.isFinite(value))
+  ).length
+  if (invalidPositions) {
+    result.warnings.push(
+      `${invalidPositions} legacy factor${invalidPositions === 1 ? '' : 's'} had invalid coordinates; affected coordinates were set to zero`
+    )
+  }
   if (net.viewOnly) result.file.meta.viewOnly = true
   return result
 }

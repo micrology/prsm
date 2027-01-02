@@ -90,12 +90,16 @@ accepted; namespace issues in the source database have a tested resolution.
 These are preliminary findings from a copy of the 07:00 GMT timestamped
 legacy backup, not a guarantee about later production changes. The copy
 matched the backup by checksum and was opened separately from the live
-database. The backup has not yet been subjected to a full restore test.
+database. An isolated restore and restart test has since been performed as
+described below; the production restore script has not been tested.
 
 - The snapshot contains 6,859 documents: 6,813 non-empty legacy maps,
   45 empty documents and one map whose conversion fails. No schema-version-2
   documents or `prsm4`-prefixed legacy document names were detected in this
-  snapshot; repeat the inventory on the final cutover snapshot.
+  snapshot; repeat the inventory on the final cutover snapshot. Integration
+  tests cover migration of an unusual room ID and a detected native-document
+  namespace conflict failing closed. They do not solve the ambiguity of
+  legacy room IDs beginning with `4` in a future snapshot.
 - Link attributes occur in 166 rooms. The converter has been changed to retain
   them; focused migration, persistence, file, table-model and API tests cover
   the change.
@@ -107,11 +111,9 @@ database. The backup has not yet been subjected to a full restore test.
   retain unsupported drawing data without requiring it to be displayed;
   verify retention and warning visibility before cutover. This decision does
   not resolve missing links or other non-drawing fidelity warnings.
-- 27 maps contain 30 portal factors. The legacy converter does not retain the
-  portal destination, and PRSM 4 does not currently implement portal
-  interaction. The user confirmed that real users have used portals and
-  requested PRSM 4 support. Legacy single-click opens the destination map in
-  another tab; double-click edits the factor.
+- 27 maps contain 30 portal factors. The user confirmed that real users have
+  used portals and requested PRSM 4 support. Legacy single-click opens the
+  destination map in another tab; double-click edits the factor.
 - Portal implementation hypothesis: preserving and displaying portal factors,
   and allowing users to create, edit and follow them, will keep existing
   cross-map navigation useful because destination room IDs survive migration
@@ -119,7 +121,8 @@ database. The backup has not yet been subjected to a full restore test.
   created portals navigate correctly, survive save and collaboration, and
   remain usable in read-only maps without disrupting ordinary factor editing.
   Cross-server portals and changing unrelated drawing support are out of scope.
-  Support has been implemented and tested locally; it still needs user review.
+  Support has been implemented, tested and reviewed by the user; the build
+  has been committed and pulled to production.
 - One map contains two null factor records and one link. Its conversion fails
   with an explicit server error rather than replacing the map with an empty
   result. An integration test verifies that the legacy data survives restart
@@ -133,11 +136,54 @@ database. The backup has not yet been subjected to a full restore test.
 - The production PRSM Apache host includes the PRSM 4 configuration ahead of
   the legacy proxies. A separate CRESS virtual host also references the legacy
   WebSocket/API services; assess that dependency before changing routes.
-- Still required: representative content and visual comparisons, a deeper
-  analysis of warnings and malformed data, user review of portal compatibility, conversion
-  failure/retry tests beyond the malformed-factor case, backup restore
-  verification and explicit decisions on remaining fidelity losses. Phase 1
-  is **not yet complete**.
+- An isolated server loaded five representative maps spanning six categories
+  from a separate copy of the backup, migrated them and reopened them after
+  restart. Compared source data stayed unchanged and converted data persisted.
+  This does not test the installed restore script, a complete database restore,
+  or visual fidelity.
+- Aggregate comparisons across all 6,813 convertible maps found no mismatches
+  in the checked factor, link and map fields after the importer's JSON
+  normalization. This is not a visual comparison and does not establish
+  complete style fidelity.
+- 2,999 factors in 18 maps have non-finite source coordinates. JSON conversion
+  changes these values to null and import replaces affected coordinates with
+  zero; a migration warning now reports the affected factor count. The source
+  remains available for recovery, but the original locations cannot be
+  inferred from these coordinates. Existing already-migrated maps will not
+  acquire this new warning automatically.
+- 2,855 links in 126 maps refer to absent factors and are omitted, with a
+  warning. Of these, 46 lack the source, 76 lack the target, and 2,733 lack
+  both. The original link records remain in the legacy source. Investigate
+  recovery and agree treatment before cutover.
+- The converter reports unmapped per-link smoothing in 364 maps (1,756
+  surviving links). Some match the standard map-wide curve; others specify
+  different roundness values or curved-clockwise/counterclockwise types.
+  They currently fall back to the map-wide curve, and newly converted maps
+  now warn that their appearance may differ, excluding cubic curves whose
+  explicit settings match the map-wide default. Assess the actual visual
+  impact before cutover.
+  Three maps also contain 184 elements with unknown style references that
+  fall back to base styles; newly converted maps now warn about that fallback,
+  but their appearance still needs review. Eleven maps had 119 link-ID
+  remapping operations to avoid ID collisions. Newly converted maps warn when
+  link IDs change; check any external references before accepting this.
+- Unmapped `image` shapes were reported in 27 maps. Among source factors with
+  that shape, 29 are portals and none are non-portals; the portal icon is
+  handled separately. This does not by itself establish full visual fidelity.
+- The malformed map is also malformed in the earliest retained timestamped
+  file backup, from 18 December 2026. An aggregate comparison with that
+  backup found no eligible older factor records for the 5,588 missing endpoint
+  occurrences and no finite older values for the 3,446 invalid coordinate
+  axes. The comparison cross-check found 14,479 matching factor IDs in the
+  affected maps and no malformed earlier factor records in those maps.
+  Older completed EBS snapshots exist but have not been restored or inspected.
+  Creating and mounting a recovery volume would incur cost and needs a
+  separate operational decision.
+- Still required: visual comparisons, treatment of missing links, positions,
+  curves and unknown styles, a tested namespace strategy including unusual
+  room IDs, further failure-path testing, verification of the actual restore
+  procedure, and explicit acceptance of remaining losses. Phase 1 is **not yet
+  complete**.
 
 ## Phase 2: old-client safety and user-facing transition
 

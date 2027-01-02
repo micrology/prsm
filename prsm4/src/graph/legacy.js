@@ -322,6 +322,21 @@ export function smoothToCurve(smooth) {
   return undefined
 }
 
+/**
+ * Check whether a legacy cubic curve uses the map-wide default geometry.
+ * @param {object} smooth Legacy per-link smoothing options.
+ * @param {string} mapCurve Map-wide curve setting.
+ * @returns {boolean} Whether falling back to the map setting preserves these options.
+ */
+function matchesMapCurve(smooth, mapCurve) {
+  return (
+    smooth.type === 'cubicBezier' &&
+    smooth.enabled !== false &&
+    !smooth.forceDirection &&
+    smooth.roundness === (mapCurve === 'Straight' ? 0 : 0.5)
+  )
+}
+
 /* ------------------------------------------------------------------ legacy -> v2 */
 
 /**
@@ -334,16 +349,19 @@ export function legacyToV2(legacy) {
     warnings: [],
     unmapped: new Set(),
     idRemaps: 0,
+    remappedEdges: 0,
     overrides: 0,
     curves: 0,
     droppedEdges: 0,
     unknownStyles: 0,
+    unmappedCurves: 0,
   }
   if (legacy.edges.length > 0 && 'source' in legacy.edges[0]) {
     report.warnings.push('Gephi-format file: needs the new importer')
     return { file: null, report }
   }
   const { styles, legacyStyles } = convertStyles(legacy.styles, report)
+  const b = legacy.buttons || {}
   const nodeIds = new Set(legacy.nodes.map((n) => String(n.id)))
   const nodes = legacy.nodes.map((n) => convertNode(n, legacyStyles, report))
   const edgeIds = new Set()
@@ -353,8 +371,7 @@ export function legacyToV2(legacy) {
       if (!ok) report.droppedEdges++
       return ok
     })
-    .map((e) => convertEdge(e, nodeIds, edgeIds, legacyStyles, report))
-  const b = legacy.buttons || {}
+    .map((e) => convertEdge(e, nodeIds, edgeIds, legacyStyles, report, b.curve))
   const file = {
     format: 'prsm2',
     schemaVersion: SCHEMA_VERSION,
@@ -494,15 +511,17 @@ function convertNode(n, legacyStyles, report) {
  * @param {Set<string>} edgeIds Used link IDs.
  * @param {object} legacyStyles Resolved legacy style tables.
  * @param {object} report Conversion report.
+ * @param {string} mapCurve Map-wide curve setting.
  * @returns {object} Native link record.
  */
-function convertEdge(e, nodeIds, edgeIds, legacyStyles, report) {
+function convertEdge(e, nodeIds, edgeIds, legacyStyles, report, mapCurve) {
   let id = String(e.id)
   // Cytoscape has a single id space for nodes and edges
   while (nodeIds.has(id) || edgeIds.has(id)) {
     id = `${id}-e`
     report.idRemaps++
   }
+  if (id !== String(e.id)) report.remappedEdges++
   edgeIds.add(id)
   let style = e.grp || 'edge0'
   if (!legacyStyles.edges[style]) {
@@ -527,6 +546,9 @@ function convertEdge(e, nodeIds, edgeIds, legacyStyles, report) {
   if (curve) {
     out.curve = curve
     report.curves++
-  } else if (e.smooth) report.unmapped.add(`smooth ${JSON.stringify(e.smooth).slice(0, 40)}`)
+  } else if (e.smooth) {
+    report.unmapped.add(`smooth ${JSON.stringify(e.smooth).slice(0, 40)}`)
+    if (!matchesMapCurve(e.smooth, mapCurve)) report.unmappedCurves++
+  }
   return out
 }

@@ -149,6 +149,13 @@ test('persisted PRSM 4 maps are not replaced by a later legacy room', async () =
     await waitFor(() => provider.synced)
     return doc
   }
+  /** Disconnect a witness once its updates have been observed. */
+  function disconnect(doc) {
+    const index = clients.findIndex((client) => client.doc === doc)
+    const [client] = clients.splice(index, 1)
+    client.provider.destroy()
+    client.doc.destroy()
+  }
   try {
     await start()
     const existing = await connect('prsm4SAVED')
@@ -156,10 +163,12 @@ test('persisted PRSM 4 maps are not replaced by a later legacy room', async () =
     existing.getMap('meta').set('title', 'Existing PRSM 4 map')
     existing.getMap('nodes').set('native', { label: 'Keep me' })
     await waitFor(() => witness.getMap('nodes').has('native'))
+    disconnect(witness)
     const legacy = await connect('prsmSAVED')
     legacy.getMap('nodes').set('old', { id: 'old', label: 'Do not import', x: 0, y: 0 })
     const legacyWitness = await connect('prsmSAVED')
     await waitFor(() => legacyWitness.getMap('nodes').has('old'))
+    disconnect(legacyWitness)
     const original = await connect('prsmORIGINAL')
     original.getMap('nodes').set('legacy', {
       id: 'legacy',
@@ -168,15 +177,71 @@ test('persisted PRSM 4 maps are not replaced by a later legacy room', async () =
       y: 5,
       portal: 'OTHER-ROOM',
     })
-    original.getMap('nodes').set('other', { id: 'other', label: 'Other', x: 6, y: 7 })
-    original.getMap('edges').set('link', { id: 'link', from: 'legacy', to: 'other', att1: 'kept' })
+    original.getMap('nodes').set('other', {
+      id: 'other',
+      label: 'Other',
+      x: 6,
+      y: 7,
+      grp: 'missing-style',
+    })
+    original.getMap('nodes').set('invalid-position', {
+      id: 'invalid-position',
+      label: 'Invalid position',
+      x: NaN,
+      y: 7,
+    })
+    original.getMap('edges').set('link', {
+      id: 'link',
+      from: 'legacy',
+      to: 'other',
+      att1: 'kept',
+      smooth: { type: 'curvedCW', roundness: 0.2 },
+    })
+    original.getMap('edges').set('other', {
+      id: 'other',
+      from: 'legacy',
+      to: 'other',
+      label: 'Collision',
+    })
     original.getMap('network').set('attributeTitles', { att1: 'Importance' })
     const originalWitness = await connect('prsmORIGINAL')
-    await waitFor(() => originalWitness.getMap('nodes').has('legacy'))
+    await waitFor(
+      () =>
+        originalWitness.getMap('nodes').has('invalid-position') &&
+        originalWitness.getMap('network').has('attributeTitles')
+    )
+    disconnect(originalWitness)
     const broken = await connect('prsmBROKEN')
     broken.getMap('nodes').set('damaged', null)
     const brokenWitness = await connect('prsmBROKEN')
     await waitFor(() => brokenWitness.getMap('nodes').has('damaged'))
+    disconnect(brokenWitness)
+    const unusual = await connect('prsmMIXED.custom-123')
+    unusual.getMap('nodes').set('a', { id: 'a', label: 'Unusual room', x: 1, y: 2 })
+    const unusualWitness = await connect('prsmMIXED.custom-123')
+    await waitFor(() => unusualWitness.getMap('nodes').has('a'))
+    const unusualMigrated = await connect('prsm4MIXED.custom-123')
+    assert.equal(unusualMigrated.getMap('nodes').get('a').label, 'Unusual room')
+    disconnect(unusualWitness)
+    disconnect(unusualMigrated)
+    disconnect(unusual)
+    const collision = await connect('prsm4CONFLICT')
+    collision.getMap('meta').set('schemaVersion', 2)
+    collision.getMap('nodes').set('native', { label: 'Existing native map' })
+    const collisionWitness = await connect('prsm4CONFLICT')
+    await waitFor(
+      () =>
+        collisionWitness.getMap('meta').get('schemaVersion') === 2 &&
+        collisionWitness.getMap('nodes').has('native')
+    )
+    disconnect(collisionWitness)
+    const conflicted = new Y.Doc()
+    const conflictedClient = new WebsocketProvider(url, 'prsm44CONFLICT', conflicted, {
+      WebSocketPolyfill: WebSocket,
+    })
+    clients.push({ provider: conflictedClient, doc: conflicted })
+    await waitFor(() => output.includes('Legacy room name conflicts with an existing PRSM 4 room'))
+    assert.equal(conflictedClient.synced, false)
     const failed = new Y.Doc()
     const failedClient = new WebsocketProvider(url, 'prsm4BROKEN', failed, {
       WebSocketPolyfill: WebSocket,
@@ -207,6 +272,28 @@ test('persisted PRSM 4 maps are not replaced by a later legacy room', async () =
     assert.equal(reopened.getMap('nodes').get('legacy').portal, 'OTHER-ROOM')
     assert.equal(reopened.getMap('edges').get('link').att1, 'kept')
     assert.equal(reopened.getMap('meta').get('attributeTitles').att1, 'Importance')
+    assert.equal(reopened.getMap('nodes').get('invalid-position').x, 0)
+    assert.match(
+      reopened.getMap('meta').get('legacyMigrationWarnings').join('; '),
+      /1 legacy factor had invalid coordinates/
+    )
+    assert.match(
+      reopened.getMap('meta').get('legacyMigrationWarnings').join('; '),
+      /Unknown styles were replaced with base styles \(affected elements: 1\)/
+    )
+    assert.match(
+      reopened.getMap('meta').get('legacyMigrationWarnings').join('; '),
+      /legacy link curves may look different \(affected links: 1\)/
+    )
+    assert.equal(reopened.getMap('edges').get('other-e').label, 'Collision')
+    assert.match(
+      reopened.getMap('meta').get('legacyMigrationWarnings').join('; '),
+      /Link IDs were changed to avoid conflicts \(affected links: 1\)/
+    )
+    const source = await connect('prsmORIGINAL')
+    assert.ok(Number.isNaN(source.getMap('nodes').get('invalid-position').x))
+    const preservedCollision = await connect('prsm4CONFLICT')
+    assert.equal(preservedCollision.getMap('nodes').get('native').label, 'Existing native map')
   } finally {
     if (server) await stop()
     await rm(dir, { recursive: true, force: true })

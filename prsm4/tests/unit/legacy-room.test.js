@@ -69,3 +69,27 @@ test('retains and warns about a legacy room containing only V1 underlay instruct
   assert.match(warnings.join('; '), /underlay.*not supported/)
   doc.destroy()
 })
+
+test('warns once per factor when non-finite coordinates are replaced', () => {
+  const doc = new Y.Doc()
+  const nodes = doc.getMap('nodes')
+  nodes.set('a', { id: 'a', x: NaN, y: Infinity })
+  nodes.set('b', { id: 'b', x: 7, y: -Infinity })
+  nodes.set('c', { id: 'c', x: 0, y: 1 })
+  nodes.set('dummy', { dummy: true, x: NaN, y: NaN })
+  const before = Y.encodeStateAsUpdate(doc)
+  const { file, warnings } = legacyRoomSnapshot(doc)
+  assert.deepEqual(
+    file.nodes.map(({ x, y }) => [x, y]),
+    [
+      [0, 0],
+      [7, 0],
+      [0, 1],
+    ]
+  )
+  assert.deepEqual(warnings, [
+    '2 legacy factors had invalid coordinates; affected coordinates were set to zero',
+  ])
+  assert.deepEqual(Y.encodeStateAsUpdate(doc), before)
+  doc.destroy()
+})

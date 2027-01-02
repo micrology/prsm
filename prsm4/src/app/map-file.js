@@ -169,6 +169,21 @@ export function readMapFile(text) {
     if (converted.report.droppedEdges) {
       warnings.push(`${converted.report.droppedEdges} links with missing endpoints were omitted`)
     }
+    if (converted.report.unknownStyles) {
+      warnings.push(
+        `Unknown styles were replaced with base styles (affected elements: ${converted.report.unknownStyles})`
+      )
+    }
+    if (converted.report.unmappedCurves) {
+      warnings.push(
+        `Some legacy link curves may look different (affected links: ${converted.report.unmappedCurves})`
+      )
+    }
+    if (converted.report.remappedEdges) {
+      warnings.push(
+        `Link IDs were changed to avoid conflicts (affected links: ${converted.report.remappedEdges})`
+      )
+    }
     if (originalBackground && !file.background) file.meta.legacyBackground = originalBackground
     if (parsed.underlay?.length) file.meta.legacyUnderlay = parsed.underlay
   } else if (!['prsm', 'prsm2'].includes(parsed.format) || parsed.schemaVersion !== 2) {

@@ -105,6 +105,83 @@ test('legacy files are converted and retain original backgrounds and history', (
   assert.match(warnings.join(' '), /underlay.*not supported/)
 })
 
+test('legacy files warn when missing styles require base-style fallbacks', () => {
+  const legacy = {
+    nodes: [{ id: 'a', grp: 'missing-node' }, { id: 'b' }],
+    edges: [{ id: 'ab', from: 'a', to: 'b', grp: 'missing-edge' }],
+  }
+  const { file, warnings } = readMapFile(JSON.stringify(legacy))
+  assert.equal(file.nodes[0].style, 'nodeBase')
+  assert.equal(file.edges[0].style, 'edgeBase')
+  assert.match(
+    warnings.join('; '),
+    /Unknown styles were replaced with base styles \(affected elements: 2\)/
+  )
+})
+
+test('legacy files warn when link curves fall back to the map-wide curve', () => {
+  const legacy = {
+    nodes: [{ id: 'a' }, { id: 'b' }],
+    edges: [
+      { id: 'ab', from: 'a', to: 'b', smooth: { type: 'curvedCW', roundness: 0.2 } },
+      { id: 'ba', from: 'b', to: 'a', smooth: { type: 'curvedSymmetricCW', roundness: 0.3 } },
+      { id: 'default', from: 'a', to: 'b', smooth: { type: 'cubicBezier', roundness: 0.5 } },
+      { id: 'missing', from: 'a', to: 'missing', smooth: { type: 'curvedCW' } },
+    ],
+  }
+  const { file, warnings } = readMapFile(JSON.stringify(legacy))
+  assert.equal(file.edges[0].curve, undefined)
+  assert.deepEqual(file.edges[1].curve, { side: 1, roundness: 0.3 })
+  assert.match(warnings.join('; '), /legacy link curves may look different \(affected links: 1\)/)
+})
+
+test('legacy cubic curves only warn when they differ from the map-wide default', () => {
+  const legacy = {
+    nodes: [{ id: 'a' }, { id: 'b' }],
+    edges: [
+      { id: 'default', from: 'a', to: 'b', smooth: { type: 'cubicBezier', roundness: 0 } },
+      { id: 'curved', from: 'a', to: 'b', smooth: { type: 'cubicBezier', roundness: 0.5 } },
+      {
+        id: 'forced',
+        from: 'a',
+        to: 'b',
+        smooth: { type: 'cubicBezier', roundness: 0, forceDirection: 'horizontal' },
+      },
+    ],
+    buttons: { curve: 'Straight' },
+  }
+  const { warnings } = readMapFile(JSON.stringify(legacy))
+  assert.match(warnings.join('; '), /legacy link curves may look different \(affected links: 2\)/)
+  legacy.edges = [legacy.edges[0]]
+  assert.deepEqual(readMapFile(JSON.stringify(legacy)).warnings, [])
+})
+
+test('conflicting legacy link IDs are uniquely remapped and reported per link', () => {
+  const legacy = {
+    nodes: [{ id: 'a' }, { id: 'a-e' }, { id: 'b' }],
+    edges: [
+      { id: 'a', from: 'a', to: 'b', label: 'first' },
+      { id: 'a-e-e', from: 'a-e', to: 'b', label: 'second' },
+    ],
+  }
+  const { file, warnings } = readMapFile(JSON.stringify(legacy))
+  assert.deepEqual(
+    file.edges.map(({ id }) => id),
+    ['a-e-e', 'a-e-e-e']
+  )
+  assert.deepEqual(
+    file.edges.map(({ source, target }) => [source, target]),
+    [
+      ['a', 'b'],
+      ['a-e', 'b'],
+    ]
+  )
+  assert.match(
+    warnings.join('; '),
+    /Link IDs were changed to avoid conflicts \(affected links: 2\)/
+  )
+})
+
 test('legacy link attributes survive import, table access and native file round trip', () => {
   const legacy = {
     nodes: [{ id: 'a' }, { id: 'b' }],
