@@ -195,6 +195,16 @@
 .element-field.wide input {
   flex: 1;
 }
+.element-portal[hidden] {
+  display: none;
+}
+.element-portal-error {
+  grid-column: 1 / 4;
+  color: #b00020;
+}
+.element-portal-error[hidden] {
+  display: none;
+}
 .element-field select {
   font-size: 10px;
   text-transform: uppercase;
@@ -210,6 +220,10 @@
   border-radius: 3px;
   padding: 3px 10px;
   cursor: pointer;
+}
+.element-save:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 /* A colour square that opens the colour picker (colorwell.js) */
 .color-well {

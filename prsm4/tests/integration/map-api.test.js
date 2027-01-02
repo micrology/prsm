@@ -113,7 +113,7 @@ test('PRSM 4 map API reads and edits a synchronized native map', { timeout: 9000
       { id: 'a', label: 'First factor', x: 10, y: 20, style: 'group0' },
       { id: 'b', label: 'Second factor', x: 50, y: 60, style: 'group0' },
     ]
-    file.edges = [{ id: 'ab', source: 'a', target: 'b', style: 'edge0' }]
+    file.edges = [{ id: 'ab', source: 'a', target: 'b', style: 'edge0', att1: 'strong' }]
     file.regions = [
       { id: 'collection', kind: 'collection', memberIds: ['a', 'b'], x: 10, y: 20, label: '' },
     ]
@@ -140,6 +140,7 @@ test('PRSM 4 map API reads and edits a synchronized native map', { timeout: 9000
     assert.equal(result.body.links[0].source, 'a')
     assert.equal((await request('API-TEST/factor/a')).body.label, 'First factor')
     assert.equal((await request('API-TEST/link/ab')).body.target, 'b')
+    assert.equal((await request('API-TEST/link/ab')).body.att1, 'strong')
     assert.ok((await request('API-TEST/styles')).body.some(([id]) => id === 'group0'))
     assert.equal((await request('API-TEST/styles/group0')).body[1].kind, 'node')
 

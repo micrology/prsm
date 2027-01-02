@@ -6,6 +6,7 @@ import { MapStore } from '../../src/graph/store.js'
 import { bindGraph } from '../../src/graph/binding.js'
 import { readMapFile, writeMapFile } from '../../src/app/map-file.js'
 import { createDefaultMap } from '../../src/graph/defaults.js'
+import { linkColumns } from '../../src/graph/columns.js'
 import { legacyToV2, normaliseLegacy } from '../../src/graph/legacy.js'
 
 test('native defaults preserve the original new-map appearance and are independent', () => {
@@ -104,6 +105,41 @@ test('legacy files are converted and retain original backgrounds and history', (
   assert.match(warnings.join(' '), /underlay.*not supported/)
 })
 
+test('legacy link attributes survive import, table access and native file round trip', () => {
+  const legacy = {
+    nodes: [{ id: 'a' }, { id: 'b' }],
+    edges: [{ id: 'ab', from: 'a', to: 'b', att1: 'strong', att2: 0, att3: false }],
+    attributeTitles: { att1: 'Strength', att2: 'Count', att3: 'Enabled' },
+  }
+  const { file } = readMapFile(JSON.stringify(legacy))
+  const store = new MapStore()
+  store.loadFile(file)
+  const columns = linkColumns(store)
+  assert.equal(
+    columns.find((column) => column.id === 'att1').get({ rec: store.edges.get('ab') }),
+    'strong'
+  )
+  const roundTrip = readMapFile(writeMapFile(store)).file
+  assert.deepEqual(
+    [roundTrip.edges[0].att1, roundTrip.edges[0].att2, roundTrip.edges[0].att3],
+    ['strong', 0, false]
+  )
+  assert.deepEqual(roundTrip.meta.attributeTitles, legacy.attributeTitles)
+  store.doc.destroy()
+})
+
+test('legacy portals survive conversion and a native file round trip', () => {
+  const legacy = {
+    nodes: [{ id: 'a', label: 'Portal', shape: 'image', portal: 'CUSTOM-123' }],
+    edges: [],
+  }
+  const { file } = readMapFile(JSON.stringify(legacy))
+  const store = new MapStore()
+  store.loadFile(file)
+  assert.equal(readMapFile(writeMapFile(store)).file.nodes[0].portal, 'CUSTOM-123')
+  store.doc.destroy()
+})
+
 test('deleted converted drawings are not recreated from the retained background', () => {
   const { file } = readMapFile(JSON.stringify(sample()))
   file.regions = []
@@ -145,6 +181,7 @@ test('invalid files and unsupported schemas are rejected before replacing a map'
     JSON.stringify({ ...sample(), styles: { broken: null } }),
     JSON.stringify({ ...sample(), history: [null] }),
     JSON.stringify({ ...sample(), clusterArchive: [{ id: 'broken', record: null }] }),
+    JSON.stringify({ ...sample(), nodes: [{ id: 'bad', portal: {} }], edges: [] }),
   ]) {
     assert.throws(() => readMapFile(input))
   }

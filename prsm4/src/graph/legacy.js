@@ -443,6 +443,7 @@ const NODE_KEEP = [
   'thumbUp',
   'thumbDown',
   'value',
+  'portal',
 ]
 
 /**
@@ -510,6 +511,7 @@ function convertEdge(e, nodeIds, edgeIds, legacyStyles, report) {
   }
   const out = { id, source: String(e.from), target: String(e.to), style }
   for (const k of ['label', 'note', 'created', 'modified']) if (e[k] !== undefined) out[k] = e[k]
+  for (const k of Object.keys(e)) if (/^att\d+$/.test(k)) out[k] = e[k]
   if (e.edgeHidden) out.hidden = true
   const base = legacyStyles.edges[e.grp] || legacyStyles.edges.base
   const own = edgeStyleToCss(

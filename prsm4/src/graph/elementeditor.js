@@ -40,7 +40,7 @@ const NODE_FIELDS = [
   { col: 'fill', kind: 'color', title: 'fill' },
   { col: 'borderColor', kind: 'color', title: 'border' },
   { col: 'fontColor', kind: 'color', title: 'font' },
-  { col: 'shape', kind: 'select', options: CAPITALISED(SHAPES) },
+  { col: 'shape', kind: 'select', options: CAPITALISED([...SHAPES, 'portal']) },
   {
     col: 'borderStyle',
     kind: 'select',
@@ -79,6 +79,25 @@ const EDGE_FIELDS = [
   { col: 'arrow', kind: 'select', options: CAPITALISED(ARROWS) },
 ]
 const MARGIN = 8
+const PORTAL_ERROR = 'Enter a room ID like ABC-DEF-GHI-JKL or a map URL containing a room ID.'
+
+/**
+ * Read a portal room from a conventional ID or a complete map URL.
+ * @param {string} value Entered destination.
+ * @returns {string|null} Normalized room, or null if invalid.
+ */
+export function parsePortalRoom(value) {
+  const input = value.trim()
+  if (/^[a-z]{3}(?:-[a-z]{3}){3}$/i.test(input)) return input.toUpperCase()
+  try {
+    const url = new URL(input)
+    if (!['http:', 'https:'].includes(url.protocol)) return null
+    return url.searchParams.get('room')?.trim().toUpperCase() || null
+  } catch (error) {
+    if (!(error instanceof TypeError)) throw error
+    return null
+  }
+}
 
 /**
  * Make a DOM element
@@ -139,6 +158,34 @@ export class ElementEditor {
     }
     this.target = { id: ele.id(), isNode, rec }
     this.changes = new Map()
+    this.portalSelected = isNode && Boolean(rec.portal)
+    if (isNode) {
+      this.portalInput = el('input', {
+        type: 'text',
+        id: 'element-portal-room',
+        name: 'portalRoom',
+        value: rec.portal ?? '',
+        spellcheck: false,
+        autocapitalize: 'none',
+        required: true,
+      })
+      this.portalInput.setAttribute('autocorrect', 'off')
+      this.portalInput.addEventListener('input', () => this.updatePortalValidation())
+      this.portalField = el(
+        'label',
+        { className: 'element-field wide element-portal', htmlFor: 'element-portal-room' },
+        el('span', { className: 'element-field-title', textContent: 'Map room' }),
+        this.portalInput
+      )
+      this.portalField.hidden = !this.portalSelected
+      this.portalError = el('div', {
+        id: 'element-portal-error',
+        className: 'element-portal-error',
+        textContent: PORTAL_ERROR,
+        hidden: true,
+        ariaLive: 'polite',
+      })
+    }
     this.label = el('textarea', {
       className: 'element-label',
       rows: 1,
@@ -165,9 +212,15 @@ export class ElementEditor {
       { className: 'element-editor' },
       header,
       this.label,
-      el('div', { className: 'element-grid' }, ...fields.filter(Boolean)),
+      el(
+        'div',
+        { className: 'element-grid' },
+        ...fields.filter(Boolean),
+        ...(isNode ? [this.portalField, this.portalError] : [])
+      ),
       this.buttons()
     )
+    if (isNode) this.updatePortalValidation()
     this.box.addEventListener('keydown', (e) => this.onKey(e))
     this.label.addEventListener('input', () => this.fitLabel())
     // the graph listens on its container, so keep the dialog's own events away from it
@@ -220,7 +273,7 @@ export class ElementEditor {
     }
     const col = cols.find((c) => c.id === field.col)
     if (!col) return null
-    const current = col.get(this.target)
+    const current = field.col === 'shape' && this.portalSelected ? 'portal' : col.get(this.target)
     const control =
       field.kind === 'color'
         ? this.colorControl(col, current)
@@ -298,6 +351,15 @@ export class ElementEditor {
     }
     select.addEventListener('change', () => {
       if (select.value === '' && !field.inherit) return
+      if (field.col === 'shape' && this.target.isNode) {
+        this.portalSelected = select.value === 'portal'
+        this.portalField.hidden = !this.portalSelected
+        this.updatePortalValidation()
+        if (this.portalSelected) {
+          this.changes.delete(col)
+          return
+        }
+      }
       this.changes.set(col, col.type === 'number' ? Number(select.value) : select.value)
     })
     return select
@@ -308,9 +370,24 @@ export class ElementEditor {
    * @returns {HTMLElement} Button container.
    */
   buttons() {
-    const save = el('button', { className: 'element-save', textContent: 'Save' })
-    save.addEventListener('click', () => this.save())
-    return el('div', { className: 'element-buttons' }, save)
+    this.saveButton = el('button', { className: 'element-save', textContent: 'Save' })
+    this.saveButton.addEventListener('click', () => this.save())
+    return el('div', { className: 'element-buttons' }, this.saveButton)
+  }
+
+  /**
+   * Keep the destination feedback and Save button in sync.
+   * @returns {boolean} Whether the current destination is valid.
+   */
+  updatePortalValidation() {
+    const invalid = this.portalSelected && !parsePortalRoom(this.portalInput.value)
+    this.saveButton.disabled = invalid
+    this.portalError.hidden = !invalid
+    this.portalInput.setCustomValidity(invalid ? PORTAL_ERROR : '')
+    this.portalInput.setAttribute('aria-invalid', String(invalid))
+    if (invalid) this.portalInput.setAttribute('aria-describedby', this.portalError.id)
+    else this.portalInput.removeAttribute('aria-describedby')
+    return !invalid
   }
 
   /**
@@ -321,7 +398,12 @@ export class ElementEditor {
   onKey(e) {
     e.stopPropagation()
     if (e.key === 'Escape') this.close()
-    else if (e.key === 'Enter' && !e.shiftKey && e.target === this.label) {
+    else if (
+      e.key === 'Enter' &&
+      !e.shiftKey &&
+      !e.isComposing &&
+      (e.target === this.label || e.target === this.portalInput)
+    ) {
       e.preventDefault()
       this.save()
     }
@@ -336,10 +418,18 @@ export class ElementEditor {
     const name = isNode ? 'nodes' : 'edges'
     const label = isNode ? splitText(this.label.value) : this.label.value
     const labelEmpty = isNode && label.trim() === ''
+    if (isNode && !this.updatePortalValidation()) {
+      this.portalInput.focus()
+      return
+    }
     this.close()
     if (labelEmpty) return
     this.store.transact(() => {
       if (label !== (rec.label ?? '')) this.store.update(name, id, { label })
+      if (isNode) {
+        const portal = this.portalSelected ? parsePortalRoom(this.portalInput.value) : undefined
+        if (portal !== rec.portal) this.store.update(name, id, { portal })
+      }
       for (const [col, value] of this.changes) col.set([id], value)
     })
   }

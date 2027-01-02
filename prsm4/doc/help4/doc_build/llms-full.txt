@@ -2851,6 +2851,22 @@ Background drawings in map B are added in front of existing drawings in map A, r
 
 All the changes made to map A are recorded in its [History](/doc/help4/doc_build/manual/Styling.md#network-tab).  The Undo button can be used to undo the effects of a merge.
 
+## Linking one map to another
+
+You may have several related maps that you would like to navigate between. For example, you may have:
+
+1. Two or more maps each including factors corresponding to related but separate topics
+2. A high level map, and two or more much more detailed maps of portions of the network
+3. A highly detailed map with many factors, and a much simpler map with just a few of the more important factors.
+   In each of these examples, it might be useful to switch from one map to another with just a click. This can be achieved by adding **Portal** factors to the maps.
+
+![A portal factor](/doc/help4/doc_build/images/portalFactor.png)
+
+If you click on a portal factor, a browser tab holding the destination map is opened and revealed.
+
+A portal factor is just like an ordinary factor, except that the _shape_ is `Portal` and there is an extra field that holds the room name of the destination map. To create a portal factor, add an ordinary factor, giving it a suitable name. Then double click the new factor to open the factor's Edit dialog. Select `Portal` from the `Shape...` menu and fill in the **Map Room** field with the destination map's room ID (for example `ABC-DEF-GHI-JKL`) or its complete map URL and press **Save** to create the portal.  The **Fill** and **Border** controls have no effect on Portal factors.
+
+![Editing a portal](/doc/help4/doc_build/images/portalEdit.png)
 
 
 ---

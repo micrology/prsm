@@ -28,6 +28,7 @@ import {
   statusMsg,
 } from '../shared/utils.js'
 import { docName, ensureRoom, roomFromUrl, serverUrl } from './room.js'
+import { openPortal, portalWindowName } from './portal-navigation.js'
 import { loadUser } from './user.js'
 import { Toolbar } from './toolbar.js'
 import { bindFileDrop, refuseStrayFiles } from './file-drop.js'
@@ -94,6 +95,7 @@ class App {
     )
     this.magnifier = new Magnifier(this.cy)
     this.server = serverUrl(url)
+    window.name = portalWindowName(this.server, this.room)
     this.provider = new WebsocketProvider(this.server, docName(this.room), this.store.doc)
     this.user = loadUser(this.provider.awareness.clientID)
     this.provider.awareness.setLocalState({ user: this.user })
@@ -123,6 +125,21 @@ class App {
       onAddingFactor: (pos) => this.collab?.setAddingFactor(pos),
       onMessage: statusMsg,
       onError: (message) => alertMsg(message, 'error'),
+      /**
+       * Check whether portal navigation is available.
+       * @returns {boolean} Whether a portal can be followed.
+       */
+      canOpenPortal: () => this.ready && !this.drawing?.active,
+      /**
+       * Open a portal on the same collaboration server.
+       * @param {string} room Destination room.
+       * @returns {void}
+       */
+      onOpenPortal: (room) => {
+        if (!openPortal(window, this.server, room)) {
+          alertMsg('Could not open the portal. Please allow pop-ups for PRSM.', 'error')
+        }
+      },
       /**
        * Check whether the current map is unavailable for editing.
        * @returns {boolean} Whether editing is disabled.

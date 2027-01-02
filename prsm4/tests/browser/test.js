@@ -210,3 +210,9 @@ if (params.has('drawing-text-tests')) {
     runDrawingTextTests(view.a, view.b)
   )
 }
+
+if (params.has('portal-zoom-tests')) {
+  window.portalZoomTests = import('./portal-zoom.test.js').then(({ runPortalZoomTests }) =>
+    runPortalZoomTests()
+  )
+}

@@ -51,6 +51,9 @@ function validateFile(file) {
     if (!isObject(node) || typeof node.id !== 'string' || !node.id || ids.has(node.id)) {
       throw new Error('Invalid or duplicate factor ID')
     }
+    if (node.portal != null && typeof node.portal !== 'string') {
+      throw new Error('Invalid portal destination')
+    }
     ids.add(node.id)
   }
   const edgeIds = new Set()

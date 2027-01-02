@@ -10,6 +10,20 @@ test('empty legacy room does not create a map', () => {
   doc.destroy()
 })
 
+test('malformed legacy records fail migration without altering the source', () => {
+  for (const [kind, name] of [
+    ['factor', 'nodes'],
+    ['link', 'edges'],
+  ]) {
+    const doc = new Y.Doc()
+    doc.getMap(name).set('invalid', null)
+    const before = Y.encodeStateAsUpdate(doc)
+    assert.throws(() => legacyRoomSnapshot(doc), new RegExp(`invalid ${kind} record`))
+    assert.deepEqual(Y.encodeStateAsUpdate(doc), before)
+    doc.destroy()
+  }
+})
+
 test('a PRSM 4 room with partial data is not treated as empty', () => {
   for (const field of ['meta', 'nodes', 'edges', 'styles', 'regions', 'history']) {
     const store = new MapStore()
@@ -26,8 +40,9 @@ test('legacy room snapshot converts factors, links and drawings without changing
   doc.getMap('nodes').set('a', { id: 'a', label: 'First', x: 0, y: 0, grp: 'group0' })
   doc.getMap('nodes').set('b', { id: 'b', label: 'Second', x: 10, y: 20, grp: 'group0' })
   doc.getMap('nodes').set('dummy', { dummy: true })
-  doc.getMap('edges').set('ab', { id: 'ab', from: 'a', to: 'b', label: 'Link' })
+  doc.getMap('edges').set('ab', { id: 'ab', from: 'a', to: 'b', label: 'Link', att1: 'strong' })
   doc.getMap('network').set('mapTitle', 'Old room')
+  doc.getMap('network').set('attributeTitles', { att1: 'Strength' })
   doc.getMap('network').set('viewOnly', true)
   doc.getMap('drawing').set('background', { type: 'rect', width: 20, height: 10 })
   doc.getArray('history').push([{ time: 1, user: 'Tester', action: 'made map' }])
@@ -37,6 +52,8 @@ test('legacy room snapshot converts factors, links and drawings without changing
   assert.equal(file.meta.viewOnly, true)
   assert.equal(file.nodes.length, 2)
   assert.equal(file.edges[0].source, 'a')
+  assert.equal(file.edges[0].att1, 'strong')
+  assert.equal(file.meta.attributeTitles.att1, 'Strength')
   assert.equal(file.regions[0].kind, 'rect')
   assert.equal(file.history.length, 1)
   assert.deepEqual(warnings, [])

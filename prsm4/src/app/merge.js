@@ -201,6 +201,7 @@ export function mergeMap(store, file) {
   let styleDifferences = 0
   let labelDifferences = 0
   let skippedEdges = 0
+  let portalDifferences = 0
   let conflicts = 0
   const existing = [...store.nodes.entries()].filter(([, node]) => !node.cluster)
   for (const { id, cluster, inCluster, ...node } of file.nodes) {
@@ -219,6 +220,7 @@ export function mergeMap(store, file) {
     if (match && labelKey(match[1].label) === labelKey(node.label)) {
       map.set(id, match[0])
       if (match[1].style !== styles.get(node.style)) styleDifferences++
+      if (node.portal && node.portal !== match[1].portal) portalDifferences++
       if (!equal(match[1].note, node.note)) {
         updates.push([match[0], { ...match[1], note: node.note }])
         noteChanges++
@@ -283,6 +285,12 @@ export function mergeMap(store, file) {
   if (styleDifferences) warnings.push(`${styleDifferences} existing styles were retained`)
   if (labelDifferences) warnings.push(`${labelDifferences} existing link labels were retained`)
   if (skippedEdges) warnings.push(`${skippedEdges} links with unavailable endpoints were omitted`)
+  if (portalDifferences) {
+    const suffix = portalDifferences === 1 ? '' : 's'
+    warnings.push(
+      `${portalDifferences} portal destination${suffix} not merged into matching factors`
+    )
+  }
   if (file.meta.legacyBackground && !file.meta.legacyBackgroundConverted) {
     warnings.push('The unconverted legacy background was not merged')
   }

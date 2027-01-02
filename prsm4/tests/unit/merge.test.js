@@ -50,6 +50,20 @@ test('matching labels reuse factors and preserve links; repeating a merge adds n
   store.doc.destroy()
 })
 
+test('merge warns when a matching factor cannot retain an imported portal destination', () => {
+  const store = new MapStore()
+  store.styles.set('group0', style('blue'))
+  store.nodes.set('a', { label: 'New name', style: 'group0', portal: 'EXISTING' })
+  const file = source()
+  file.nodes[0].portal = 'IMPORTED'
+  file.nodes[1].portal = 'OTHER'
+  const result = mergeMap(store, file)
+  assert.equal(store.nodes.get('a').portal, 'EXISTING')
+  assert.equal(store.nodes.get('b').portal, 'OTHER')
+  assert.match(result.warnings.join(' '), /1 portal destination not merged/)
+  store.doc.destroy()
+})
+
 test('incompatible attributes and ambiguous matching leave the map unchanged', () => {
   const store = new MapStore()
   store.nodes.set('x', { label: 'B' })

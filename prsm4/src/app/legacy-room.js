@@ -39,6 +39,18 @@ export function legacyRoomSnapshot(doc) {
   const drawing = doc.getMap('drawing')
   const history = doc.getArray('history')
   const points = doc.getArray('points')
+  for (const [kind, records] of [
+    ['factor', nodes],
+    ['link', edges],
+  ]) {
+    if (
+      [...records.values()].some(
+        (record) => !record || typeof record !== 'object' || Array.isArray(record)
+      )
+    ) {
+      throw new Error(`The legacy map contains an invalid ${kind} record and cannot be migrated`)
+    }
+  }
   if (
     ![nodes, edges, network, samples, drawing].some((map) => map.size) &&
     !history.length &&

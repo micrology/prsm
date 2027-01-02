@@ -14,6 +14,7 @@ test('copy and paste preserve links, notes and conflicting styles with undo', ()
     y: 10,
     style: 'group0',
     note: { ops: [{ insert: 'note\n' }] },
+    portal: 'OTHER-ROOM',
   })
   const b = source.addNode({ label: 'B', x: 25, y: 30, style: 'group0' })
   const edge = source.addEdge({ source: a, target: b, label: 'AB', style: 'edge0' })
@@ -34,6 +35,7 @@ test('copy and paste preserve links, notes and conflicting styles with undo', ()
   const first = dest.nodes.get(pasted.nodes[0])
   assert.equal(first.x, 45)
   assert.deepEqual(first.note, { ops: [{ insert: 'note\n' }] })
+  assert.equal(first.portal, 'OTHER-ROOM')
   assert.notEqual(first.style, 'group0')
   assert.equal(dest.styles.get(first.style).name, 'Source')
   assert.equal(dest.edges.get(pasted.edges[0]).source, pasted.nodes[0])

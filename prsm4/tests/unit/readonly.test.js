@@ -11,7 +11,61 @@ import {
 } from '../../src/app/room.js'
 import { Share } from '../../src/app/share.js'
 import { Rooms } from '../../src/app/rooms.js'
+import { openPortal, portalWindowName } from '../../src/app/portal-navigation.js'
 import QRCode from 'qrcode'
+
+test('portal navigation reuses reachable map tabs without reloading and distinguishes servers', () => {
+  const server = 'wss://example.test/ws'
+  const href = 'https://prsm.uk/prsm4.html?room=SOURCE&ws=wss%3A%2F%2Fexample.test%2Fws#old'
+  const name = portalWindowName(server, 'abc-def-ghi-jkl')
+  assert.equal(name, portalWindowName(server, 'ABC-DEF-GHI-JKL'))
+  assert.notEqual(name, portalWindowName('wss://elsewhere.test/ws', 'ABC-DEF-GHI-JKL'))
+  let focused = false
+  const tab = {
+    location: {
+      href: 'https://prsm.uk/prsm4.html?room=ABC-DEF-GHI-JKL&ws=wss%3A%2F%2Fexample.test%2Fws',
+    },
+    focus() {
+      focused = true
+    },
+  }
+  const current = {
+    location: { href },
+    open(url, target) {
+      assert.equal(url, '')
+      assert.equal(target, name)
+      return tab
+    },
+  }
+  const existing = tab.location.href
+  assert.equal(openPortal(current, server, 'ABC-DEF-GHI-JKL'), true)
+  assert.equal(tab.location.href, existing)
+  assert.equal(focused, true)
+  tab.location.href = 'about:blank'
+  assert.equal(openPortal(current, server, 'ABC-DEF-GHI-JKL'), true)
+  const destination = new URL(tab.location.href)
+  assert.equal(destination.searchParams.get('room'), 'ABC-DEF-GHI-JKL')
+  assert.equal(destination.searchParams.get('ws'), server)
+  assert.equal(destination.hash, '')
+  current.open = () => null
+  assert.equal(openPortal(current, server, 'ABC-DEF-GHI-JKL'), false)
+})
+
+test('portal navigation does not navigate a named tab that no longer shows the destination', () => {
+  const tab = { location: { href: 'https://prsm.uk/other.html' } }
+  const calls = []
+  const current = {
+    location: { href: 'https://prsm.uk/prsm4.html?room=SOURCE' },
+    open(url, target) {
+      calls.push([url, target])
+      return calls.length === 1 ? tab : {}
+    },
+  }
+  assert.equal(openPortal(current, 'wss://prsm.uk/wss4', 'TARGET'), true)
+  assert.equal(tab.location.href, 'https://prsm.uk/other.html')
+  assert.equal(calls[1][1], '_blank')
+  assert.equal(new URL(calls[1][0]).searchParams.get('room'), 'TARGET')
+})
 
 test('PRSM 4 uses its own production and local collaboration servers', () => {
   assert.equal(serverUrl(new URL('https://prsm.uk/prsm4.html')), 'wss://prsm.uk/wss4')

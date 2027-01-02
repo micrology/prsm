@@ -31,6 +31,7 @@ const NODE_FIELDS = new Set([
   'modified',
   'thumbUp',
   'thumbDown',
+  'portal',
 ])
 
 /** Core link fields accepted from clipboard JSON (plus att* custom attributes). */
@@ -145,6 +146,7 @@ export function pasteSelection(store, data) {
       !node ||
       typeof node.id !== 'string' ||
       sourceIds.has(node.id) ||
+      (node.portal != null && typeof node.portal !== 'string') ||
       node.cluster ||
       !Number.isFinite(node.x) ||
       !Number.isFinite(node.y)

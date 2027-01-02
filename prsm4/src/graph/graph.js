@@ -16,6 +16,7 @@ graph.js: build a Cytoscape instance from a v2 map file (phase 2: read-only rend
 import cytoscape from 'cytoscape'
 import { edgeCurveStyle } from './curves.js'
 import { normalizeShape } from './shapes.js'
+import { portalStyle } from './portal.js'
 
 const SELECT_COLOR = '#3399ff'
 
@@ -165,7 +166,10 @@ export function nodeElement(rec) {
     data,
     position: { x: x ?? 0, y: y ?? 0 },
     classes: classesOf(style, data),
-    style: withRelativeSize(normalizeShape(overrides), data.value),
+    style: withRelativeSize(
+      data.portal ? { ...normalizeShape(overrides), ...portalStyle() } : normalizeShape(overrides),
+      data.value
+    ),
   }
 }
 

@@ -31,6 +31,7 @@ cytoscape.use(edgehandles)
 
 const SNAP_TO_STRAIGHT = 0.04
 const MAX_ROUNDNESS = 2
+const PORTAL_CLICK_DELAY = 500
 
 /**
  * Convert the position of the pointer relative to a link's end points into a curve
@@ -93,6 +94,7 @@ export class Editor {
     cy.container().addEventListener('pointerleave', this.hideGhost)
     this.handles = this.createEdgeHandles()
     this.onDragFree = (evt) => {
+      this.cancelPortal()
       if (!evt.target.hasClass('region')) this.queueMove(evt.target)
     }
     this.onTapBound = (evt) => this.onTap(evt)
@@ -161,6 +163,7 @@ export class Editor {
    * @returns {void}
    */
   destroy() {
+    this.cancelPortal()
     this.placementDialog?.close()
     this.cy.container().ownerDocument.removeEventListener('keydown', this.onKey)
     this.cy.container().removeEventListener('pointermove', this.moveGhost)
@@ -206,6 +209,7 @@ export class Editor {
    * @returns {void}
    */
   setMode(mode) {
+    this.cancelPortal()
     this.mode = mode
     this.hideGhost()
     const linking = mode === 'addLink'
@@ -250,6 +254,34 @@ export class Editor {
    * @returns {void}
    */
   onTap(evt) {
+    this.cancelPortal()
+    if (
+      this.mode === 'select' &&
+      evt.target !== this.cy &&
+      evt.target.isNode() &&
+      !evt.target.hasClass('region') &&
+      typeof evt.target.data('portal') === 'string' &&
+      evt.target.data('portal').trim() &&
+      !evt.originalEvent?.altKey &&
+      !evt.originalEvent?.ctrlKey &&
+      !evt.originalEvent?.metaKey &&
+      !evt.originalEvent?.shiftKey &&
+      this.options.canOpenPortal?.()
+    ) {
+      const room = evt.target.data('portal')
+      const id = evt.target.id()
+      this.portalTimer = setTimeout(() => {
+        this.portalTimer = null
+        if (
+          this.mode === 'select' &&
+          this.options.canOpenPortal?.() &&
+          this.store.nodes.get(id)?.portal === room
+        ) {
+          this.options.onOpenPortal?.(room)
+        }
+      }, PORTAL_CLICK_DELAY)
+      return
+    }
     if (this.options.isReadOnly?.()) return
     if (this.placementDialog) return
     if (evt.target !== this.cy) return
@@ -266,6 +298,15 @@ export class Editor {
       },
       () => this.options.onAddingFactor?.(null)
     )
+  }
+
+  /**
+   * Cancel a pending single-click navigation.
+   * @returns {void}
+   */
+  cancelPortal() {
+    clearTimeout(this.portalTimer)
+    this.portalTimer = null
   }
 
   /**
@@ -339,6 +380,7 @@ export class Editor {
    * @returns {void}
    */
   onDoubleTap(ele) {
+    this.cancelPortal()
     if (this.options.isReadOnly?.()) return
     if (ele.hasClass('meta') || ele.hasClass('region')) return
     this.elementEditor.open(ele)

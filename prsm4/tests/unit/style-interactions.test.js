@@ -9,11 +9,136 @@ import { colorPatch, shapePatch, SHAPES } from '../../src/graph/styleeditor.js'
 import { shapeName } from '../../src/graph/shapes.js'
 import { readMapFile } from '../../src/app/map-file.js'
 import { suspendBoxSelection } from '../../src/graph/box-selection.js'
+import { ElementEditor, parsePortalRoom } from '../../src/graph/elementeditor.js'
+import { factorColumns } from '../../src/graph/columns.js'
 
 globalThis.window = {}
 const { Palette } = await import('../../src/app/palette.js')
 const { Editor } = await import('../../src/graph/editing.js')
 const { Legend } = await import('../../src/app/legend.js')
+
+test('portal destinations accept room IDs and URLs with room parameters', () => {
+  for (const [input, expected] of [
+    [' abc-def-ghi-jkl ', 'ABC-DEF-GHI-JKL'],
+    ['https://prsm.uk/prsm4.html?x=1&room=abc-def-ghi-jkl#map', 'ABC-DEF-GHI-JKL'],
+    ['https://prsm.uk/prsm4.html?room=custom%20room', 'CUSTOM ROOM'],
+    ['', null],
+    ['custom-123', null],
+    ['ABC-DEF-GHI-JK1', null],
+    ['https://prsm.uk/prsm4.html', null],
+    ['https://prsm.uk/prsm4.html?room=%20', null],
+    ['javascript:foo?room=ABC-DEF-GHI-JKL', null],
+  ]) {
+    assert.equal(parsePortalRoom(input), expected)
+  }
+})
+
+test('portal editing validates destinations and remains undoable', () => {
+  const store = new MapStore()
+  store.nodes.set('a', { label: 'A', x: 0, y: 0, style: 'group0' })
+  let closed = false
+  let focused = false
+  const attributes = new Map()
+  const editor = {
+    store,
+    target: { id: 'a', isNode: true, rec: store.nodes.get('a') },
+    changes: new Map(),
+    label: { value: 'A' },
+    portalSelected: true,
+    portalInput: {
+      value: ' ',
+      setCustomValidity() {},
+      setAttribute(name, value) {
+        attributes.set(name, value)
+      },
+      removeAttribute(name) {
+        attributes.delete(name)
+      },
+      focus() {
+        focused = true
+      },
+    },
+    portalError: { id: 'portal-error' },
+    saveButton: {},
+    updatePortalValidation: ElementEditor.prototype.updatePortalValidation,
+    close() {
+      closed = true
+    },
+  }
+  ElementEditor.prototype.save.call(editor)
+  assert.equal(focused, true)
+  assert.equal(closed, false)
+  assert.equal(editor.saveButton.disabled, true)
+  assert.equal(editor.portalError.hidden, false)
+  assert.equal(attributes.get('aria-describedby'), 'portal-error')
+  assert.equal(store.nodes.get('a').portal, undefined)
+  editor.portalInput.value = 'custom-123'
+  assert.equal(editor.updatePortalValidation(), false)
+  editor.portalSelected = false
+  assert.equal(editor.updatePortalValidation(), true)
+  assert.equal(editor.saveButton.disabled, false)
+  editor.portalSelected = true
+  editor.portalInput.value = 'https://prsm.uk/prsm4.html?room=abc-def-ghi-jkl'
+  assert.equal(editor.updatePortalValidation(), true)
+  assert.equal(editor.portalError.hidden, true)
+  assert.equal(attributes.has('aria-describedby'), false)
+  ElementEditor.prototype.save.call(editor)
+  assert.equal(store.nodes.get('a').portal, 'ABC-DEF-GHI-JKL')
+  assert.equal(closed, true)
+  store.undo()
+  assert.equal(store.nodes.get('a').portal, undefined)
+  store.doc.destroy()
+})
+
+test('table shape changes remove portal status and can be undone', () => {
+  const store = new MapStore()
+  store.nodes.set('a', { label: 'A', x: 0, y: 0, style: 'group0', portal: 'OTHER' })
+  const shape = factorColumns(store).find((column) => column.id === 'shape')
+  assert.equal(shape.get({ rec: store.nodes.get('a') }), 'portal')
+  shape.set(['a'], 'square')
+  assert.equal(store.nodes.get('a').portal, undefined)
+  assert.equal(shape.get({ rec: store.nodes.get('a') }), 'square')
+  store.undo()
+  assert.equal(store.nodes.get('a').portal, 'OTHER')
+  store.doc.destroy()
+})
+
+test('single-click follows a portal in read-only mode; double-click cancels navigation', async () => {
+  const opened = []
+  const edited = []
+  const node = {
+    id: () => 'a',
+    isNode: () => true,
+    hasClass: () => false,
+    data: (key) => (key === 'portal' ? 'OTHER' : undefined),
+  }
+  const editor = {
+    mode: 'select',
+    cy: {},
+    store: { nodes: new Map([['a', { portal: 'OTHER' }]]) },
+    options: {
+      canOpenPortal: () => true,
+      isReadOnly: () => true,
+      onOpenPortal: (room) => opened.push(room),
+    },
+    elementEditor: { open: (ele) => edited.push(ele) },
+    cancelPortal: Editor.prototype.cancelPortal,
+  }
+  Editor.prototype.onTap.call(editor, { target: node })
+  Editor.prototype.onDoubleTap.call(editor, node)
+  await new Promise((resolve) => setTimeout(resolve, 550))
+  assert.deepEqual(opened, [])
+  assert.deepEqual(edited, [])
+  Editor.prototype.onTap.call(editor, { target: node })
+  await new Promise((resolve) => setTimeout(resolve, 550))
+  assert.deepEqual(opened, ['OTHER'])
+  Editor.prototype.onTap.call(editor, { target: node, originalEvent: { shiftKey: true } })
+  assert.equal(editor.portalTimer, null)
+  Editor.prototype.onTap.call(editor, { target: node })
+  editor.store.nodes.set('a', { portal: 'CHANGED' })
+  await new Promise((resolve) => setTimeout(resolve, 550))
+  assert.deepEqual(opened, ['OTHER'])
+})
 
 test('links arriving before their factors appear when both factors have arrived', () => {
   const store = new MapStore()

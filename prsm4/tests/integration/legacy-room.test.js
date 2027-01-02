@@ -49,7 +49,16 @@ test('reads the legacy room without altering it and distinguishes an empty room'
   try {
     await waitFor(() => output.includes('running at'))
     const url = `ws://127.0.0.1:${port}`
-    doc.getMap('nodes').set('a', { id: 'a', label: 'Old factor', x: 1, y: 2 })
+    doc.getMap('nodes').set('a', {
+      id: 'a',
+      label: 'Old factor',
+      x: 1,
+      y: 2,
+      portal: 'OTHER-ROOM',
+    })
+    doc.getMap('nodes').set('b', { id: 'b', label: 'Another factor', x: 3, y: 4 })
+    doc.getMap('edges').set('ab', { id: 'ab', from: 'a', to: 'b', att1: 'strong' })
+    doc.getMap('network').set('attributeTitles', { att1: 'Strength' })
     doc.getMap('drawing').set('rect', { type: 'rect', width: 10, height: 20 })
     doc.getMap('drawing').set('path', { type: 'path' })
     doc.getMap('network').set('mapTitle', 'Legacy title')
@@ -75,6 +84,9 @@ test('reads the legacy room without altering it and distinguishes an empty room'
     for (const migrated of [first, second]) {
       assert.equal(migrated.getMap('meta').get('title'), 'Legacy title')
       assert.equal(migrated.getMap('nodes').get('a').label, 'Old factor')
+      assert.equal(migrated.getMap('nodes').get('a').portal, 'OTHER-ROOM')
+      assert.equal(migrated.getMap('edges').get('ab').att1, 'strong')
+      assert.equal(migrated.getMap('meta').get('attributeTitles').att1, 'Strength')
       assert.equal(migrated.getMap('regions').get('rect').kind, 'rect')
       assert.equal(migrated.getArray('history').length, 1)
       assert.match(migrated.getMap('meta').get('legacyMigrationWarnings')[0], /freehand/)
@@ -149,21 +161,52 @@ test('persisted PRSM 4 maps are not replaced by a later legacy room', async () =
     const legacyWitness = await connect('prsmSAVED')
     await waitFor(() => legacyWitness.getMap('nodes').has('old'))
     const original = await connect('prsmORIGINAL')
-    original.getMap('nodes').set('legacy', { id: 'legacy', label: 'Saved legacy', x: 4, y: 5 })
+    original.getMap('nodes').set('legacy', {
+      id: 'legacy',
+      label: 'Saved legacy',
+      x: 4,
+      y: 5,
+      portal: 'OTHER-ROOM',
+    })
+    original.getMap('nodes').set('other', { id: 'other', label: 'Other', x: 6, y: 7 })
+    original.getMap('edges').set('link', { id: 'link', from: 'legacy', to: 'other', att1: 'kept' })
+    original.getMap('network').set('attributeTitles', { att1: 'Importance' })
     const originalWitness = await connect('prsmORIGINAL')
     await waitFor(() => originalWitness.getMap('nodes').has('legacy'))
+    const broken = await connect('prsmBROKEN')
+    broken.getMap('nodes').set('damaged', null)
+    const brokenWitness = await connect('prsmBROKEN')
+    await waitFor(() => brokenWitness.getMap('nodes').has('damaged'))
+    const failed = new Y.Doc()
+    const failedClient = new WebsocketProvider(url, 'prsm4BROKEN', failed, {
+      WebSocketPolyfill: WebSocket,
+    })
+    clients.push({ provider: failedClient, doc: failed })
+    await waitFor(() => output.includes('invalid factor record'))
+    assert.equal(failedClient.synced, false)
     await stop()
     await start()
+    const repaired = await connect('prsmBROKEN')
+    assert.equal(repaired.getMap('nodes').get('damaged'), null)
+    repaired.getMap('nodes').set('damaged', { id: 'damaged', label: 'Recovered', x: 0, y: 0 })
+    const repairedWitness = await connect('prsmBROKEN')
+    await waitFor(() => repairedWitness.getMap('nodes').get('damaged')?.label === 'Recovered')
+    const retry = await connect('prsm4BROKEN')
+    assert.equal(retry.getMap('nodes').get('damaged').label, 'Recovered')
     const restored = await connect('prsm4SAVED')
     assert.equal(restored.getMap('meta').get('title'), 'Existing PRSM 4 map')
     assert.equal(restored.getMap('nodes').get('native').label, 'Keep me')
     assert.equal(restored.getMap('nodes').has('old'), false)
     const migrated = await connect('prsm4ORIGINAL')
     assert.equal(migrated.getMap('nodes').get('legacy').label, 'Saved legacy')
+    assert.equal(migrated.getMap('edges').get('link').att1, 'kept')
     await stop()
     await start()
     const reopened = await connect('prsm4ORIGINAL')
     assert.equal(reopened.getMap('nodes').get('legacy').label, 'Saved legacy')
+    assert.equal(reopened.getMap('nodes').get('legacy').portal, 'OTHER-ROOM')
+    assert.equal(reopened.getMap('edges').get('link').att1, 'kept')
+    assert.equal(reopened.getMap('meta').get('attributeTitles').att1, 'Importance')
   } finally {
     if (server) await stop()
     await rm(dir, { recursive: true, force: true })

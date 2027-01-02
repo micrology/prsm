@@ -81,7 +81,11 @@ test('cluster mode survives undoing the removal of clusters', () => {
 
 test('double-click opens the factor editor for clusters but not summary links', () => {
   const opened = []
-  const editor = { options: {}, elementEditor: { open: (ele) => opened.push(ele) } }
+  const editor = {
+    options: {},
+    cancelPortal() {},
+    elementEditor: { open: (ele) => opened.push(ele) },
+  }
   const cluster = { hasClass: () => false, data: () => ({ collapsed: true }) }
   const summary = { hasClass: (name) => name === 'meta' }
   Editor.prototype.onDoubleTap.call(editor, cluster)

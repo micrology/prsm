@@ -405,10 +405,25 @@ function nodeFormatColumns(store) {
          * @returns {string} Shape name.
          */
         get: ({ rec }) =>
-          shapeName({
-            shape: resolve(store, 'node', rec, 'shape'),
-            'background-opacity': resolve(store, 'node', rec, 'background-opacity'),
-            'text-valign': resolve(store, 'node', rec, 'text-valign'),
+          rec.portal
+            ? 'portal'
+            : shapeName({
+                shape: resolve(store, 'node', rec, 'shape'),
+                'background-opacity': resolve(store, 'node', rec, 'background-opacity'),
+                'text-valign': resolve(store, 'node', rec, 'text-valign'),
+              }),
+        /**
+         * Apply an ordinary shape and remove any portal destination.
+         * @param {Array<string>} ids Factor IDs.
+         * @param {string} value Shape name.
+         * @returns {void}
+         */
+        set: (ids, value) =>
+          store.transact(() => {
+            for (const id of ids) {
+              if (store.nodes.get(id)?.portal) store.update('nodes', id, { portal: undefined })
+            }
+            store.setOverrides('nodes', ids, shapeOverride(value, base()))
           }),
       },
       (v) => shapeOverride(v, base())
